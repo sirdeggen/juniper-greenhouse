@@ -32,12 +32,20 @@ export function mount(ctx, { id, replay = false }) {
   const el = document.createElement('div'); el.className = `screen puzzle ch${p.ch}`;
   ctx.stage.appendChild(el);
 
+  // A page that is already mended is never played again from the saved slot (a turn of the screen while
+  // the mended card was open used to leave a frozen board): go on to wherever the story is.
+  if (!replay && S.done[id]) {
+    const nid = S.puzzle; const same = nid && chapterOf(nid) === p.ch;
+    const redirect = () => (ctx.wiping ? setTimeout(redirect, 60) : ctx.go(same ? 'puzzle' : 'rest', same ? { id: nid } : { chapter: p.ch }, { instant: true }));
+    setTimeout(redirect, 0);
+    return { el, ribbon: null, info: () => ({ busy: true }), next: () => null, unmount() {} };
+  }
   let cur = !replay && S.cur?.id === id ? S.cur : null;
   if (!cur) {
     cur = { id, placed: replay && S.sols[id] ? structuredClone(S.sols[id]) : emptyPlacement(p), undo: [], day: 0, hint: 0 };
     if (!replay) { S.cur = cur; S.puzzle = id; S.chapter = p.ch; S.phase = 'play'; S.started = true; ctx.save(); }
   }
-  const persist = () => { if (!replay) { S.cur = cur; ctx.save(); } };
+  const persist = () => { if (!replay && !solved) { S.cur = cur; ctx.save(); } };
   let busy = false; let solved = !!S.done[id] && !replay; let destroyed = false; let nudgeTimer = null; let lastNudge = -Infinity;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn(); }, ms); timers.add(t); return t; };

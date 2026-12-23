@@ -39,6 +39,7 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
 
   function down(e) {
     if (e.button > 0) return;
+    if (active && e.pointerId !== active.id) return; // a second finger never takes over a lifted piece
     const piece = e.target.closest?.('[data-piece]');
     const tgt = e.target.closest?.('[data-target]');
     if (!piece) {
@@ -105,7 +106,8 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
     onTapTarget?.(null, near?.id);
     glide(a.el);
   }
-  function cancel() {
+  function cancel(e) {
+    if (e && active && e.pointerId !== undefined && e.pointerId !== active.id) return;
     clearTimeout(hold);
     if (active?.el && active.moved) glide(active.el);
     active = null; clearOver();
@@ -114,12 +116,13 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
   root.addEventListener('pointermove', move);
   root.addEventListener('pointerup', up);
   root.addEventListener('pointercancel', cancel);
+  root.addEventListener('lostpointercapture', cancel);
   return {
     clearSelection: () => setSelected(null),
     get selected() { return selected ? { id: selected.dataset.piece, from: selected.dataset.from } : null; },
     destroy() {
       root.removeEventListener('pointerdown', down); root.removeEventListener('pointermove', move);
-      root.removeEventListener('pointerup', up); root.removeEventListener('pointercancel', cancel);
+      root.removeEventListener('pointerup', up); root.removeEventListener('pointercancel', cancel); root.removeEventListener('lostpointercapture', cancel);
     },
   };
 }

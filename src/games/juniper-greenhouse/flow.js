@@ -76,7 +76,7 @@ export function createApp(root, api) {
     toggleVoice() { ctx.session.settings.voice = !ctx.session.settings.voice; if (!ctx.session.settings.voice) ctx.hush(); ctx.save(); return ctx.session.settings.voice; },
     toggleSound() { ctx.session.settings.sound = !ctx.session.settings.sound; beds.enable(ctx.session.settings.sound); ctx.save(); return ctx.session.settings.sound; },
     newGame() {
-      const keep = { settings: ctx.session.settings, legacy: ctx.session.legacy };
+      const keep = { settings: ctx.session.settings, legacy: ctx.session.legacy, prints: ctx.session.prints, hung: ctx.session.hung, draft: ctx.session.draft };
       clearSession();
       Object.keys(ctx.session).forEach((k) => delete ctx.session[k]);
       Object.assign(ctx.session, freshSession(), keep);

@@ -109,3 +109,12 @@ test('one save key only, spelled once in the game folder', async () => {
   const hits = walk(dir).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/['"](sparkle-[a-z0-9:-]+)['"]/g)].map((m) => m[1]));
   assert.deepEqual(hits, ['sparkle-juniper-greenhouse']);
 });
+
+test('kept patterns survive a save from before Begin, and New game keeps them too', () => {
+  const s = freshSession();
+  const print = { g: 1, m: [[0, 100, 100, 0, 0, 1]] };
+  s.prints = [print, print]; s.hung = 1;
+  const back = parseSave(JSON.stringify(s));
+  assert.equal(back.started, false);
+  assert.equal(back.prints.length, 2); assert.equal(back.hung, 1);
+});

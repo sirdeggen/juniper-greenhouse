@@ -98,9 +98,13 @@ export function parseSave(text) {
   // the chapter of the puzzle wins; in a rest scene it is the chapter just finished
   out.chapter = out.puzzle ? chapterOf(out.puzzle) - (out.phase === 'rest' && chapterOf(out.puzzle) > 1 && byId(out.puzzle) && IDS.indexOf(out.puzzle) > 0 && PUZZLES[IDS.indexOf(out.puzzle) - 1].ch !== chapterOf(out.puzzle) ? 1 : 0) : whole(data.chapter, 1, 5, 1);
   out.cur = cleanCur(data.cur, out.puzzle);
+  // Free play belongs to her from the first minute: kept patterns survive before and after Begin.
+  out.prints = (Array.isArray(data.prints) ? data.prints : []).map(cleanPrint).filter(Boolean).slice(0, MAX_PRINTS);
+  out.hung = whole(data.hung, -1, MAX_PRINTS - 1, -1);
+  if (out.hung >= out.prints.length) out.hung = -1;
   if (!out.started) {
-    // Nothing she did counts until she pressed Begin.
-    return { ...freshSession(), legacy: out.legacy, settings: out.settings };
+    // No story progress counts until she pressed Begin.
+    return { ...freshSession(), legacy: out.legacy, settings: out.settings, draft: out.draft, prints: out.prints, hung: out.hung };
   }
   const ch = plain(data.choices) || {};
   out.choices = {
@@ -110,9 +114,6 @@ export function parseSave(text) {
   };
   const rested = plain(data.rested) || {};
   for (let i = 1; i <= 5; i++) out.rested[i] = rested[i] === true;
-  out.prints = (Array.isArray(data.prints) ? data.prints : []).map(cleanPrint).filter(Boolean).slice(0, MAX_PRINTS);
-  out.hung = whole(data.hung, -1, MAX_PRINTS - 1, -1);
-  if (out.hung >= out.prints.length) out.hung = -1;
   return out;
 }
 

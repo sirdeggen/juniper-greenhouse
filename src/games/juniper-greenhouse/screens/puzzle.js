@@ -137,8 +137,11 @@ export function mount(ctx, { id, replay = false }) {
 
   /* ---------------------------------------------------------------- the key, hints, undo */
   let hintLevel = cur.hint || 0;
+  // From the third chapter on the key does not glow when the arrangement is right: she tries the day to find out
+  // (the pulse would tell her the moment she is right, and she could just feel her way there).
+  let keyTried = !!cur.day;
   const updateKey = () => {
-    const ready = !solved && judge(p, cur.placed).solved;
+    const ready = !solved && judge(p, cur.placed).solved && (p.diff < 4 || keyTried);
     key.classList.toggle('is-ready', ready);
     back.classList.toggle('is-off', solved || (!cur.undo.length && !cur.day));
   };
@@ -205,11 +208,12 @@ export function mount(ctx, { id, replay = false }) {
       if (destroyed) return;
     }
     busy = false; setSorrel('idle'); updateKey(); hintLevel = 0; cur.hint = 0;
+    keyTried = true;
     if (judge(p, cur.placed).solved) { ctx.line(GENERIC.placed); key.classList.add('is-ready'); }
   }
   onPress(key, async () => {
     if (busy || solved) return;
-    busy = true; clearHints(); ctx.cue('dayKey');
+    busy = true; keyTried = true; clearHints(); ctx.cue('dayKey');
     key.firstElementChild?.classList.add('turn');
     if (kind.prepareDay) cur.placed = kind.prepareDay(cur.placed);
     cur.day = 1; persist();

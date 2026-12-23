@@ -99,6 +99,7 @@ export function fairtest(kc) {
     innerSvg(kc); live(kc).innerHTML = board();
     layer().replaceChildren();
     if (!narrow || page === 'pots') {
+      if (!kc.placed.trials.some((t) => t.set) && !kc.placed.bed && !kc.solved) { const r0 = picker(0, 0); const ring = document.createElement('div'); ring.className = 'cue-ring sq'; place(ring, { x: r0.x - 5, y: r0.y - 5, w: r0.w + 10, h: r0.h + 10 }); layer().appendChild(ring); }
       for (let i = 0; i < wideCols; i++) FACTORS.forEach((fac, fi) => {
         const st = setOf(i); const v = st ? st[fac] : null; const idx = v ? OPT[fac].indexOf(v) : -1;
         btn(picker(i, fi), idx < 0 ? FICON[fac][0] : FICON[fac][idx], `${i === 4 ? 'the bean' : `pot ${i + 1}`}: ${FNAME[fac]}, ${SHOW[v] || v || 'not set'}`, idx >= 0, () => flip(i, fi), `pick-${i}-${fac}`, idx < 0 ? 'unset' : '');

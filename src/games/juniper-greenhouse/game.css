@@ -189,3 +189,4 @@
 .gh .haze { animation: gh-haze 5s ease-in-out infinite; } @keyframes gh-haze { 0%, 100% { transform: translateY(0); opacity: .25; } 50% { transform: translateY(-8px); opacity: .5; } }
 .gh .pincap { position: absolute; z-index: 40; font: 700 15px/18px var(--text); color: var(--indigo); text-align: center; pointer-events: none; }
 .gh .plaque.is-on { outline: 3px solid var(--gold-pale); outline-offset: 2px; }
+.gh .cue-ring { position: absolute; z-index: 38; border: 4px solid var(--gold-pale); border-radius: 50%; pointer-events: none; animation: gh-halo 2.4s ease-in-out infinite; } .gh .cue-ring.sq { border-radius: 8px; }

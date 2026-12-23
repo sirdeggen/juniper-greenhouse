@@ -1,7 +1,7 @@
 // Ch4 rule: flowers, visitors, pollen. Pure. Flowers sit in pot cells of a Bed (or a bare meadow grid).
 export const VISITORS = {
   hoverfly: { tongue: 3, range: 2, stamina: 6 },
-  bee: { tongue: 9, range: 2, stamina: 6 },
+  bee: { tongue: 9, range: 2, stamina: 4 },
   butterfly: { tongue: 15, range: 3, stamina: 4 },
   moth: { tongue: 30, range: 3, stamina: 4 },
 };

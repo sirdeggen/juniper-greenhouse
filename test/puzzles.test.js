@@ -75,10 +75,11 @@ test('p10 has exactly one answer, p11 several, p12 several and none without mirr
   assert.equal(solveBloom({ ...p12, g: undefined, tray: {} }, { max: 3 }).length, 0);
 });
 
-test('p13 has at least two ways and p15 at least three', () => {
+test('p13 has exactly one way, and every parent is needed; p15 has at least three', () => {
   const p13 = byId('p13');
-  assert.ok(solutionsOf(p13).length >= 2);
-  assert.ok(solveSeeds(p13).sols.length >= 2);
+  assert.equal(solutionsOf(p13).length, 1);
+  assert.equal(solveSeeds(p13).sols.length, 1);
+  assert.equal(Object.keys(solveSeeds(p13).sols[0]).length, Object.keys(p13.parents).length);
   const p15 = byId('p15');
   assert.ok(solvePlan(p15.bed, p15.plants).length >= 3);
 });

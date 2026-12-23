@@ -19,7 +19,7 @@ export function seeds(kc) {
   const g = fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame + 4, cols, rows, 100);
   const R = (c, r) => ({ x: g.x + c * g.cell, y: g.y + r * g.cell, w: g.cell, h: g.cell });
   const G = { rows: p.garden };
-  let open = null; let dayDone = false;
+  let open = null; let dayDone = false; let touched = false;
   const landing = (id) => (id in kc.placed ? land(G, p.parents[id], kc.placed[id]) : null);
   const options = (id) => { const k = p.parents[id].kind; return k === 'burr' ? [0, 1] : k === 'water' ? [0] : ['N', 'E', 'S', 'W']; };
   function board() {
@@ -78,13 +78,15 @@ export function seeds(kc) {
     innerSvg(kc); live(kc).innerHTML = board();
     const layer = kc.stagePieces; layer.replaceChildren();
     for (const [id, par] of Object.entries(p.parents)) { const t = document.createElement('div'); t.className = 'target'; t.dataset.target = id; t.dataset.r = `parent-${id}`; place(t, R(par.at[0], par.at[1])); layer.appendChild(t); }
+    // before her first tap, every parent plant breathes a ring: these are the ones to touch
+    if (!touched && !Object.keys(kc.placed).length && !kc.solved) for (const par of Object.values(p.parents)) { const q = R(par.at[0], par.at[1]); const ring = document.createElement('div'); ring.className = 'cue-ring'; place(ring, { x: q.x + 4, y: q.y + 4, w: q.w - 8, h: q.h - 8 }); layer.appendChild(ring); }
     dial(); kc.renderTray([]);
   }
   return {
     render,
     accept: () => false,
     drop() { return false; },
-    tapTarget(tid) { if (!tid || kc.busy || kc.solved || !p.parents[tid]) return; open = open === tid ? null : tid; render(); kc.cue('note'); },
+    tapTarget(tid) { if (!tid || kc.busy || kc.solved || !p.parents[tid]) return; touched = true; open = open === tid ? null : tid; render(); kc.cue('note'); },
     hint(level, step) { clearMarks(kc); const par = p.parents[step.id]; const q = R(par.at[0], par.at[1]); if (level === 1) glowAt(kc, q); else { const l = land(G, par, /^\d+$/.test(step.value) ? Number(step.value) : step.value); if (l) glowAt(kc, R(l[0], l[1]), { round: false }); } },
     clearHints: () => clearMarks(kc),
     locate(step) {

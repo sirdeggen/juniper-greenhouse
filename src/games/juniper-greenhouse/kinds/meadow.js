@@ -15,8 +15,10 @@ const cheb = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 export function meadow(kc) {
   const { p, lay, L } = kc;
   const m = meadowFor(p); const rows = p.grid.length; const cols = p.grid[0].length;
-  const g = fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame + 4, cols + 1, rows, 120);
-  const R = (c, r) => ({ x: g.x + (c + 1) * g.cell, y: g.y + r * g.cell, w: g.cell, h: g.cell });
+  // wide: the bee waits in a column at the left; on a phone it waits in a row on top so the cells stay 64 px
+  const narrow = lay.board.w < 520;
+  const g = narrow ? fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame + 4, cols, rows + 1, 120) : fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame + 4, cols + 1, rows, 120);
+  const R = narrow ? (c, r) => ({ x: g.x + c * g.cell, y: g.y + (r + 1) * g.cell, w: g.cell, h: g.cell }) : (c, r) => ({ x: g.x + (c + 1) * g.cell, y: g.y + r * g.cell, w: g.cell, h: g.cell });
   let flying = null; let done = null;
   const route = () => kc.placed.route;
   const pol = () => runRoute(m, 'bee', route(), null) || new Set();
@@ -34,7 +36,7 @@ export function meadow(kc) {
     // the route
     if (rt.length) {
       const pts = rt.map((k) => { const [c, r] = k.split(',').map(Number); const q = R(c, r); return [q.x + q.w / 2, q.y + q.h / 2]; });
-      const start = [g.x + g.cell * 0.5, pts[0][1]];
+      const start = narrow ? [g.x + g.cell * 0.5, g.y + g.cell * 0.5] : [g.x + g.cell * 0.5, pts[0][1]];
       const all = [start, ...pts];
       s += `<path d="${all.map(([x, y], i) => `${i ? 'L' : 'M'} ${f(x)} ${f(y)}`).join(' ')}" fill="none" stroke="${P.madderDk}" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`;
       pts.forEach(([x, y], i) => { s += `<g transform="translate(${f(x)} ${f(y)})"><circle r="15" fill="${P.ink}" opacity=".85"/><text y="6" text-anchor="middle" font-family="Andika" font-weight="700" font-size="17" fill="${P.goldPale}">${i + 1}</text></g>`; });
@@ -46,7 +48,7 @@ export function meadow(kc) {
     innerSvg(kc); live(kc).innerHTML = board();
     const layer = kc.stagePieces; layer.replaceChildren();
     for (const k of Object.keys(m.flowers)) { const [c, r] = k.split(',').map(Number); const t = document.createElement('div'); t.className = 'target'; t.dataset.target = k; t.dataset.r = `flower-${k}`; place(t, R(c, r)); layer.appendChild(t); }
-    const b = document.createElement('div'); b.className = 'piece placed bee-home'; b.dataset.locked = '1'; place(b, { x: g.x + 2, y: g.y + g.h / 2 - g.cell * 0.5, w: g.cell, h: g.cell }); b.innerHTML = medallion('bee'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', 'the bee'); layer.appendChild(b);
+    const b = document.createElement('div'); b.className = 'piece placed bee-home'; b.dataset.locked = '1'; place(b, narrow ? { x: g.x + 2, y: g.y + 2, w: g.cell - 4, h: g.cell - 4 } : { x: g.x + 2, y: g.y + g.h / 2 - g.cell * 0.5, w: g.cell, h: g.cell }); b.innerHTML = medallion('bee'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', 'the bee'); layer.appendChild(b);
     if (flying) { const e = document.createElement('div'); e.className = 'piece bee-fly'; place(e, flying); e.innerHTML = medallion('bee'); layer.appendChild(e); }
     kc.renderTray([]);
   }

@@ -210,9 +210,10 @@
  },
  "p13": {
   "dandelion": "E",
+  "iris": 0,
   "burdock": 0,
   "sweetpea": "E",
-  "maple": "S"
+  "maple": "W"
  },
  "p14": {
   "trials": [

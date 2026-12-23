@@ -68,7 +68,7 @@ export const PUZZLES = [
 
   // ---------------- Chapter 5: Seeds again (moonlight, then dawn) ----------------
   { id: 'p13', ch: 5, diff: 6, kind: 'seeds', idea: 'Every seed has its own way to travel',
-    garden: ['...#..T', '.......', '.>>>>T.', '...#...', 'T.....T'],
+    garden: ['...#..T', 'T......', '.>>>>T.', '...#...', 'T.....T'],
     parents: { dandelion: { kind: 'wind', at: [4, 0] }, iris: { kind: 'water', at: [0, 2] }, burdock: { kind: 'burr', at: [3, 4], gate: [[0, 4], [6, 4]] }, sweetpea: { kind: 'pop', at: [4, 4] }, maple: { kind: 'wind', at: [3, 1] } } },
   { id: 'p14', ch: 5, diff: 9, kind: 'fairtest', idea: 'A fair test changes one thing only',
     factors: { light: ['shade', 'sun'], water: ['a little', 'a lot'], soil: ['poor', 'rich'] }, sick: { light: 'shade', water: 'a lot', soil: 'poor' }, pots: 4 },

@@ -1,0 +1,245 @@
+{
+ "p01": {
+  "root": "root",
+  "stem": "stem",
+  "leaf": "leaf",
+  "flower": "flower",
+  "pod": "pod"
+ },
+ "p02": [
+  "seed",
+  "root",
+  "shoot",
+  "flower",
+  "pod"
+ ],
+ "p03": {
+  "sill": "cactus",
+  "bench": "tomato",
+  "tap": "fern",
+  "shelf": "snake"
+ },
+ "p04": {
+  "4,0": {
+   "kind": "mirror",
+   "o": "\\"
+  }
+ },
+ "p05": {
+  "4,3": {
+   "kind": "mirror",
+   "o": "\\"
+  },
+  "0,1": {
+   "kind": "muslin",
+   "o": ""
+  },
+  "1,1": {
+   "kind": "mirror",
+   "o": "\\"
+  }
+ },
+ "p06": {
+  "2,1": {
+   "kind": "mirror",
+   "o": "\\"
+  },
+  "3,2": {
+   "kind": "mirror",
+   "o": "/"
+  },
+  "2,3": {
+   "kind": "muslin",
+   "o": ""
+  },
+  "1,3": {
+   "kind": "mirror",
+   "o": "/"
+  }
+ },
+ "p07": {
+  "0,1": {
+   "kind": "elbow",
+   "o": "SW"
+  },
+  "0,2": {
+   "kind": "straight",
+   "o": "V"
+  },
+  "0,3": {
+   "kind": "elbow",
+   "o": "NE"
+  },
+  "1,3": {
+   "kind": "straight",
+   "o": "H"
+  },
+  "2,3": {
+   "kind": "straight",
+   "o": "H"
+  },
+  "3,3": {
+   "kind": "straight",
+   "o": "H"
+  },
+  "4,3": {
+   "kind": "elbow",
+   "o": "WN"
+  }
+ },
+ "p08": {
+  "0,0": {
+   "kind": "elbow",
+   "o": "SW"
+  },
+  "0,1": {
+   "kind": "elbow",
+   "o": "NE"
+  },
+  "1,1": {
+   "kind": "tee",
+   "o": "N"
+  },
+  "2,1": {
+   "kind": "elbow",
+   "o": "SW"
+  },
+  "2,2": {
+   "kind": "tee",
+   "o": "W"
+  },
+  "2,3": {
+   "kind": "straight",
+   "o": "V"
+  }
+ },
+ "p09": {
+  "4,0": {
+   "kind": "muslin",
+   "o": ""
+  },
+  "4,3": {
+   "kind": "mirror",
+   "o": "/"
+  },
+  "1,3": {
+   "kind": "mirror",
+   "o": "/"
+  },
+  "0,4": {
+   "kind": "tee",
+   "o": "S"
+  },
+  "0,3": {
+   "kind": "straight",
+   "o": "V"
+  },
+  "0,2": {
+   "kind": "elbow",
+   "o": "ES"
+  },
+  "1,2": {
+   "kind": "straight",
+   "o": "H"
+  }
+ },
+ "p10": {
+  "hoverfly": "daisy",
+  "bee": "foxglove",
+  "butterfly": "buddleia",
+  "moth": "honeysuckle"
+ },
+ "p11": [
+  {
+   "visitor": "bee",
+   "route": [
+    "2,0",
+    "1,2",
+    "2,1",
+    "3,0"
+   ]
+  }
+ ],
+ "p12": {
+  "placed": {
+   "0,3": {
+    "kind": "mirror",
+    "o": "\\"
+   },
+   "5,3": {
+    "kind": "mirror",
+    "o": "/"
+   },
+   "3,4": {
+    "kind": "mirror",
+    "o": "/"
+   }
+  },
+  "route": [
+   {
+    "visitor": "bee",
+    "route": [
+     "3,2",
+     "1,4",
+     "2,3",
+     "0,2"
+    ]
+   },
+   {
+    "visitor": "butterfly",
+    "route": [
+     "1,4",
+     "3,2",
+     "2,3",
+     "5,2"
+    ]
+   }
+  ]
+ },
+ "p13": {
+  "dandelion": "E",
+  "burdock": 0,
+  "sweetpea": "E",
+  "maple": "S"
+ },
+ "p14": {
+  "trials": [
+   {
+    "light": "sun",
+    "water": "a lot",
+    "soil": "poor"
+   },
+   {
+    "light": "shade",
+    "water": "a little",
+    "soil": "poor"
+   },
+   {
+    "light": "shade",
+    "water": "a lot",
+    "soil": "rich"
+   }
+  ],
+  "pins": {
+   "light": true,
+   "water": false,
+   "soil": true
+  },
+  "bed": {
+   "light": "sun",
+   "water": "a little",
+   "soil": "rich"
+  }
+ },
+ "p15": {
+  "1,2": "sunflower",
+  "4,2": "hollyhock",
+  "2,1": "tomato",
+  "3,3": "bean",
+  "1,1": "foxglove",
+  "2,3": "lavender",
+  "4,1": "fern",
+  "0,0": "cactus"
+ },
+ "p15-count": 56
+}

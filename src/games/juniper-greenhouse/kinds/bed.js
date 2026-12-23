@@ -24,7 +24,7 @@ export function bed(kc) {
   const hours = p.hours || []; const barrels = p.barrels || [];
   const beams = hours.flat();
   const hasL = beams.some((b) => b.dir === 1); const hasT = beams.some((b) => b.dir === 2); const hasE = beams.some((b) => b.dir === 3);
-  const extraL = (hasL || barrels.length) ? 0.9 : 0.25; const extraR = hasE ? 0.9 : 0.25; const extraT = hasT ? 0.8 : 0.1;
+  const extraL = (hasL || barrels.length) ? 1.1 : 0.25; const extraR = hasE ? 0.9 : 0.25; const extraT = hasT ? 0.8 : 0.1;
   const tool = (hours.length > 1 || p.joint) ? 64 + 8 : 0;
   const F = lay.frame; const B = lay.board;
   const aw = B.w - 2 * F - 12; const ah = B.h - 2 * F - 12 - tool;
@@ -113,8 +113,8 @@ export function bed(kc) {
     if (!potDef) return '';
     const t = ev.plants[k]; const post = t ? postureOf2(potDef, t) : 'happy';
     const stage = dayDone && t?.ok ? 4 : 3;
-    const sc = cell / 112 * 1.4;
-    return `<g class="potted ${post}" transform="translate(${f(R.x + R.w * 0.64)} ${f(R.y + R.h - 37 * sc)}) scale(${f(sc)})">${plant(potDef.plant, { stage, posture: post })}${pot(54)}</g>`;
+    const sc = cell / 112 * 1.28;
+    return `<g class="potted ${post}" transform="translate(${f(R.x + R.w * 0.6)} ${f(R.y + R.h - 37 * sc)}) scale(${f(sc)})">${plant(potDef.plant, { stage, posture: post })}${pot(54)}</g>`;
   }
   const postureOf2 = (potDef, t) => { void PLANTS; const ail = t.ailments; return ['pale', 'scorched', 'droop', 'soggy'].find((x) => ail.includes(x)) || 'happy'; };
   const need = (potDef, t) => {

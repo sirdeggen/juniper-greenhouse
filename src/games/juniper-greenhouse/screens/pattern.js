@@ -2,9 +2,12 @@
 // repeats like wallpaper. Every block and ink is there from the start. Keep a print and it hangs on the wall.
 import { PATTERN, UI } from '../lines.js';
 import { layout } from '../layout.js';
-import { roomScene } from '../scenes/room.js';
+import { roomScene } from '../scenes/room.js'; // loaded first: the art modules depend on each other in this order
+import { repeatDef, tileDef, ironFrame } from '../art/motifs.js';
+import { defs } from '../art/paint.js';
 import { BLOCKS, TILE, stamp, lift, change, freshPrint, cleanMotif, wrap, MAX_MOTIFS, MAX_PRINTS } from '../pattern.js';
-import { blockArt, printSvg, GROUND_COL, INK_COL } from '../art/blocks.js';
+import { blockArt, printSvg, motifSvg, GROUND_COL, INK_COL } from '../art/blocks.js';
+const printDef = (id, pr, size) => `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${size}" height="${size}"><g transform="scale(${size / TILE})"><rect width="${TILE}" height="${TILE}" fill="${GROUND_COL[pr.g]}"/>${pr.m.map((m) => motifSvg(m, pr.g)).join('')}</g></pattern>`;
 import { P } from '../art/paint.js';
 import { plaque, onPress, ribbon, place, html, pieceEl } from '../ui.js';
 import { createDnd } from '../board.js';
@@ -13,7 +16,8 @@ import { icon } from '../art/pieces.js';
 export function mount(ctx, { back = null, edit = null } = {}) {
   const S = ctx.session; const { w, h } = ctx.size(); const lay = layout(w, h, ctx.insets(), { slots: 0 });
   const el = document.createElement('div'); el.className = 'screen pattern'; ctx.stage.appendChild(el);
-  el.insertAdjacentHTML('beforeend', roomScene(1, w, h));
+  // an indigo block-printed wall, a tiled floor: the table stands in a printer's workshop
+  el.insertAdjacentHTML('beforeend', `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${defs()}<defs>${repeatDef('ptwall', 'wall', 200, 250)}${tileDef('ptfloor', 56, P.indigo2, P.cream, P.indigo, P.gold)}</defs><rect width="${w}" height="${h}" fill="url(#ptwall)"/><rect width="${w}" height="${h}" fill="${P.ink}" opacity=".35"/><rect x="0" y="${h - 112}" width="${w}" height="112" fill="url(#ptfloor)"/><rect x="0" y="${h - 124}" width="${w}" height="12" fill="${P.iron}"/></svg>`);
   const landscape = w > h;
   let pr = edit != null && S.prints[edit] ? structuredClone(S.prints[edit]) : S.draft ? structuredClone(S.draft) : freshPrint(3);
   let ink = 1; let sel = -1; let active = null;
@@ -24,6 +28,10 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   const side = Math.min(landscape ? bottom - top : w - 24, availW, landscape ? 640 : h * 0.46);
   const cloth = { x: landscape ? Math.round(lay.safe.x0 + railW + gapX + (availW - side) / 2) : Math.round((w - side) / 2), y: landscape ? top + Math.round((bottom - top - side) / 2) : top + 6, w: side, h: side };
   const clothEl = html('<div class="cloth" data-target="cloth" data-r="cloth"></div>'); place(clothEl, cloth); el.appendChild(clothEl);
+  el.insertAdjacentHTML('afterbegin', `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="pointer-events:none"><g transform="translate(${cloth.x - 16} ${cloth.y - 16})">${ironFrame(0, 0, side + 32, side + 32, 16)}</g></svg>`);
+  const preview = html('<div class="pt-preview" aria-hidden="true"></div>');
+  const pvS = landscape ? 148 : 132; const pvX = landscape ? lay.safe.x1 - swW + (swW - pvS) / 2 : lay.safe.x1 - pvS; const pvY = landscape ? top + 10 + 4 * 80 + 24 : null;
+  if (pvY != null && pvY + pvS + 26 < h - 110) { place(preview, { x: pvX, y: pvY, w: pvS, h: pvS + 22 }); el.appendChild(preview); }
   const layer = html('<div class="cloth-layer"></div>'); el.appendChild(layer);
   const rib = ribbon(lay.ribbon); el.appendChild(rib.el);
   // the cloth shows its own repeat: the tile in the middle and a faint edge of its neighbours all round
@@ -32,6 +40,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   function paint() {
     clothEl.innerHTML = printSvg(pr, 0, { around: true, id: 'cl' });
     if (!pr.m.length) clothEl.insertAdjacentHTML('beforeend', `<svg viewBox="${-PAD} ${-PAD} ${TILE + 2 * PAD} ${TILE + 2 * PAD}" width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none" aria-hidden="true"><g opacity=".4" transform="translate(${TILE / 2} ${TILE / 2})">${blockArt(0, ink, pr.g)}</g><path d="M ${TILE / 2} 0 V ${TILE} M 0 ${TILE / 2} H ${TILE}" stroke="${P.gold}" stroke-width="2" stroke-dasharray="2 12" opacity=".5" fill="none"/></svg>`);
+    if (preview.isConnected) preview.innerHTML = `<svg viewBox="0 0 ${pvS} ${pvS + 22}" width="${pvS}" height="${pvS + 22}"><defs>${printDef('pvp', pr, pvS / 2)}</defs><rect x="0" y="0" width="${pvS}" height="${pvS}" fill="url(#pvp)"/><rect x="0" y="0" width="${pvS}" height="${pvS}" fill="none" stroke="${P.gold}" stroke-width="5"/><rect x="0" y="0" width="${pvS}" height="${pvS}" transform="translate(1.4 .9)" fill="none" stroke="${P.ink}" stroke-width="2.4"/><text x="${pvS / 2}" y="${pvS + 18}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="16" fill="${P.cream}">Four repeats</text></svg>`;
     layer.replaceChildren();
     pr.m.forEach((m, i) => {
       const d = document.createElement('div'); d.className = `motif${sel === i ? ' sel' : ''}`; d.dataset.piece = `m${i}`; d.dataset.from = 'cloth'; d.dataset.r = `motif-${i}`;
@@ -47,7 +56,6 @@ export function mount(ctx, { back = null, edit = null } = {}) {
       });
     }
     // the stamped motifs are drawn in the cloth svg; keep it light
-    const preview = html('<div class="preview"></div>'); void preview;
     draft();
   }
   const draft = () => { S.draft = pr; ctx.saveSoon(); };
@@ -80,7 +88,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   const blockSize = 84; const rx = landscape ? lay.safe.x0 + 4 : cloth.x; const ry = landscape ? top + 10 : cloth.y + side + 14;
   BLOCKS.forEach((b, i) => {
     const r = landscape ? { x: rx, y: ry + i * (blockSize + 14), w: blockSize, h: blockSize } : { x: Math.round((w - (5 * 84 + 4 * 12)) / 2) + i * 96, y: ry, w: blockSize, h: blockSize };
-    const pc = pieceEl({ id: `b${i}`, art: `<rect x="2" y="2" width="96" height="96" fill="${P.rust}" stroke="${P.ink}" stroke-width="4"/><g transform="translate(50 50) scale(.5)">${blockArt(i, ink, pr.g)}</g>`, rect: r, label: `${BLOCKS[i]} block`, cls: 'block' });
+    const pc = pieceEl({ id: `b${i}`, art: `<rect x="2" y="2" width="96" height="96" fill="#C48A4E" stroke="${P.ink}" stroke-width="4"/><path d="M 8 18 C 30 12 60 24 92 16 M 8 40 C 36 34 62 46 92 38 M 8 64 C 30 58 64 70 92 62 M 8 86 C 34 80 60 90 92 84" fill="none" stroke="#8F5E2E" stroke-width="2" opacity=".55"/><rect x="14" y="14" width="72" height="72" fill="${P.cream}" stroke="${P.ink}" stroke-width="2.4"/><g transform="translate(50 50) scale(.46)">${blockArt(i, ink, pr.g)}</g><circle cx="90" cy="90" r="4" fill="${P.gold}" stroke="${P.ink}" stroke-width="1.6"/>`, rect: r, label: `${BLOCKS[i]} block`, cls: 'block' });
     pc.dataset.r = `block-${BLOCKS[i]}`; el.appendChild(pc); rack.push(pc);
   });
   const sw = (id, col, i, rect, onClick, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = `swatch${onClick.on ? ' on' : ''}`; b.dataset.r = id; b.setAttribute('aria-label', label); place(b, rect); b.style.background = col; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); onClick(i); }); el.appendChild(b); };
@@ -109,3 +117,4 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   void [cleanMotif, history];
   return { el, ribbon: rib, info: () => ({}), unmount() { dnd.destroy(); ctx.save(); } };
 }
+void roomScene;

@@ -212,3 +212,4 @@
 .gh .actor.audrey.bust { background: var(--indigo2); border: 3px solid var(--gold); border-radius: 16px; box-shadow: 3px 4px 0 rgba(14,26,48,.4); overflow: hidden; }
 .gh .actor.audrey.bust svg { overflow: hidden; }
 .gh .rtool.pick.unset { opacity: 1; background: var(--indigo2); border: 3px dashed var(--gold-pale); }
+.gh .pt-preview { position: absolute; z-index: 20; pointer-events: none; filter: drop-shadow(3px 4px 0 rgba(14,26,48,.4)); } .gh .pt-preview svg { display: block; }

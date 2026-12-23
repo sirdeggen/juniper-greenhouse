@@ -10,7 +10,7 @@ import { centre } from '../screens/puzzle.js';
 const ORDER = ['seed', 'soil', 'water'];
 export function tutorial(kc) {
   const { lay } = kc; const bw = lay.board.w; const bh = lay.board.h;
-  const pw = Math.min(bw * 0.4, bh * 0.62); const potR = { x: bw / 2 - pw / 2, y: bh * 0.2, w: pw, h: pw * 1.05 };
+  const pw = Math.min(bw * 0.5, bh * 0.76); const potR = { x: bw / 2 - pw / 2, y: bh * 0.1, w: pw, h: pw * 1.05 };
   const sizeU = pw / 160;
   const steps = () => kc.placed.steps;
   const have = (s) => steps().includes(s);
@@ -33,8 +33,9 @@ export function tutorial(kc) {
       s += `<path d="M ${f(x + w / 2)} ${f(soilTop + h * 0.2)} C ${f(x + w / 2 - 10)} ${f(soilTop + h * 0.4)} ${f(x + w / 2 + 14)} ${f(soilTop + h * 0.5)} ${f(x + w / 2 + 6)} ${f(potBottom - 12)} M ${f(x + w / 2)} ${f(soilTop + h * 0.3)} l -26 22 M ${f(x + w / 2 + 6)} ${f(soilTop + h * 0.4)} l 24 16" stroke="${P.cream}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
       s += `<g transform="translate(${f(x + w / 2)} ${f(soilTop)}) scale(${f(u * 1.3)})">${plant('broadbean', { stage: 2 })}</g>`;
     }
-    // the clay pot itself, in front
-    s += `<g transform="translate(${f(x + w / 2)} ${f(y + h * 0.06)}) scale(${f(w / 54 * 0.98)} ${f(h / 38 * 0.9)})"><path d="M -24 4 L -20 34 C -10 38 10 38 20 34 L 24 4 Z" fill="none" stroke="${P.rust}" stroke-width="3"/></g>`;
+    // the glass front: a bright stripe of window light, and where the soil will come to
+    s += `<path d="M ${f(x + w * 0.16)} ${f(y + h * 0.2)} L ${f(x + w * 0.22)} ${f(potBottom - 18)}" stroke="${P.cream}" stroke-width="10" opacity=".55" stroke-linecap="round"/>`;
+    if (!have('soil')) s += `<path d="M ${f(x + 12)} ${f(soilTop)} H ${f(x + w - 12)}" stroke="${P.gold}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
     s += `<path d="M ${f(x - 8)} ${f(y + h * 0.02)} H ${f(x + w + 8)} V ${f(y + h * 0.14)} H ${f(x - 8)} Z" fill="${P.rust}"/><path d="M ${f(x - 8)} ${f(y + h * 0.08)} H ${f(x + w + 8)}" stroke="${P.gold}" stroke-width="5"/><path d="M ${f(x - 8)} ${f(y + h * 0.02)} H ${f(x + w + 8)} V ${f(y + h * 0.14)} H ${f(x - 8)} Z" transform="${OFF}" fill="none" stroke="${P.ink}" stroke-width="2.4"/>`;
     s += `<path d="M ${f(x)} ${f(y + h * 0.14)} L ${f(x + w * 0.1)} ${f(potBottom)} H ${f(x + w * 0.9)} L ${f(x + w)} ${f(y + h * 0.14)}" fill="none" stroke="${P.rust}" stroke-width="9" stroke-linejoin="round"/><path d="M ${f(x)} ${f(y + h * 0.14)} L ${f(x + w * 0.1)} ${f(potBottom)} H ${f(x + w * 0.9)} L ${f(x + w)} ${f(y + h * 0.14)}" transform="${OFF}" fill="none" stroke="${P.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
     return s;

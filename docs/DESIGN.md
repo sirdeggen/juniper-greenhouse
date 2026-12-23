@@ -1198,3 +1198,25 @@ Art
 Known limits
 - On a phone the board still fills the frame; the room shows through the hero light and the set piece only on a wide screen.
 - The gate plays two pages; `scripts/play.mjs` now also covers the rotation, Free play before Begin and New game keeping patterns.
+
+## Round two review: what changed
+
+Logic (all reproduced, all fixed):
+- `ctx.go()` no longer drops a request made while the curtain wipes. Once the new screen is mounted its request is queued (the latest wins) and runs when the wipe ends; a tap on the old screen during the first half is still dropped. A turn of the screen during a wipe re-lays the new screen out when the wipe ends. This fixes the soft-lock on the chapter card and the opening.
+- The chapter card never moves on by itself: a Go plaque appears after the second line (a tap on the card still works).
+- Choosing in the rest scene no longer opens the Diary: bays and plants act only on a press that began on them, and the closing plaque hushes the next finger.
+- Show me first takes back pieces that are in the way (`hint.inTheWay`) and never exceeds the tray; the tray never shows a negative count. On the first bean Sorrel does not turn the day (the key pulses) and a press with an empty pot names the next step.
+- p15 shows a dashed gold bee outline on a fruit with no bee flower, only after she has tried the day. No red cross anywhere.
+- The Pattern Wall never throws a print away: Hang here / Take it down only; Keep on an empty cloth says why.
+- p04 and p12: a placed mirror shows a curved turn arrow for a moment; in the Bed a mirror lands already turned to the light. p11: the bee can be dragged to a flower as well as flower-tapped; reachable flowers wear a dotted ring and the first one breathes a ring.
+- A piece lifts back to the tray only after a 0.9 s hold, with a ring that closes while she holds.
+- The tonic choice shows the next step after 1.4 s instead of 5 s.
+
+Art and layout:
+- Audrey redrawn (`art/characters.js`): real hands (palm, four fingers, thumb, pointing finger) turned along the arm, a block-printed gold sprig smock with an olive pinafore edged in madder and gold, a pocket, leggings, shoes with soles and heels, a wider head, soft cheeks, a small smile, no eyelash wings. She shifts weight and her head drifts when idle, tilts when she holds a piece, hops when a part lands. Juniper, Rue and the neighbours share the new body (trousers for Juniper).
+- Resting place: the foot of the picture is a pale tile strip with the three buttons centred on it; Audrey and Sorrel stand above it; each chapter plants its own foreground and weather (mist, heat, puddles, bees, moonlight); the Great Bed is drawn on the lawn with her plants. The lettuce question shows the lettuce and Sorrel looking at it.
+- Title: the button row stands on the same tile strip, the where-line is 16 px on a 252 px plaque.
+- Phone puzzles: a framed head-and-shoulders portrait in the corner, clear of the buttons; Sorrel is left out there.
+- p14: a 236 px answer column, a two-line legend, larger pots, dashed unset pickers. Pressed plants carry a madder name tape. The pattern table stands in an indigo block-printed workshop with an iron frame, carved wooden blocks and a live 2 x 2 repeat on a wide screen. p00: a bigger glass pot with a marked soil line.
+
+Not done in this round (stated plainly): the Audrey figure beside the pattern cloth, the portrait 55 percent board cap, the grown-ups and confirm card borders, a hint-level-2 ghost on p14 and p13, the ending's opening order, and the larger tray chips on p10 and p15.

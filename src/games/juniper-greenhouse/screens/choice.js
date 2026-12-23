@@ -39,7 +39,7 @@ export function mount(ctx, { which = 'tonic', back = null }) {
   function pick(v) {
     S.choices.tonic = v; S.choices.staked = false; ctx.save(); draw(); bar.replaceChildren();
     const lines = v === 'use' ? C.a : C.b; ctx.line(lines[0]); ctx.cue('grow'); later(() => ctx.line(lines[1]), 2600);
-    if (v === 'use') later(stakeStep, 5000); else later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, cx0); }, 5200);
+    if (v === "use") later(stakeStep, 1400); else { later(() => ctx.line(C.mendNote), 2600); later(() => mk("go", UI.go, "play", proceed, cx0), 1400); }
   }
   let dnd = null;
   function stakeStep() {

@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { layout, traySlots, isCompact, SHAPES } from '../src/games/juniper-greenhouse/layout.js';
+import { patternLayout, overlaps } from '../src/games/juniper-greenhouse/screenlayout.js';
+
+// The studio's ten window shapes, with the safe areas a home-screen iPad or phone has.
+const SAFE = (w, h) => (h > w ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 44, bottom: 21, left: 44 });
+// 667x375 is the notch-less iPhone SE: it never has a side inset
+const WITH = [...SHAPES.map(([w, h]) => [w, h, {}]), ...SHAPES.filter(([w]) => w !== 667).map(([w, h]) => [w, h, SAFE(w, h)])];
+const whole = (r, w, h) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h;
+const min = (l) => (l.compact ? 56 : 60);
+
+test('a phone on its side is a short landscape window, nothing else', () => {
+  assert.deepEqual(SHAPES.filter(([w, h]) => isCompact(w, h)), [[844, 390], [667, 375]]);
+});
+
+test('the frame of a puzzle screen: every control whole, big enough, clear of the others, at every window shape', () => {
+  for (const [w, h, ins] of WITH) for (const slots of [0, 3, 4, 5, 6, 7]) {
+    const l = layout(w, h, ins, { slots }); const tag = `${w}x${h} slots ${slots} safe ${ins.bottom || 0}`;
+    const items = { home: l.home, voice: l.voice, sound: l.sound, diary: l.diary, back: l.back, hint: l.hint, key: l.key, ribbon: l.ribbon, board: l.board };
+    if (l.tray) { traySlots(l, slots).forEach((s, i) => { items[`slot${i}`] = s; }); }
+    if (!l.hideAudrey) items.audrey = l.audrey;
+    for (const [n, r] of Object.entries(items)) {
+      assert.ok(whole(r, w, h), `${tag}: ${n} leaves the window ${JSON.stringify(r)}`);
+      if (!['ribbon', 'board', 'audrey'].includes(n)) assert.ok(r.w >= min(l) && r.h >= min(l), `${tag}: ${n} is too small ${r.w}x${r.h}`);
+    }
+    const names = Object.keys(items);
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!overlaps(items[names[i]], items[names[j]]), `${tag}: ${names[i]} covers ${names[j]}`);
+    assert.ok(l.board.w >= 200 && l.board.h >= 180, `${tag}: the board is too small ${l.board.w}x${l.board.h}`);
+  }
+});
+
+test('the Pattern Table: every control whole, big enough and clear of the others, with no more than the ribbon over the picture', () => {
+  for (const [w, h, ins] of WITH) {
+    const lay = layout(w, h, ins, { slots: 0 }); const P = patternLayout(lay); const tag = `${w}x${h} safe ${ins.bottom || 0}`;
+    const items = { home: lay.home, ribbon: P.ribbon, cloth: P.cloth, exit: P.exit, wall: P.wall, keep: P.keep, undo: P.undo };
+    P.blocks.forEach((r, i) => { items[`block${i}`] = r; }); P.inks.forEach((r, i) => { items[`ink${i}`] = r; }); P.grounds.forEach((r, i) => { items[`ground${i}`] = r; });
+    if (P.preview) items.preview = P.preview;
+    for (const [n, r] of Object.entries(items)) {
+      assert.ok(whole(r, w, h - (ins.bottom || 0)), `${tag}: ${n} leaves the window ${JSON.stringify(r)}`);
+      if (!['ribbon', 'cloth', 'preview'].includes(n)) assert.ok(r.w >= min(lay) && r.h >= min(lay), `${tag}: ${n} is too small ${r.w}x${r.h}`);
+    }
+    const names = Object.keys(items);
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!overlaps(items[names[i]], items[names[j]]), `${tag}: ${names[i]} covers ${names[j]}`);
+    assert.ok(P.cloth.w >= 200, `${tag}: the cloth is too small (${P.cloth.w})`);
+    // the three tools of a stamped motif fit the cloth side by side
+    assert.ok(3 * (P.tool + P.toolGap) <= P.cloth.w, `${tag}: the motif tools do not fit the cloth`);
+  }
+});

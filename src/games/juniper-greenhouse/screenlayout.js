@@ -1,0 +1,66 @@
+// Where the controls of the screens that are not a puzzle go, for any window. Pure: numbers in, rectangles out, so a test can
+// check every control at every window shape (test/shapes.test.js). Controls and words belong to the WINDOW; only scenery
+// belongs to the picture. A phone on its side (lay.compact) gets its own arrangement with 56 px plaques.
+import { C_GAP, C_PLAQUE } from './layout.js';
+
+const r = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+export const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * The Pattern Table: five blocks, four inks, four cloths, the cloth itself and the four plaques (Back to title, Pattern wall,
+ * Keep it, Back). Returns every rectangle, the size of the three tools that open over a stamped motif, and the preview if
+ * there is room for one.
+ */
+export function patternLayout(lay) {
+  const { w, h, safe } = lay; const { x0, x1, y1 } = safe; const compact = !!lay.compact; const landscape = w > h;
+  const out = { blocks: [], inks: [], grounds: [], tool: 64, toolGap: 12, preview: null, ribbon: lay.ribbon };
+  if (compact) {
+    const G = C_GAP; const P = C_PLAQUE; const top = lay.ribbon.y + lay.ribbon.h + G; const availH = y1 - top;
+    // the ribbon may run to the right edge: this screen has no Voice, Sound or Diary
+    out.ribbon = r(lay.ribbon.x, lay.ribbon.y, x1 - lay.ribbon.x, lay.ribbon.h);
+    // blocks: two columns, three and two
+    const bs = P; const bcols = 2; const bw = bcols * bs + G;
+    for (let i = 0; i < 5; i++) out.blocks.push(r(x0 + (i % bcols) * (bs + G), top + Math.floor(i / bcols) * (bs + G), bs, bs));
+    // inks and cloths: four columns, two rows
+    const sw = P; const rightW = 4 * sw + 3 * G; const rx = x1 - rightW;
+    for (let i = 0; i < 4; i++) { out.inks.push(r(rx + i * (sw + G), top, sw, sw)); out.grounds.push(r(rx + i * (sw + G), top + sw + G, sw, sw)); }
+    // four plaques in two rows under them
+    const by = top + 2 * (sw + G) + 4; const pw = Math.floor((rightW - G) / 2); const ph = P;
+    out.exit = r(rx, by, pw, ph); out.wall = r(rx + pw + G, by, pw, ph); out.keep = r(rx, by + ph + G, pw, ph); out.undo = r(rx + pw + G, by + ph + G, pw, ph);
+    const side = Math.min(availH, rx - G - (x0 + bw + G));
+    out.cloth = r(x0 + bw + G + (rx - G - (x0 + bw + G) - side) / 2, top + (availH - side) / 2, side, side);
+    out.tool = 56; out.toolGap = 4;
+    return out;
+  }
+  if (landscape) {
+    const top = safe.y0 + 96; const bottom = y1 - 100; const railW = 84; const swW = 72 * 2 + 14; const gapX = 16;
+    const availW = x1 - swW - gapX - (x0 + railW + gapX); const side = Math.min(bottom - top, availW, 640);
+    out.cloth = r(x0 + railW + gapX + (availW - side) / 2, top + (bottom - top - side) / 2, side, side);
+    for (let i = 0; i < 5; i++) out.blocks.push(r(x0 + 4, top + 10 + i * 98, 84, 84));
+    const ix = x1 - swW;
+    for (let i = 0; i < 4; i++) { out.inks.push(r(ix, top + 10 + i * 80, 72, 72)); out.grounds.push(r(ix + 86, top + 10 + i * 80, 72, 72)); }
+    const pvS = 148; const pvY = top + 10 + 4 * 80 + 24;
+    if (pvY + pvS + 26 < h - 110) out.preview = r(x1 - swW + (swW - pvS) / 2, pvY, pvS, pvS + 22);
+    out.exit = r(x0, y1 - 84, 120, 84); out.undo = r(lay.back.x, y1 - 84, 96, 84); out.keep = r(lay.back.x - 132, y1 - 84, 120, 84); out.wall = r(lay.back.x - 132 - 144, y1 - 84, 132, 84);
+    return out;
+  }
+  // portrait: the cloth under the ribbon, then a row of blocks, the inks and the cloths, then the four plaques
+  const top = lay.ribbon.y + lay.ribbon.h + 10; const wide = w >= 660; const bs = wide ? 84 : 60; const bg = wide ? 12 : 6; const sw = wide ? 72 : 60; const sg = 8;
+  const perRow = wide ? 8 : 4; const inkRows = 8 / perRow; const btnY = y1 - 84; const btnH = 84;
+  const below = 14 + bs + (wide ? 16 : 8) + inkRows * (sw + sg) - sg;
+  const room = btnY - 12 - top - 6;
+  const side = Math.max(200, Math.min(w - 24, wide ? h * 0.46 : 9999, room - below));
+  out.cloth = r((w - side) / 2, top + 6, side, side);
+  if (3 * 76 > side) { out.tool = 60; out.toolGap = 4; } // on a small cloth the three tools sit closer together
+  const ry = out.cloth.y + side + 14; const bx = (w - (5 * bs + 4 * bg)) / 2;
+  for (let i = 0; i < 5; i++) out.blocks.push(r(bx + i * (bs + bg), ry, bs, bs));
+  const iy = ry + bs + (wide ? 16 : 8); const ix = (w - (perRow * sw + (perRow - 1) * sg)) / 2;
+  const cell = (k) => { const row = Math.floor(k / perRow); const col = k % perRow; return r(ix + col * (sw + sg), iy + row * (sw + sg), sw, sw); };
+  for (let i = 0; i < 4; i++) { out.inks.push(cell(i)); out.grounds.push(cell(i + 4)); }
+  // four plaques in a row along the foot; on a phone they are narrower
+  const widths = wide ? [120, 132, 120, 96] : [Math.floor((x1 - x0 - 3 * 8) / 4), 0, 0, 0].map((_, k, a) => a[0]);
+  if (wide) { out.exit = r(x0, btnY, 120, btnH); out.undo = r(lay.back.x, btnY, 96, btnH); out.keep = r(lay.back.x - 132, btnY, 120, btnH); out.wall = r(lay.back.x - 132 - 144, btnY, 132, btnH); } else {
+    const pw = widths[0]; out.exit = r(x0, btnY, pw, btnH); out.wall = r(x0 + pw + 8, btnY, pw, btnH); out.keep = r(x0 + 2 * (pw + 8), btnY, pw, btnH); out.undo = r(x0 + 3 * (pw + 8), btnY, pw, btnH);
+  }
+  return out;
+}

@@ -62,7 +62,7 @@ export const PUZZLES = [
   { id: 'p12', ch: 4, diff: 8, kind: 'bloom', idea: 'Day flowers open only where the sun touches them',
     grid: ['....#.', '......', 'A#.B.C', '..D...', '.EF..G'],
     flowers: { A: { species: 'daisy', seed: true }, B: { species: 'foxglove', seed: true }, C: { species: 'daisy', seed: true }, D: { species: 'daisy', seed: false }, E: { species: 'foxglove', seed: true }, F: { species: 'buddleia', seed: false }, G: { species: 'buddleia', seed: false } },
-    hours: [L(4), T(0)], tray: { mirror: 3, blind: 1 }, offered: ['bee', 'butterfly'], ablate: 'mirror' },
+    hours: [[L(4), T(0)]], tray: { mirror: 3, blind: 1 }, offered: ['bee', 'butterfly'], ablate: 'mirror' },
 
   // ---------------- Chapter 5: Seeds again (moonlight, then dawn) ----------------
   { id: 'p13', ch: 5, diff: 6, kind: 'seeds', idea: 'Every seed has its own way to travel',

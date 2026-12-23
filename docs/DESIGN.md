@@ -87,6 +87,351 @@ After p15 she sees the Great Bed bloom as the sun rises. Juniper arrives (portra
 Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-greenhouse/lines.js`). Narrator voice reads everything except the neighbour lines. The listing below is generated from that file.
 
 <!-- GEN:lines -->
+**Opening (tap to advance, Skip always visible)**
+
+- A parcel came for Audrey, tied with green string.
+- Inside lay an iron key and a diary with torn pages.
+- The letter said: Dear Keeper, my greenhouse needs you.
+- It needs someone kind, patient and curious.
+- Audrey turned the key. The old door sighed open.
+- Dust. Brambles. And one small tortoise, wide awake.
+
+**Letter card (diary)**
+
+- Dear Keeper,
+- I have gone to live by the sea.
+- The greenhouse is yours to wake.
+- Mend my diary, one page at a time.
+- Plants grow when we care for them, not when we hurry.
+- Yours, Juniper
+
+**Prologue p00 (first bean, guided, cannot fail)**
+
+- seed: This is a bean seed. Drag it to the pot.
+- soil: Now soil. Tap the scoop, then tap the pot.
+- water: Water it. Drag the can over the pot.
+- day: Now turn the day. Tap the brass key.
+- done: Roots go down. A shoot goes up. Hello, little bean.
+- tools: The lamp gives a hint. The arrow takes a step back.
+- sorrel: Sorrel nods. This will be a fine garden.
+
+**Interface labels (icon + word)**
+
+- title: Juniper's Greenhouse
+- begin: Begin
+- cont: Continue
+- newGame: New game
+- freePlay: Free play
+- visit: Visit the greenhouse
+- diary: Diary
+- home: Home
+- hint: Hint
+- undo: Back
+- day: Turn the day
+- again: Hear it again
+- grownups: Grown-ups
+- stay: Stay and look
+- next: Next chapter
+- play: Free play
+- skip: Skip
+- yes: Yes, start again
+- no: No, keep my garden
+- newAsk: Start a new game? The old garden will be put away.
+- voiceOn: Voice on
+- voiceOff: Voice off
+- soundOn: Sound on
+- soundOff: Sound off
+- saved: Kept in the diary.
+- quiet: The greenhouse is quiet. Take your time.
+
+**Generic hints and nudges**
+
+- hint1: Look at the glowing place.
+- hint2: A shadow shows where it goes.
+- hint3: Sorrel will show you the way.
+- nudge: Sorrel is looking at something.
+- dayOpen: Turn the day and see what grows.
+- notYet: Not quite ready. Look at the little plants.
+- undone: Put back. Try another way.
+- placed: Ready. Turn the day when you like.
+- pause: You have tended three chapters. Sorrel is sleepy. Rest, or carry on?
+- pauseBtnRest: Rest
+- pauseBtnOn: Carry on
+- bye: The greenhouse will keep everything safe.
+
+**Plant body captions**
+
+- pale: This one is pale and leaning. It wants more light.
+- scorched: Its leaf tips are brown. That is too much sun.
+- droop: It is drooping. It wants a drink.
+- soggy: Its feet are wet. That is too much water.
+- happy: It stands up straight and glossy.
+
+**Chapter 1: The Potting Bay (dawn, mist on the glass)**
+
+- card: Chapter one. The Potting Bay.
+- card: Mist lies on the glass. The first seeds are waiting.
+- rest: The Potting Bay is awake.
+- rest: Look at what you grew.
+
+**Chapter 2: The Sun Room (noon, hard bright sun)**
+
+- card: Chapter two. The Sun Room.
+- card: Noon. The sun is strong, and some plants like it less.
+- rest: The Sun Room is bright again.
+- rest: Every plant has its place in the light.
+
+**Chapter 3: The Rain Court (a storm afternoon, rain on the glass)**
+
+- card: Chapter three. The Rain Court.
+- card: Rain drums on the roof. The barrel is nearly full.
+- rest: The Rain Court is running clear.
+- rest: Every pot has had its share.
+
+**Chapter 4: The Bee Terrace (golden late afternoon, then lamplit dusk)**
+
+- card: Chapter four. The Bee Terrace.
+- card: The storm has passed. Something is humming.
+- rest: The Bee Terrace hums with visitors.
+- rest: The flowers will make seeds now.
+
+**Chapter 5: The Moon Hall (night, a full moon, then dawn)**
+
+- card: Chapter five. The Moon Hall.
+- card: Night. Seed pods rattle softly in the dark.
+- rest: The Moon Hall is full of sleeping green.
+- rest: Dawn is coming. The door is open.
+
+**Choice: lettuce**
+
+- ask: There is one lettuce. Sorrel is looking at it.
+- ask: Share it with Sorrel, or save it for seed?
+- button A: Share it
+- button B: Save the seed
+- A: Sorrel ate a leaf. The lettuce grew another.
+- A: Sharing costs a little. It grows back.
+- B: The lettuce flowered. Its seed went into a packet.
+- B: Sorrel waited. He is very good at waiting.
+- mend: Change my mind
+
+**Choice: tonic**
+
+- ask: On the shelf stood a bottle. Quick-Grow, said the label.
+- ask: Under it Juniper wrote: quick is not the same as well.
+- button A: Use the tonic
+- button B: Wait for the bean
+- A: The bean shot up. Then it flopped over.
+- A: Sorrel nudged a stake toward Audrey.
+- A mended: Staked and tied, the bean stood again.
+- B: A day later the bean was short, thick and strong.
+- B: Slow growing makes a sturdy stem.
+- note: Either way the bean is well. Its stake or its stem remembers.
+
+**Puzzle p00**
+
+- prompt: Plant the first bean.
+- solved: The bean is awake.
+- diary page: A seed is only a sleeping plant.
+
+**Puzzle p01**
+
+- prompt: Fit each part into its shape.
+- hint 1: Roots go under the soil.
+- on root: Roots drink water and hold on.
+- on stem: The stem carries water up.
+- on leaf: Leaves catch light and make food.
+- on flower: Flowers make the seeds.
+- on pod: The pod keeps the seeds safe.
+- solved: The bean plant is whole.
+- diary page: Root, stem, leaf, flower, pod. Learn the parts first.
+
+**Puzzle p02**
+
+- prompt: Put the bean in order, from seed to seed.
+- hint 1: It starts as a seed.
+- on seed: A seed sleeps, dry and small.
+- on root: The root comes first. It is called germinating.
+- on shoot: Then the shoot climbs toward light.
+- on flower: The flower opens.
+- on pod: Now a pod, with new seeds inside.
+- solved: The circle is complete.
+- diary page: Every plant lives in a circle. The end holds a beginning.
+
+**Puzzle p03**
+
+- prompt: Give each plant a place it likes.
+- hint 1: Look at the sun and the drip.
+- on cactus: Cactus: sunny and dry.
+- on tomato: Tomato: sunny and damp.
+- on fern: Fern: shady and damp.
+- on snake: Snake plant: shady and dry.
+- solved: Four plants, four happy places.
+- diary page: Light and water, together. Ask both questions.
+
+**Puzzle p04**
+
+- prompt: Turn the sunbeam to the sunflower.
+- hint 1: Where does the beam go next?
+- on mirror: A mirror turns light a quarter turn.
+- solved: The sunflower faces the sun.
+- diary page: A mirror turns the light. The light still goes straight.
+
+**Puzzle p05**
+
+- prompt: The cactus loves sun. The fern wants dim light.
+- hint 1: Muslin makes a bright beam dim.
+- on mirror: Bright light for the cactus.
+- on muslin: Muslin makes soft, dim light.
+- on blind: A blind stops the beam.
+- solved: Sun for one, shade for the other.
+- diary page: Ferns grow in woods. They like dim, dappled light.
+
+**Puzzle p06**
+
+- prompt: The sun walks. Morning, noon and evening.
+- hint 1: Tap the hours. Watch where each beam falls.
+- on hour: The sun moves, so the beam moves.
+- solved: The sunflower gets two bright hours.
+- diary page: The sun crosses the sky. A garden plans for all of it.
+
+**Puzzle p07**
+
+- prompt: Lead the rain barrel water to the bean.
+- hint 1: Water runs along the gutter.
+- on straight: Water flows straight along.
+- on elbow: An elbow turns it a corner.
+- solved: The bean has two sips.
+- diary page: Roots drink. Rain is free, if you catch it.
+
+**Puzzle p08**
+
+- prompt: Share the water. Each pot needs its own amount.
+- hint 1: A tee splits water in two equal halves.
+- on tee: A tee gives each side half.
+- solved: Four sips, shared out just right.
+- diary page: Fair shares are not always the same size. They are the right size.
+
+**Puzzle p09**
+
+- prompt: The sunflower needs sun and rain. The fern, shade and rain.
+- hint 1: Do the light first, then the water.
+- solved: Sun and rain, in the right places.
+- diary page: A garden asks two questions at once. Answer them both.
+
+**Puzzle p10**
+
+- prompt: Match each visitor to a flower it can reach.
+- hint 1: Measure the tongue. Measure the tube.
+- on hoverfly: Hoverfly: three millimetres. Only shallow flowers.
+- on bee: Bumblebee: nine millimetres.
+- on butterfly: Butterfly: fifteen millimetres.
+- on moth: Hawk-moth: about thirty millimetres.
+- solved: Every visitor has a flower.
+- diary page: Flowers and visitors fit like a key and a lock.
+
+**Puzzle p11**
+
+- prompt: Fly the bee. Pollinate the flowers with seed marks.
+- hint 1: Pollen only helps a flower of the same kind.
+- on carry: The bee carries pollen on its fuzzy legs.
+- on hit: Pollen landed. A seed will grow here.
+- on miss: Different kinds. That pollen cannot help.
+- solved: The daisies will make seed.
+- diary page: A bee visits one kind of flower at a time. That is how pollen finds a partner.
+
+**Puzzle p12**
+
+- prompt: Day flowers open in the sun. Open them, then fly.
+- hint 1: Light the flowers you want to visit.
+- on open: It opens in the sun.
+- solved: Every marked flower will make seed.
+- diary page: Many flowers close in the shade. They open to the sun and the bees.
+
+**Puzzle p13**
+
+- prompt: Send each seed where it can travel.
+- hint 1: Dandelion seeds float. Burrs hitch a ride.
+- on wind: Light seeds ride the wind.
+- on water: Iris seeds float downstream.
+- on burr: Burrs hook onto fur.
+- on pop: Pods burst and fling their seeds.
+- on stream: It fell in the stream. The stream carries it.
+- solved: The bare patches will bloom.
+- diary page: Seeds travel by wind, water, fur and fling. The plant does not walk. Its children do.
+
+**Puzzle p14**
+
+- prompt: The bean is small. Why? Find out with a fair test.
+- hint 1: Change one thing, and only one.
+- on fair: A fair test. Only one thing is different.
+- on unfair: Two things changed. We cannot tell which one helped.
+- on notYet: I have not tested that yet.
+- on week: A week has passed. Measure each plant.
+- solved: Now the bean has what it needs.
+- diary page: Change one thing at a time. Then you know what mattered. Sometimes two things matter together.
+
+**Puzzle p15**
+
+- prompt: Plant the Great Bed so that every plant is happy.
+- hint 1: Tall plants make shade to the north.
+- on shade: In the tall plant shade.
+- on sun: Full sun here.
+- on wet: Next to the barrel. Plenty of water.
+- on dry: Away from the barrel. Dry feet.
+- on bees: A bee flower is next to the tomato.
+- solved: The Great Bed is planted.
+- diary page: A good garden is a conversation. Each plant helps another.
+
+**Ending (who: line)**
+
+- narrator: Dawn came through every pane of glass.
+- narrator: Juniper stood at the door, with a straw hat and a suitcase.
+- narrator: She walked the length of the greenhouse, slowly. She touched every leaf.
+- narrator: Then she turned to Audrey. She closed the diary and handed it back.
+- narrator: The last page said: A garden is made of care and time.
+- narrator: The gate swung open. The neighbours had come for seeds.
+- mia: Please may I have the foxglove?
+- hugh: I would like the sunflower. It is the tallest.
+- olivia: Mine is the fern, for the shady corner.
+- luke: Can I take the dandelion seeds?
+- bella: I will plant the beans by our fence.
+- tristan: Thank you. We will water them.
+- mommy: What a garden. It is full of patience.
+- daddy: And look how it grew.
+- narrator: Audrey gave away every packet. The greenhouse was still full.
+- narrator: That is the secret of a seed. Give it away, and it multiplies.
+
+**End card**
+
+- The Keeper of the Greenhouse
+- Audrey
+
+**Grown-ups note**
+
+- teaches: Plant parts and life cycle; light, water and soil; the sun moving across the day; how flowers and visitors fit; how seeds travel; and how to run a fair test.
+- ask: Ask: which plant in the greenhouse needed the most patience, and what did we do while we waited?
+- doAway: Try away from the screen: plant a bean in a clear jar with damp paper and measure it every day.
+- notes: Numbers for tongue and tube lengths are rounded and simplified for the game; real species vary. Nothing here ever times out, scores, or runs out. Close the game any time.
+- credit: Words and art made for this game. Fonts: IM Fell English and Andika (SIL Open Font License).
+
+**Pattern Table (free play)**
+
+- Make a pattern. Press leaves, birds and flowers onto the cloth.
+- Hung on the pattern wall.
+- The wall is full. Take one down to hang another.
+- Lifted off.
+- The cloth repeats, like wallpaper.
+- tool leaf: Leaf
+- tool flower: Flower
+- tool bird: Bird
+- tool berry: Berry
+- tool tendril: Vine
+- tool turn: Turn
+- tool flip: Flip
+- tool erase: Lift off
+- tool save: Keep it
+- tool wall: The pattern wall
+
 <!-- /GEN:lines -->
 
 Line rules (enforced by `lint-lines.mjs` and a unit test): at most 12 words a line; never "wrong", "failed", "score"; praise is for the effect ("The sunflower faces the sun."), never the child.
@@ -157,6 +502,25 @@ A puzzle is solved when she turns the day and every goal is met. The solved stat
 All data is in `docs/design-check/puzzles.mjs` (copy it as `puzzles.js`, plus `bed.mjs`, `route.mjs`, `bloom.mjs`, `seeds.mjs`, `plan.mjs`, `fairtest.mjs` as modules). `verify.mjs` checks each puzzle and writes `solutions.json` (stored solutions, committed). The table below was produced by running it.
 
 <!-- GEN:verify -->
+| id | ch | diff | kind | solutions | fewest pieces | idea removed / note | stored solution valid |
+|---|---|---|---|---|---|---|---|
+| p01 | 1 | 1 | inset | 1 | 5 | n/a | ok |
+| p02 | 1 | 2 | order | 1 | 5 | n/a | ok |
+| p03 | 1 | 3 | match | 1 | 4 | 24 arrangements, 1 fit | ok |
+| p04 | 2 | 3 | bed | 1 | 1 | without mirror: 0 | ok |
+| p05 | 2 | 5 | bed | 2 | 3 | without muslin: 0 | ok |
+| p06 | 2 | 6 | bed | 4 | 4 | without muslin: 0 | ok |
+| p07 | 3 | 4 | bed | 4 | 7 | without elbow: 0 | ok |
+| p08 | 3 | 6 | bed | 35 | 6 | without tee: 0 | ok |
+| p09 | 3 | 7 | bed | 9 | 7 | without tee: 0 | ok |
+| p10 | 4 | 4 | tongues | 1 | 4 | if tongues did not matter: 24; with tongues: 1 | ok |
+| p11 | 4 | 5 | meadow | 56 | 4 | species rule: routes must chain same kinds | ok |
+| p12 | 4 | 8 | bloom | 5 | 3 | without mirrors: 0 | ok |
+| p13 | 5 | 6 | seeds | 2 | 4 | targets 4, parents 5 | ok |
+| p14 | 5 | 9 | fairtest | 2 | 3 | no single change thrives (0); trials 9, 4, 5 cm ; fair-test gaps {"light":5,"water":0,"soil":1} | ok |
+| p15 | 5 | 10 | plan | 56 | 8 | 1071 ms to enumerate | ok |
+
+ALL PUZZLES VERIFIED
 <!-- /GEN:verify -->
 
 Reading the numbers: "solutions" counts distinct effective placements (a piece nothing reaches is not counted). "Fewest pieces" is the shortest stored solution. "idea removed" shows that the puzzle cannot be solved without its new piece: with that piece banned the solver finds 0. Difficulty 1 to 10 is my rating from: number of rules in play, depth of the search the solver needs, number of solutions (fewer is harder), and how far a child must look ahead. Late chapters are for a bright seven-year-old: p12, p14 and p15 should make an adult pause (p12: place mirrors and plan a route at once; p14: one-at-a-time tests hide an interaction; p15: eight plants, three rules, 56 valid arrangements out of millions).
@@ -181,6 +545,208 @@ Facts used in lines and diary, each safe: seed parts, bean germination (root fir
 Legend: `.` free glass cell, `#` iron pillar, letters pots or flowers. Beam entries: **L(r)** west glass row r heading east; **T(c)** roof column c heading south; **Ev(r)** east glass row r heading west. `N E S W` are 0 1 2 3. A barrel pours into the cell next to it in its direction.
 
 <!-- GEN:puzzles -->
+#### p01  (chapter 1, difficulty 1, kind `inset`)
+
+New idea: A plant has parts, and each part has a job.
+
+Slots (top to bottom of the plant): root, stem, leaf, flower, pod. Tray order: pod, leaf, root, flower, stem. Solution: each part in its own shape.
+
+#### p02  (chapter 1, difficulty 2, kind `order`)
+
+New idea: A life goes round: seed to seed.
+
+Stages in order: seed > root > shoot > flower > pod. Tray order: flower, seed, pod, shoot, root.
+
+#### p03  (chapter 1, difficulty 3, kind `match`)
+
+New idea: A plant needs light and water at the same time.
+
+Places: sill (bright 1, dim 0, 0 sips); bench (bright 1, dim 0, 2 sips); tap (bright 0, dim 1, 2 sips); shelf (bright 0, dim 1, 0 sips). Plants: cactus, tomato, fern, snake. Stored: sill=cactus, bench=tomato, tap=fern, shelf=snake.
+
+#### p04  (chapter 2, difficulty 3, kind `bed`)
+
+New idea: A mirror turns the sun a quarter turn.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . .      . . . . \
+. . . . .      . . . . .
+. . . . f      . . . . f
+. . . . .      . . . . .
+```
+
+Tray: mirror x1.
+Sun: L(0).
+Pots: f = Sunflower needs bright 1-3.
+
+#### p05  (chapter 2, difficulty 5, kind `bed`)
+
+New idea: Muslin makes dim light, and ferns want dim light.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . . .      . . . . . .
+. . # . . .      m \ # . . .
+. . . . . .      . . . . . .
+. n . . . c      . n . . \ c
+. . . . . .      . . . . . .
+```
+
+Tray: mirror x2, muslin x1, blind x1.
+Sun: L(1)+T(4).
+Pots: n = Fern needs bright 0, dim 1; c = Cactus needs bright 1.
+
+#### p06  (chapter 2, difficulty 6, kind `bed`)
+
+New idea: The sun walks: morning, noon and evening are three different beams.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . . .      . . . . . .
+. . . . . .      . . \ . . .
+. # f . . .      . # f / . .
+. . . . . .      . / m . . .
+. n . # . .      . n . # . .
+```
+
+Tray: mirror x3, muslin x1, blind x1.
+Sun: L(1) | T(3) | Ev(3) (three hours: morning, noon, evening).
+Pots: f = Sunflower needs bright 2-3; n = Fern needs bright 0, dim 1-3.
+
+#### p07  (chapter 3, difficulty 4, kind `bed`)
+
+New idea: A gutter carries water where you lay it.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . .      . . . . .
+. . # . .      ┐ . # . .
+. . # . a      | . # . a
+. . . . .      └ - - - ┘
+```
+
+Tray: straight x4, elbow x3.
+Barrels: pours 2 sips east into (0,1).
+Pots: a = Runner bean needs drops 2.
+
+#### p08  (chapter 3, difficulty 6, kind `bed`)
+
+New idea: A tee shares the water equally.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . .      ┐ . . . .
+. . . . .      └ ┬ ┐ . .
+. a . b .      . a ├ b .
+. . . . .      . . | . .
+. . c . .      . . c . .
+```
+
+Tray: straight x4, elbow x3, tee x2.
+Barrels: pours 4 sips east into (0,0).
+Pots: a = Tomato needs drops 2; b = Runner bean needs drops 1; c = Fern needs drops 1.
+
+#### p09  (chapter 3, difficulty 7, kind `bed`)
+
+New idea: Sun and rain together: one cell holds one piece.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . . .      . . . . m .
+. # . . . .      . # . . . .
+. . a . . .      ┌ - a . . .
+. . . . . .      | / . . / .
+. b . # . .      ┴ b . # . .
+```
+
+Tray: mirror x2, muslin x1, straight x3, elbow x3, tee x1.
+Sun: L(2)+T(4).
+Barrels: pours 4 sips east into (0,4).
+Pots: a = Sunflower needs bright 1, dim 0, drops 2; b = Fern needs bright 0, dim 1, drops 2.
+
+#### p10  (chapter 4, difficulty 4, kind `tongues`)
+
+New idea: Measure: a tongue must be as long as the tube is deep.
+
+Visitors (tongue mm): hoverfly 3, bee 9, butterfly 15, moth 30. Flowers (tube mm): daisy 3, foxglove 9, buddleia 15, honeysuckle 30. A tongue must be at least as long as the tube. Stored: hoverfly=daisy, bee=foxglove, butterfly=buddleia, moth=honeysuckle.
+
+#### p11  (chapter 4, difficulty 5, kind `meadow`)
+
+New idea: A visitor carries pollen only between flowers of the same kind.
+
+Layout (d daisy, D daisy wanting seed, f foxglove, b buddleia):
+
+```
+. f d D .
+. . D . f
+. D . . b
+. b . . f
+```
+
+Visitor: bee (tongue 9, range 2 cells in any direction, at most 6 landings). Rule: pollen goes only to a flower of the same kind as the one just visited; a flower the tongue cannot reach (buddleia) cannot be visited. Stored route: 2,0 > 1,2 > 2,1 > 3,0.
+
+#### p12  (chapter 4, difficulty 8, kind `bloom`)
+
+New idea: Day flowers open only where the sun touches them.
+
+Layout / stored solution (fewest pieces):
+
+```
+. . . . # .      . . . . # .
+. . . . . .      . . . . . .
+A # . B . C      A # . B . C
+. . D . . .      \ . D . . /
+. E F . . G      . E F / . G
+```
+
+Tray: mirror x3, blind x1.
+Sun: L(4)+T(0).
+Flowers: A = daisy (wants seed); B = foxglove (wants seed); C = daisy (wants seed); D = daisy; E = foxglove (wants seed); F = buddleia; G = buddleia. Visitors offered: bee, butterfly. Flowers let light pass through.
+Stored route: bee: 3,2 > 1,4 > 2,3 > 0,2; butterfly: 1,4 > 3,2 > 2,3 > 5,2.
+
+#### p13  (chapter 5, difficulty 6, kind `seeds`)
+
+New idea: Every seed has its own way to travel.
+
+Garden (`>` stream flowing east, `T` bare patch, `#` post):
+
+```
+. . . # . . T
+. . . . . . .
+. > > > > T .
+. . . # . . .
+T . . . . . T
+```
+
+Parents (col,row): dandelion wind at (4,0); iris water at (0,2); burdock burr at (3,4) gate to (0,4) or (6,4); sweetpea pop at (4,4); maple wind at (3,1). Wind carries 3 cells until a post; a seed that lands in the stream rides it to the beach (end cell); a pod throws exactly 2 cells; a water seed drops in the stream beside it. A seed that cannot land goes home. Stored: dandelion=E, burdock=0, sweetpea=E, maple=S.
+
+#### p14  (chapter 5, difficulty 9, kind `fairtest`)
+
+New idea: A fair test changes one thing only.
+
+Factors: light shade/sun, water a little/a lot, soil poor/rich. Sick bean: shade, a lot, poor (4 cm after a week). Height after one week = 4 + (sun and rich soil: 12; sun only: 5; rich only: 1; else 0) cm. Water changes nothing. It thrives at 15 cm or more. Four trial pots. A factor may be pinned ("matters" or "does not matter") only after a fair test of it exists: a trial pot that differs from the sick pot in that factor alone. Solved when the bed's bean thrives and all three pins are right. Stored: trials [{"light":"sun","water":"a lot","soil":"poor"},{"light":"shade","water":"a little","soil":"poor"},{"light":"shade","water":"a lot","soil":"rich"}]; pins {"light":true,"water":false,"soil":true}; bed {"light":"sun","water":"a little","soil":"rich"}.
+
+#### p15  (chapter 5, difficulty 10, kind `plan`)
+
+New idea: Plants make shade, share bees and share water.
+
+Bed (`.` free, `#` path, `w` rain barrel):
+
+```
+. . # # .
+. . . w .
+. . # . .
+. . . . w
+```
+
+Plants (each once): sunflower, hollyhock, tomato, bean, foxglove, lavender, fern, cactus. Rules: sun comes from the south (bottom of the screen). A tall plant (sunflower, hollyhock) shades the cell directly north of it. Sun plants may not be shaded; shade plants (foxglove, fern) must be shaded. Wet plants (tomato, bean, fern) must touch the barrel (up, down, left, right); dry plants (cactus, lavender) must not. Fruit plants (tomato, bean) must touch a bee flower (foxglove, lavender). Stored solution (col,row): sunflower (1,2), hollyhock (4,2), tomato (2,1), bean (3,3), foxglove (1,1), lavender (2,3), fern (4,1), cactus (0,0). 56 solutions exist.
+
 <!-- /GEN:puzzles -->
 
 ### 4.3 How the new idea teaches itself

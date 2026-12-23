@@ -8,7 +8,7 @@ export function meadowOf(puz) {
   return { flowers };
 }
 export function openSet(puz, placed) {
-  const g = puz.g || (puz.g = parseGrid(puz.grid)); const t = traceLight(g, placed, puz.hours, true);
+  const g = puz.g || (puz.g = parseGrid(puz.grid)); const t = traceLight(g, placed, puz.hours.flat(), true);
   return { open: new Set(Object.keys(t.lit).filter((k) => t.lit[k] === 2)), t };
 }
 export function solveBloom(puz, { max = 3000 } = {}) {

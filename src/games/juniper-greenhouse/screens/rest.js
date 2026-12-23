@@ -66,14 +66,16 @@ export function mount(ctx, { chapter = 1, visit = false }) {
     plantsLayer.replaceChildren();
     for (const { n, r: rr, plants, st } of hits) {
       const bay = document.createElement('div'); bay.className = 'bayhit'; bay.dataset.bay = n; place(bay, rr);
-      bay.addEventListener('pointerup', () => { if (landscape || n === focus) { if (n !== focus && !landscape) return; openDiary(n); } else { focus = n; draw(); } });
+      let downHere = false; bay.addEventListener('pointerdown', () => { downHere = true; });
+      bay.addEventListener('pointerup', () => { if (!downHere || overlay) { downHere = false; return; } downHere = false; if (landscape || n === focus) { if (n !== focus && !landscape) return; openDiary(n); } else { focus = n; draw(); } });
       if (!landscape && n !== focus) { bay.dataset.r = `bay-${n}`; }
       plantsLayer.appendChild(bay);
       if (n !== focus && !landscape) continue;
       for (const pl of plants) {
         const t = document.createElement('div'); t.className = 'planthit'; t.dataset.r = `plant-${pl.species}`; t.setAttribute('role', 'button'); t.setAttribute('aria-label', `${pl.species}`);
         place(t, { x: pl.x, y: pl.y, w: Math.max(66, pl.w), h: Math.max(66, pl.h) });
-        t.addEventListener('pointerup', (e) => { e.stopPropagation(); tapPlant(pl.species); });
+        let tDown = false; t.addEventListener('pointerdown', () => { tDown = true; });
+        t.addEventListener('pointerup', (e) => { e.stopPropagation(); if (!tDown || overlay) { tDown = false; return; } tDown = false; tapPlant(pl.species); });
         plantsLayer.appendChild(t);
       }
       void st;
@@ -131,7 +133,7 @@ export function mount(ctx, { chapter = 1, visit = false }) {
 
   // the choices
   let overlay = null;
-  function closeOverlay() { overlay?.remove(); overlay = null; }
+  function closeOverlay() { overlay?.remove(); overlay = null; hushPointers(450); }
   function openChoice(which) {
     closeOverlay(); const Cc = CHOICES[which]; const cur = S.choices[which];
     overlay = html('<div class="choice"></div>'); el.appendChild(overlay);

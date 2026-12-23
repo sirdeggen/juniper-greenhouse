@@ -2,8 +2,8 @@
 // Audrey and Sorrel, the ribbon with the instruction, and the plaques. The kind of puzzle (inset, order,
 // bed...) fills the board and the tray and says what a drop means; everything else is here.
 import { layout, slotCount, traySlots } from '../layout.js';
-import { byId, emptyPlacement, judge, count, setFlat, nextId, chapterOf, PUZZLE_IDS } from '../judge.js';
-import { nextStep, allSteps, needsUndo } from '../hint.js';
+import { byId, emptyPlacement, judge, count, setFlat, unsetFlat, nextId, chapterOf, PUZZLE_IDS } from '../judge.js';
+import { nextStep, allSteps, needsUndo, inTheWay } from '../hint.js';
 import { PUZZLE_LINES, GENERIC, UI, TUTORIAL, CHAPTERS } from '../lines.js';
 import { roomScene } from '../scenes/room.js';
 import { PEOPLE, sorrel } from '../art/characters.js';
@@ -122,7 +122,7 @@ export function mount(ctx, { id, replay = false }) {
         const r = rects[i];
         const slot = html('<div class="slot"></div>'); place(slot, { x: r.x - lay.tray.x, y: r.y - lay.tray.y, w: r.w, h: r.h });
         trayEl.appendChild(slot);
-        if (it.count === 0) return;
+        if (!(it.count > 0)) return;
         const pc = pieceEl({ id: it.id, from: 'tray', art: it.art, rect: { x: r.x - lay.tray.x, y: r.y - lay.tray.y, w: r.w, h: r.h }, label: it.label, cls: it.cls || '', vb: it.vb });
         if (it.count > 1) pc.insertAdjacentHTML('beforeend', `<span class="count">${it.count}</span>`);
         pc.dataset.r = `tray-${it.id}`;
@@ -192,9 +192,19 @@ export function mount(ctx, { id, replay = false }) {
   function clearHintsVisual() { kind.clearHints?.(); }
   async function showAll() {
     busy = true;
+    // Sorrel first takes back what is in the way (pieces no stored answer uses, and any beyond the tray), one by one
+    if (['bed', 'bloom', 'meadow', 'plan'].includes(p.kind)) {
+      for (const id of inTheWay(p, cur.placed)) {
+        const back2 = unsetFlat(p, cur.placed, id);
+        cur.undo = [...cur.undo, structuredClone(cur.placed)].slice(-100); cur.placed = back2; persist(); kind.render(); ctx.cue('tuck');
+        await new Promise((r) => later(r, 450));
+        if (destroyed) return;
+      }
+    }
     for (let guard = 0; guard < 24; guard++) {
       const step = nextStep(p, cur.placed);
       if (!step) break;
+      if (p.kind === 'tutorial' && step.value === 'day') break; // Sorrel never turns the day: the key pulses instead
       const next = kind.apply ? kind.apply(step) : setFlat(p, cur.placed, step.id, step.value);
       cur.undo = [...cur.undo, structuredClone(cur.placed)].slice(-100); cur.placed = next; persist(); kind.render(); ctx.cue('drop');
       await new Promise((r) => later(r, 700));
@@ -202,7 +212,7 @@ export function mount(ctx, { id, replay = false }) {
     }
     busy = false; setSorrel('idle'); updateKey(); hintLevel = 0; cur.hint = 0;
     keyTried = true;
-    if (judge(p, cur.placed).solved) { ctx.line(GENERIC.placed); key.classList.add('is-ready'); }
+    if (judge(p, cur.placed).solved || p.kind === 'tutorial') { ctx.line(GENERIC.placed); key.classList.add('is-ready'); }
   }
   onPress(key, async () => {
     if (busy || solved) return;
@@ -214,7 +224,7 @@ export function mount(ctx, { id, replay = false }) {
     await (kind.turnDay?.(verdict) ?? new Promise((r) => later(r, 1500)));
     if (destroyed) return;
     busy = false;
-    if (verdict.solved) { finish(); } else { ctx.line(GENERIC.notYet); setAudrey('thinking'); later(() => setAudrey('idle'), 1800); updateKey(); }
+    if (verdict.solved) { finish(); } else { ctx.line(p.kind === 'tutorial' ? (TUTORIAL[['seed', 'soil', 'water'].find((x) => !cur.placed.steps.includes(x))] || GENERIC.notYet) : GENERIC.notYet); setAudrey('thinking'); later(() => setAudrey('idle'), 1800); updateKey(); }
   });
 
   /* ---------------------------------------------------------------- solved */

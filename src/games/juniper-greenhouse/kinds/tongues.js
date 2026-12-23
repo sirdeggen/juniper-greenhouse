@@ -10,30 +10,35 @@ import { centre } from '../screens/puzzle.js';
 
 export function tongues(kc) {
   const { p, lay, L } = kc;
-  const B = lay.board; const F = lay.frame;
-  const rowH = (B.h - 2 * F - 24) / 4; const tok = Math.min(rowH - 12, 98, B.w * 0.14);
-  const lx = F + B.w * 0.08; const rx = B.w * 0.6;
-  const home = (i) => ({ x: lx, y: F + 12 + i * rowH + (rowH - tok) / 2, w: tok, h: tok });
+  const B = lay.board; const F = lay.frame; const narrow = B.w < 520;
+  const rowH = (B.h - 2 * F - 24) / 4; const tok = Math.max(64, Math.min(rowH - (narrow ? 26 : 12), 98, B.w * 0.16));
+  // the two columns stand close, with room between them for a visitor to sit beside its flower
+  const lx = F + Math.round(B.w * 0.06); const rx = Math.round(B.w * (narrow ? 0.56 : 0.54));
+  const home = (i) => ({ x: lx, y: F + 12 + i * rowH + (rowH - tok - (narrow ? 20 : 0)) / 2, w: tok, h: tok });
   const fl = (j) => ({ x: rx, y: F + 12 + j * rowH + (rowH - tok) / 2, w: tok * 1.2, h: tok });
-  const beside = (j) => ({ x: fl(j).x - tok * 1.35, y: fl(j).y, w: tok, h: tok });
-  const mm = (v) => (v === 'moth' ? 'about 30' : String(VISITORS[v].tongue));
-  const pxmm = Math.min(2.4, (tok * 1.6) / 30);
+  const beside = (j) => ({ x: fl(j).x - tok * 1.3, y: fl(j).y, w: tok, h: tok });
+  const pxmm = Math.max(1.4, Math.min(2.2, (rowH - ((rowH - tok) / 2 + tok * 0.42) - 8) / 30));
+  const lab = (x, y, t, anchor = 'start') => `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="Andika" font-weight="700" font-size="20" fill="${P.indigo}" stroke="${P.cream}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
   function board() {
     let s = plate(F * 0.4, F * 0.4, B.w - F * 0.8, B.h - F * 0.8);
     p.visitors.forEach((v, i) => {
       const r = home(i);
       s += `<circle cx="${f(r.x + r.w / 2)}" cy="${f(r.y + r.h / 2)}" r="${f(r.w / 2 + 4)}" fill="${P.ink}" opacity=".78"/>`;
-      s += `<text x="${f(r.x + r.w / 2)}" y="${f(r.y + r.h + 14)}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="16" fill="${P.indigo}">${VISITORS[v].tongue} mm</text>`;
+      // the tongue, drawn to the same scale as the tubes, and its length in words
+      const tl = VISITORS[v].tongue;
+      s += narrow ? lab(r.x + r.w / 2, r.y + r.h + 22, `${tl} mm`, 'middle') : lab(r.x + r.w + 12, r.y + r.h / 2 + 7, `${tl} mm`);
     });
     p.flowers.forEach((fn, j) => {
       const r = fl(j); const depth = FLOWERS[fn].depth;
       s += `<g transform="translate(${f(r.x)} ${f(r.y - tok * 0.06)}) scale(${f(r.w / 100)})">${flowerHead(fn)}</g>`;
-      const tx = r.x + r.w * 0.5; const ty = r.y + tok * 0.5;
-      s += `<rect x="${f(tx - 7)}" y="${f(ty)}" width="14" height="${f(Math.max(8, depth * pxmm))}" fill="${P.rust}" stroke="${P.ink}" stroke-width="2"/>`;
-      s += `<rect x="${f(tx - 7)}" y="${f(ty)}" width="14" height="${f(Math.max(8, depth * pxmm))}" transform="${OFF}" fill="none" stroke="${P.ink}" stroke-width="1.2"/>`;
-      s += `<text x="${f(r.x + r.w + 8)}" y="${f(r.y + tok * 0.62)}" font-family="Andika" font-weight="700" font-size="16" fill="${P.indigo}">${depth} mm</text>`;
+      const tx = r.x + r.w * 0.5; const ty = r.y + tok * 0.42; const th = Math.max(8, depth * pxmm);
+      s += `<rect x="${f(tx - 7)}" y="${f(ty)}" width="14" height="${f(th)}" fill="${P.rust}" stroke="${P.ink}" stroke-width="2"/>`;
+      s += `<rect x="${f(tx - 7)}" y="${f(ty)}" width="14" height="${f(th)}" transform="${OFF}" fill="none" stroke="${P.ink}" stroke-width="1.2"/>`;
+      // a brass ruler laid against the tube: read the depth off it (the flowers carry no number)
+      const rxs = tx + 12; const marks = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
+      s += `<g><rect x="${f(rxs)}" y="${f(ty)}" width="22" height="${f(30 * pxmm)}" fill="${P.gold}" stroke="${P.ink}" stroke-width="2"/>${marks.map((m) => `<path d="M ${f(rxs)} ${f(ty + m * pxmm)} h ${m % 15 === 0 ? 16 : m % 3 === 0 && m % 6 === 0 ? 11 : 6}" stroke="${P.ink}" stroke-width="1.6"/>`).join('')}${[0, 10, 20, 30].map((m) => `<text x="${f(rxs + 26)}" y="${f(ty + m * pxmm + 6)}" font-family="Andika" font-weight="700" font-size="18" fill="${P.indigo}" stroke="${P.cream}" stroke-width="3.4" paint-order="stroke">${m}</text>`).join('')}</g>`;
     });
-    // a pairing: the tongue against the tube, to scale
+    // a pairing: the tongue against the tube, to scale, drawn from the visitor across to the flower
     for (const [v, fn] of Object.entries(kc.placed)) {
       const j = p.flowers.indexOf(fn); const r = beside(j); const rr = fl(j);
       const tongue = VISITORS[v].tongue; const depth = FLOWERS[fn].depth; const ok = tongue >= depth;
@@ -42,9 +47,6 @@ export function tongues(kc) {
       s += `<path d="M ${f(sx)} ${f(sy)} q ${f(reach * 0.5)} ${f(reach * 0.15)} ${f(Math.min(reach, rr.x - sx + 6))} ${f(reach * 0.2)}" stroke="${P.madderDk}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
       if (!ok) s += `<path d="M ${f(sx + Math.min(reach, rr.x - sx))} ${f(sy + reach * 0.2)} q 6 4 14 2" stroke="${P.madderDk}" stroke-width="3" stroke-dasharray="2 6" fill="none" stroke-linecap="round"/>`;
     }
-    // a brass ruler along the foot of the plate: the tongues and tubes are drawn to this scale
-    const rx0 = F + B.w * 0.08; const ry = B.h - F - 30; const rw = Math.min(B.w * 0.5, 30 * pxmm * 1.0 + 60);
-    s += `<g><rect x="${f(rx0)}" y="${f(ry)}" width="${f(rw)}" height="18" fill="${P.gold}" stroke="${P.ink}" stroke-width="2.4"/>${[...Array(11)].map((_, i) => `<path d="M ${f(rx0 + 6 + i * 3 * pxmm)} ${ry} v ${i % 5 === 0 ? 12 : 7}" stroke="${P.ink}" stroke-width="1.6"/>`).join('')}<text x="${f(rx0 + rw + 8)}" y="${f(ry + 14)}" font-family="Andika" font-weight="700" font-size="16" fill="${P.indigo}">mm</text></g>`;
     return s;
   }
   function render() {

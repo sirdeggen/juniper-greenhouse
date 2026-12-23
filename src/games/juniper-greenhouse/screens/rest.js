@@ -12,6 +12,7 @@ import { icon } from '../art/pieces.js';
 import { plant } from '../art/plants.js';
 import { PUZZLE_IDS } from '../judge.js';
 import { morrisGround } from '../art/ground.js';
+import { hushPointers } from '../../../press.js';
 
 const SKY = { 1: 'dawn', 2: 'noon', 3: 'storm', 4: 'dusk', 5: 'night' };
 
@@ -159,6 +160,7 @@ export function mount(ctx, { chapter = 1, visit = false }) {
     mk('pauseOn', GENERIC.pauseBtnOn, 'play', () => { closeOverlay(); setSorrel('idle'); ctx.line(C.rest[1]); }, Math.round(w / 2 + 12));
   }
   draw();
+  if (!visit) hushPointers(900); // a second tap on the mended page's button must not skip the quiet scene
   ctx.bed(visit ? ch : ch);
   ctx.prepare([...C.rest, FACTS[Object.keys(FACTS)[ch]], CHOICES.lettuce.ask[0], CHOICES.lettuce.ask[1], GENERIC.pause]);
   if (visit) ctx.line(UI.quiet, { speak: false });

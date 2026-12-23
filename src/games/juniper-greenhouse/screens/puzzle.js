@@ -234,7 +234,7 @@ export function mount(ctx, { id, replay = false }) {
       S.phase = !nid || chapterOf(nid) !== p.ch ? 'rest' : 'play';
       ctx.save();
     }
-    later(() => mendPage(ctx, el, p, { replay, onDone: () => proceed() }), 2300);
+    later(() => mendPage(ctx, el, p, { replay, onDone: () => proceed() }), 2600);
   }
   function proceed() {
     if (replay) { ctx.go('diary', { page: id }); return; }

@@ -46,10 +46,10 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
 
   // The ribbon holds the instruction. Landscape: in the bar. Portrait: its own row.
   if (landscape) {
-    out.ribbon = r(x0 + PLAQUE + GAP, y0, x1 - cluster - GAP - (x0 + PLAQUE + GAP), PLAQUE);
+    out.ribbon = r(x0 + PLAQUE + GAP, y0, x1 - cluster - GAP - (x0 + PLAQUE + GAP), PLAQUE + 12);
   } else {
     const lines = narrow ? 3 : 2;
-    out.ribbon = r(x0, barBottom + GAP, x1 - x0, lines * 30 + 16);
+    out.ribbon = r(x0, barBottom + GAP, x1 - x0, lines * 31 + 22);
   }
   const top = out.ribbon.y + out.ribbon.h + GAP;
 

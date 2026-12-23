@@ -19,7 +19,7 @@ export function pressedPanel(id, w, h, { corners = 4, plantDrop = 0 } = {}) {
   const cs = [[m, m, 0], [w - m, m, 90], [w - m, h - m, 180], [m, h - m, 270]].slice(0, corners).map(([x, y, r]) => c(x, y, r)).join('');
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><defs>${repeatDef(rid, 'wall', 120, 150)}</defs>
 <rect width="${w}" height="${h}" fill="${P.cream}"/><rect x="${m}" y="${m}" width="${iw}" height="${ih}" fill="url(#${rid})"/><rect x="${m}" y="${m}" width="${iw}" height="${ih}" transform="${OFF}" fill="none" stroke="${P.ink}" stroke-width="2.4"/>
-<g transform="translate(${f(w / 2)} ${f(h - m - ih * 0.1 - plantDrop)}) scale(${f(sc * 1.1)})"><path d="M -60 8 Q 0 20 60 8" stroke="${P.cream}" stroke-width="0"/>${plant(sp, { stage: 4 })}</g>
+<g transform="translate(${f(w / 2)} ${f(h - m - ih * 0.1 - plantDrop)}) scale(${f(sc * 1.1)})"><ellipse cx="0" cy="6" rx="52" ry="7" fill="${P.ink}" opacity=".16"/><ellipse cx="0" cy="5" rx="34" ry="4.4" fill="${P.ink}" opacity=".16"/>${plant(sp, { stage: 4 })}</g>
 ${cs}
 ${acanthus(m * 0.3, h - m * 0.2, m * 1.1, -30, 'olive')}</svg>`;
 }

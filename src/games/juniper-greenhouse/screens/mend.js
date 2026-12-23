@@ -8,10 +8,10 @@ import { P } from '../art/paint.js';
 
 export function mendPage(ctx, el, p, { replay = false, onDone } = {}) {
   const { w, h } = ctx.size(); const L = PUZZLE_LINES[p.id];
-  const pw = Math.min(w - 40, 700); const ph = Math.min(h - 200, 430);
-  const wide = pw > 520;
+  const land = w > h; const pw = Math.min(w - 40, land ? 680 : 560); const ph = land ? Math.min(h * 0.62, 420) : Math.min(h * 0.58, 560);
+  const wide = pw > 600;
   const box = html('<div class="mend" role="dialog" aria-label="Diary page"></div>');
-  const panelW = wide ? Math.round(pw * 0.46) : Math.round(pw * 0.9); const panelH = wide ? ph - 40 : Math.round(ph * 0.52);
+  const panelW = wide ? Math.round(pw * 0.52) : Math.round(pw * 0.86); const panelH = wide ? ph - 52 : Math.round(ph * 0.56);
   const n = PUZZLE_IDS.indexOf(p.id);
   box.innerHTML = `<div class="mend-page${wide ? ' wide' : ''}" style="width:${pw}px;height:${ph}px">
 <div class="mend-stub"></div>
@@ -24,9 +24,11 @@ export function mendPage(ctx, el, p, { replay = false, onDone } = {}) {
   const corners = () => { art.innerHTML = pressedPanel(p.id, panelW, panelH, { corners: k, plantDrop: 0 }); };
   setTimeout(corners, 150);
   for (const s of steps.slice(1)) setTimeout(() => { k = s; corners(); }, 900 + s * 160);
-  const go = plaque({ id: 'go', label: UI.go, ic: 'play', rect: { x: Math.round(w / 2 - 48), y: Math.round(Math.min(h - 108, h / 2 + ph / 2 + 18)), w: 96, h: 96 }, cls: 'big' });
+  // the one plaque hangs from the bottom edge of the page, in the middle: 84 px, the main thing to press
+  const pageEl = box.querySelector('.mend-page'); const gw = 132; const gh = 92;
+  const go = plaque({ id: 'go', label: UI.go, ic: 'play', rect: { x: Math.round(pw / 2 - gw / 2), y: ph - 14, w: gw, h: gh }, cls: 'big primary' });
   go.dataset.r = 'go'; go.style.opacity = '0'; go.style.zIndex = '82';
-  box.appendChild(go);
+  pageEl.appendChild(go);
   setTimeout(() => { go.style.opacity = '1'; ctx.say(L.diary); }, 1500);
   onPress(go, () => { if (go.style.opacity === '1') onDone?.(); });
   void [place, P];

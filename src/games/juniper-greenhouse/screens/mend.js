@@ -19,7 +19,7 @@ export function mendPage(ctx, el, p, { replay = false, onDone } = {}) {
 <div class="mend-text"><div class="mend-num">${n === 0 ? 'The first page' : `Page ${n}`}</div><p class="mend-line">${L.diary}</p><div class="mend-mended">${UI.mended}</div></div></div>`;
   el.appendChild(box);
   // the words of the page always fit it: the type shrinks a little before anything would be cut
-  { const pg = box.querySelector('.mend-page'); const tx = box.querySelector('.mend-text'); for (let k = 1; k >= 0.6 && tx.getBoundingClientRect().height > pg.clientHeight - 40; k -= 0.04) pg.style.setProperty('--k', k.toFixed(2)); }
+  { const pg = box.querySelector('.mend-page'); const tx = box.querySelector('.mend-text'); const over = () => { const q = tx.getBoundingClientRect(); const g = pg.getBoundingClientRect(); return q.bottom > g.bottom - 34 || q.top < g.top + 16; }; for (let k = 1; k >= 0.55 && over(); k -= 0.04) pg.style.setProperty('--k', k.toFixed(2)); }
   ctx.cue('page');
   let k = 0; const steps = [0, 1, 2, 3, 4];
   const art = box.querySelector('.mend-art');

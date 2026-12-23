@@ -21,9 +21,10 @@ export function bloom(kc) {
   const beams = p.hours.flat();
   const hasT = beams.some((b) => b.dir === 2);
   // a phone on its side: thin margins, and the visitors' chooser stands in a column beside the grid
-  const cmp = lay.compact; const F = lay.frame; const B = lay.board; const tool = cmp ? 0 : 64 + 10; const toolW = cmp ? 60 : 0; const PAD = cmp ? 2 : 6;
-  const eL = cmp ? 0.55 : 0.9; const eT = hasT ? (cmp ? 0.12 : 0.8) : (cmp ? 0.05 : 0.1);
+  const cmp = lay.compact; const F = lay.frame; const B = lay.board; const tool = cmp ? 0 : 64 + 10; const toolW = cmp ? 60 : 0; const PAD = cmp || lay.narrow ? 2 : 6;
+  const slim = cmp || lay.narrow; let eL = cmp ? 0.55 : 0.9; let eT = hasT ? (cmp ? 0.12 : 0.8) : (cmp ? 0.05 : 0.1);
   const aw = B.w - 2 * F - 2 * PAD - toolW; const ah = B.h - 2 * F - 2 * PAD - tool;
+  const tmin = cmp ? 56 : 60; eL *= Math.max(0.1, Math.min(1, (aw / tmin - g.cols) / eL)); eT *= Math.max(0.1, Math.min(1, (ah / tmin - g.rows) / eT)); // the margins give way to cells of 60 px (56 on a phone on its side)
   const cell = Math.floor(Math.min(aw / (g.cols + eL), ah / (g.rows + eT), 108));
   const gx = Math.round(F + PAD + toolW + (aw - cell * (g.cols + eL)) / 2 + cell * eL); const gy = Math.round(F + PAD + tool + (ah - cell * (g.rows + eT)) / 2 + cell * eT);
   const cellRect = (c, r) => ({ x: gx + c * cell, y: gy + r * cell, w: cell, h: cell });
@@ -73,7 +74,7 @@ export function bloom(kc) {
       if (ch === '.') {
         const t = document.createElement('div'); t.className = 'target'; t.dataset.target = k; place(t, q); layer.appendChild(t);
         const pc = kc.placed.pieces[k];
-        if (pc) { const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`; place(e, cmp ? q : { x: q.x + 3, y: q.y + 3, w: q.w - 6, h: q.h - 6 }); e.innerHTML = `<svg viewBox="0 0 100 100">${bedPiece(pc.kind, pc.o)}</svg>`; layer.appendChild(e); }
+        if (pc) { const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`; place(e, slim ? q : { x: q.x + 3, y: q.y + 3, w: q.w - 6, h: q.h - 6 }); e.innerHTML = `<svg viewBox="0 0 100 100">${bedPiece(pc.kind, pc.o)}</svg>`; layer.appendChild(e); }
       } else if (m.flowers[k]) { const t = document.createElement('div'); t.className = 'target'; t.dataset.target = k; t.dataset.r = `flower-${k}`; place(t, q); layer.appendChild(t); }
     }
     if (flyer) { const e = document.createElement('div'); e.className = 'piece bee-fly'; place(e, flyer.rect); e.innerHTML = medallion(flyer.v); layer.appendChild(e); }

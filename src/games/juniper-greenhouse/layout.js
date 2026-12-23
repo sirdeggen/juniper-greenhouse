@@ -122,8 +122,9 @@ export function layout(w, h, ins = {}, { slots = 6, aside = false } = {}) {
   const trayBottomEdge = narrow ? keyR.y - GAP : out.audrey.y - GAP;
   const floorTop = sideTray ? out.audrey.y : (trayRect ? trayRect.y : (landscape ? y1 : trayBottomEdge));
   const bottom = (landscape ? Math.min(floorTop, keyR.y) : floorTop) - GAP;
-  out.board = r(areaX0, top, x1 - areaX0, bottom - top);
-  out.frame = narrow ? 14 : landscape ? 24 : 18;
+  // an upright phone has no width to spare: the board runs nearly edge to edge inside a thin frame
+  out.board = narrow ? r(S.left + 6, top, w - S.left - S.right - 12, bottom - top) : r(areaX0, top, x1 - areaX0, bottom - top);
+  out.frame = narrow ? 8 : landscape ? 24 : 18;
   return out;
 }
 

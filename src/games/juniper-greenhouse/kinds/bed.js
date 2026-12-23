@@ -26,10 +26,14 @@ export function bed(kc) {
   const hasL = beams.some((b) => b.dir === 1); const hasT = beams.some((b) => b.dir === 2); const hasE = beams.some((b) => b.dir === 3);
   // a phone on its side: thin margins, and the tools stand in a column beside the grid, not in a row above it
   const cmp = lay.compact;
-  const extraL = (hasL || barrels.length) ? (cmp ? 0.5 : 1.1) : (cmp ? 0.15 : 0.25); const extraR = hasE ? (cmp ? 0.5 : 0.9) : (cmp ? 0.15 : 0.25); const extraT = hasT ? (cmp ? 0.12 : 0.8) : (cmp ? 0.05 : 0.1);
-  const hasTools = hours.length > 1 || p.joint; const tool = hasTools && !cmp ? 64 + 8 : 0; const toolW = hasTools && cmp ? 58 : 0; const PAD = cmp ? 2 : 6;
+  let extraL = (hasL || barrels.length) ? (cmp ? 0.5 : 1.1) : (cmp ? 0.15 : 0.25); let extraR = hasE ? (cmp ? 0.5 : 0.9) : (cmp ? 0.15 : 0.25); let extraT = hasT ? (cmp ? 0.12 : 0.8) : (cmp ? 0.05 : 0.1);
+  const slim = cmp || lay.narrow; // a short or narrow window: thin margins, the grid before the beam margins
+  const hasTools = hours.length > 1 || p.joint; const tool = hasTools && !cmp ? 64 + 8 : 0; const toolW = hasTools && cmp ? 58 : 0; const PAD = slim ? 2 : 6;
   const F = lay.frame; const B = lay.board;
   const aw = B.w - 2 * F - 2 * PAD - toolW; const ah = B.h - 2 * F - 2 * PAD - tool;
+  // the beam margins give way when the grid needs the room for cells of 60 px (56 on a phone on its side)
+  const tmin = cmp ? 56 : 60; const kx = Math.max(0.1, Math.min(1, (aw / tmin - g.cols) / (extraL + extraR))); extraL *= kx; extraR *= kx;
+  const kt = Math.max(0.1, Math.min(1, (ah / tmin - g.rows) / extraT)); extraT *= kt;
   const cell = Math.floor(Math.min(aw / (g.cols + extraL + extraR), ah / (g.rows + extraT), 112));
   const gx = Math.round(F + PAD + toolW + (aw - cell * (g.cols + extraL + extraR)) / 2 + cell * extraL);
   const gy = Math.round(F + PAD + tool + (ah - cell * (g.rows + extraT)) / 2 + cell * extraT);
@@ -140,7 +144,7 @@ export function bed(kc) {
         const pc = kc.placed[k];
         if (pc) {
           const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`;
-          place(e, cmp ? { x: R.x, y: R.y, w: R.w, h: R.h } : { x: R.x + 3, y: R.y + 3, w: R.w - 6, h: R.h - 6 }); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${pc.kind} ${pc.o || ''}`);
+          place(e, slim ? { x: R.x, y: R.y, w: R.w, h: R.h } : { x: R.x + 3, y: R.y + 3, w: R.w - 6, h: R.h - 6 }); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${pc.kind} ${pc.o || ''}`);
           e.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${bedPiece(pc.kind, pc.o)}</svg>`; layer.appendChild(e);
         }
       }

@@ -14,7 +14,10 @@ export function mount(ctx, { which = 'tonic', back = null }) {
   const el = document.createElement('div'); el.className = 'screen choicescreen'; ctx.stage.appendChild(el);
   el.insertAdjacentHTML('beforeend', roomScene(1, w, h));
   const rib = ribbon(lay.ribbon); el.appendChild(rib.el);
-  const cx = w / 2; const base = h * 0.6; const k = Math.min(w, h) / 768 * 2.2;
+  const cmp = lay.compact; const bh = cmp ? 72 : 120;
+  // a phone on its side: the bean is drawn as large as the room between the ribbon and the plaques allows
+  const topY = lay.ribbon.y + lay.ribbon.h + 6; const kc = ((lay.safe.y1 - bh - 14) - topY) / 280;
+  const cx = w / 2; const k = cmp ? kc : Math.min(w, h) / 768 * 2.2; const base = cmp ? topY + 260 * kc : h * 0.6;
   const art = html('<div class="choice-art"></div>'); el.appendChild(art);
   const bottle = `<g transform="translate(${cx + 150 * k} ${base - 90 * k})"><rect x="-26" y="-8" width="120" height="14" fill="${P.rust}" stroke="${P.ink}" stroke-width="2.4"/><path d="M 0 -8 V -60 h 14 V -78 h 20 V -60 h 14 V -8 Z" fill="${P.sage}" stroke="${P.ink}" stroke-width="3"/><rect x="2" y="-44" width="56" height="30" fill="${P.cream}"/><path d="M 8 -34 h 44 M 8 -26 h 28" stroke="${P.madder}" stroke-width="3"/></g>`;
   const draw = () => {
@@ -29,7 +32,7 @@ export function mount(ctx, { which = 'tonic', back = null }) {
   el.append(aud, sor);
   const bar = html('<div class="choice-bar"></div>'); el.appendChild(bar);
   const bw = Math.min(190, Math.floor((w - 40) / 2)); const lx = Math.round(w / 2 - bw - 8); const rx_ = Math.round(w / 2 + 8); const cx0 = Math.round(w / 2 - bw / 2);
-  const mk = (id, label, ic, fn, x, y = lay.safe.y1 - 126) => { const b = plaque({ id, label, ic, rect: { x, y, w: bw, h: 120 }, cls: 'big wide' }); b.dataset.r = id; bar.appendChild(b); onPress(b, fn); };
+  const mk = (id, label, ic, fn, x, y = lay.safe.y1 - bh - 6) => { const b = plaque({ id, label, ic, rect: { x, y, w: bw, h: bh }, cls: 'big wide' }); b.dataset.r = id; bar.appendChild(b); onPress(b, fn); };
   const timers = []; const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const proceed = () => { if (back) { ctx.go(back.screen, back.params); return; } S.phase = 'play'; ctx.save(); ctx.go('puzzle', { id: S.puzzle || 'p07' }); };
   function ask() {
@@ -45,8 +48,9 @@ export function mount(ctx, { which = 'tonic', back = null }) {
   function stakeStep() {
     bar.replaceChildren();
     const st = html('<div class="piece" data-piece="stake" data-from="tray" data-r="stake"><svg viewBox="0 0 100 100"><path d="M 50 6 V 94" stroke="#B5683A" stroke-width="12" stroke-linecap="round"/><path d="M 50 6 V 94" stroke="#0E1A30" stroke-width="3" transform="translate(1.4 .9)"/></svg></div>');
-    place(st, { x: Math.round(w / 2 - 250), y: lay.safe.y1 - 120, w: 96, h: 110 }); bar.appendChild(st);
-    const tg = html('<div class="target" data-target="bean" data-r="bean"></div>'); place(tg, { x: cx - 120 * k, y: base - 260 * k, w: 220 * k, h: 280 * k }); bar.appendChild(tg);
+    const aw = ah * 0.625; const sx = w / 2 - 250 >= lay.safe.x0 + aw + 24 ? Math.round(w / 2 - 250) : lay.safe.x1 - 96 - 8; // clear of Audrey, whole in the window
+    place(st, cmp ? { x: sx, y: lay.safe.y1 - 82, w: 64, h: 76 } : { x: sx, y: lay.safe.y1 - 120, w: 96, h: 110 }); bar.appendChild(st);
+    const tg = html('<div class="target" data-target="bean" data-r="bean"></div>'); { const tx = Math.max(lay.safe.x0, cx - 120 * k); const ty = Math.max(topY, base - 260 * k); place(tg, { x: tx, y: ty, w: Math.min(lay.safe.x1, cx + 100 * k) - tx, h: Math.min(lay.safe.y1, base + 20 * k) - ty }); } // the target is the bean, kept whole in the window bar.appendChild(tg);
     ctx.line(C.a[1], { speak: false });
     dnd = createDnd(el, { accept: (pid, tid) => pid === 'stake' && tid === 'bean', onDrop: () => { S.choices.staked = true; ctx.save(); draw(); ctx.cue('drop'); ctx.line(C.aMend); bar.replaceChildren(); later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, cx0); }, 2800); return true; }, onTapTarget: () => {} });
   }

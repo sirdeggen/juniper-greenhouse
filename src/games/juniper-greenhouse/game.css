@@ -126,3 +126,27 @@
 .gh .dots i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--cream); background: transparent; box-shadow: 1px 1px 0 var(--ink); }
 .gh .dots i.on { background: var(--gold); transform: scale(1.25); } .gh .dots i.past { background: var(--cream); }
 .gh .chapter-sign { position: absolute; z-index: 10; } .gh .chapter-sign svg { overflow: visible; display: block; }
+
+/* bed tools, water, beams */
+.gh .bed-tools { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.gh .rtool { position: absolute; width: 64px; height: 64px; pointer-events: auto; background: var(--iron); border: 3px solid var(--indigo2); border-radius: 0; padding: 8px; }
+.gh .rtool.on { border-color: var(--gold-pale); background: var(--indigo); } .gh .rtool svg { width: 100%; height: 100%; }
+.gh .flow { animation: gh-dash 1.3s linear infinite; }
+@keyframes gh-dash { to { stroke-dashoffset: -40; } }
+.gh .ripple { transform-box: fill-box; transform-origin: center; animation: gh-ripple 3s ease-out infinite; }
+@keyframes gh-ripple { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+.gh .potted { transition: transform 400ms; }
+.gh .rtool.medalbtn { padding: 2px; background: var(--indigo); } .gh .rtool.medalbtn.on { border-color: var(--gold-pale); }
+.gh .piece.bee-fly { z-index: 50; pointer-events: none; transition: all 380ms ease-in-out; } .gh .piece.bee-home { opacity: .95; }
+.gh .piece.shrug { animation: gh-shake 1.6s ease-in-out infinite; }
+.gh .dialbtn { position: absolute; z-index: 45; background: var(--iron); border: 3px solid var(--gold); padding: 8px; box-shadow: 3px 4px 0 rgba(10, 18, 34, .5); }
+.gh .dialbtn.on { background: var(--madder-dk); border-color: var(--gold-pale); } .gh .dialbtn svg { width: 100%; height: 100%; }
+.gh .rtool.pick { z-index: 40; } .gh .rtool.pick.unset { opacity: .55; } .gh .pinlab { position: absolute; z-index: 40; font: 700 17px/24px var(--text); color: var(--indigo); }
+
+/* the resting place */
+.gh .rest-art { position: absolute; inset: 0; } .gh .rest-art .room { position: absolute; inset: 0; }
+.gh .rest-hits { position: absolute; inset: 0; z-index: 9; } .gh .bayhit { position: absolute; } .gh .planthit { position: absolute; z-index: 11; cursor: pointer; }
+.gh .actor.sorrel { pointer-events: auto; cursor: pointer; }
+.gh .choice { position: absolute; inset: 0; z-index: 55; background: rgba(14, 26, 48, .45); }
+.gh .bees .bee { animation: gh-circle 9s linear infinite; } .gh .bees .b1 { animation-delay: -3s; } .gh .bees .b2 { animation-delay: -6s; }
+@keyframes gh-circle { 0% { transform: translate(0, 0); } 25% { transform: translate(14px, -10px); } 50% { transform: translate(0, -18px); } 75% { transform: translate(-14px, -8px); } 100% { transform: translate(0, 0); } }

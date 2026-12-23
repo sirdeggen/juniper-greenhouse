@@ -37,6 +37,18 @@ export const ICONS = {
   yes: `<path d="M 8 21 L 17 30 L 33 10" ${st(G, 4)}/>`,
   play: `<path d="M 12 8 L 32 20 L 12 32 Z" ${st()}/>`,
   speaker: `<path d="M 5 15 H 12 L 20 8 V 32 L 12 25 H 5 Z" ${st()}/>`,
+  hourA: `<path d="M 4 30 H 36 M 20 30 A 11 11 0 0 1 9 30" ${st()}/><circle cx="9" cy="20" r="5" fill="${G}" stroke="${C}" stroke-width="2"/><path d="M 17 12 L 33 12 M 29 8 L 33 12 L 29 16" ${st(G, 2.4)}/>`,
+  hourB: `<circle cx="20" cy="20" r="7" fill="${G}" stroke="${C}" stroke-width="2"/><path d="M 20 4 V 9 M 20 31 V 36 M 4 20 H 9 M 31 20 H 36 M 9 9 L 12 12 M 28 28 L 31 31 M 31 9 L 28 12 M 9 31 L 12 28" ${st(C, 2.4)}/>`,
+  hourC: `<path d="M 4 30 H 36" ${st()}/><circle cx="31" cy="20" r="5" fill="${G}" stroke="${C}" stroke-width="2"/><path d="M 23 12 L 7 12 M 11 8 L 7 12 L 11 16" ${st(G, 2.4)}/>`,
+  sunAll: `<circle cx="20" cy="20" r="6" fill="${G}" stroke="${C}" stroke-width="2"/><path d="M 5 30 A 17 17 0 0 1 35 30" ${st()}/>`,
+  sunIc: `<circle cx="20" cy="20" r="8" fill="${G}" stroke="${C}" stroke-width="2"/><path d="M 20 4 V 8 M 20 32 V 36 M 4 20 H 8 M 32 20 H 36 M 9 9 L 12 12 M 28 28 L 31 31 M 31 9 L 28 12 M 9 31 L 12 28" ${st(C, 2.4)}/>`,
+  dropIc: `<path d="M 20 5 C 30 18 31 24 30 27 C 28 34 12 34 10 27 C 9 24 10 18 20 5 Z" fill="${P.indigoPale}" stroke="${C}" stroke-width="2.4"/>`,
+  shadeIc: `<path d="M 8 30 C 6 12 22 6 34 10 C 36 24 26 34 8 30 Z M 8 30 L 24 16" ${st(P.sage)}/>`,
+  drop1: `<path d="M 20 7 C 28 17 29 22 28 25 C 26 31 14 31 12 25 C 11 22 12 17 20 7 Z" fill="${P.indigoPale}" stroke="${C}" stroke-width="2.4"/>`,
+  drop3: `<path d="M 10 8 C 14 14 15 17 14 19 C 13 22 7 22 6 19 C 5 17 6 14 10 8 Z M 30 8 C 34 14 35 17 34 19 C 33 22 27 22 26 19 C 25 17 26 14 30 8 Z M 20 20 C 25 27 26 30 25 32 C 24 35 16 35 15 32 C 14 30 15 27 20 20 Z" fill="${P.indigoPale}" stroke="${C}" stroke-width="2"/>`,
+  poorIc: `<circle cx="12" cy="24" r="4" ${st(C, 2.4)}/><circle cx="26" cy="28" r="5" ${st(C, 2.4)}/><circle cx="20" cy="14" r="3" ${st(C, 2.4)}/><circle cx="31" cy="15" r="3" ${st(C, 2.4)}/>`,
+  richIc: `<path d="M 6 32 C 6 22 34 22 34 32 Z" fill="${P.soil}" stroke="${C}" stroke-width="2.4"/><path d="M 20 24 V 12 M 20 16 C 14 14 12 8 14 6 C 20 6 22 10 20 16 M 20 16 C 26 14 28 8 26 6 C 20 6 18 10 20 16" fill="none" stroke="${P.oliveLt}" stroke-width="2.6" stroke-linecap="round"/>`,
+  noIc: `<path d="M 8 14 H 32 M 8 24 H 32" ${st(G, 3.4)}/>`,
   lock: `<path d="M 10 18 H 30 V 34 H 10 Z M 14 18 V 12 C 14 4 26 4 26 12 V 18" ${st()}/>`,
 };
 
@@ -133,3 +145,12 @@ export function packetArt(species, plantFn) {
   return `<g><path d="M 18 8 H 82 V 92 H 18 Z" fill="${P.cream}"/><path d="M 18 8 L 50 30 L 82 8" fill="none" stroke="${K}" stroke-width="2"/><g transform="translate(50 82) scale(.5)">${plantFn ? plantFn(species) : ''}</g><circle cx="50" cy="30" r="8" fill="${P.madder}" stroke="${K}" stroke-width="1.6"/><path d="M 18 8 H 82 V 92 H 18 Z" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.4"/></g>`;
 }
 export { acanthus, INK };
+
+/** The four flowers of the Bee Terrace, a head in a 100 x 60 box (the tube is drawn by the board). */
+export function flowerHead(species) {
+  const k = P.ink;
+  if (species === 'daisy') return `<g transform="translate(50 30)">${[...Array(12)].map((_, i) => `<ellipse cx="17" cy="0" rx="13" ry="4.6" transform="rotate(${i * 30})" fill="${P.cream}" stroke="${k}" stroke-width="1.6"/>`).join('')}<circle r="8" fill="${P.gold}" stroke="${k}" stroke-width="2"/></g>`;
+  if (species === 'lavender') return `<g>${[24, 50, 76].map((x, i) => `<g transform="translate(${x} ${34 + (i === 1 ? -6 : 4)})">${[0, 1, 2, 3, 4].map((j) => `<ellipse cx="0" cy="${-j * 7 + 6}" rx="${6 + (j % 2)}" ry="4.4" fill="${P.indigoPale}" stroke="${k}" stroke-width="1.4"/>`).join('')}</g>`).join('')}</g>`;
+  if (species === 'phlox') return `<g transform="translate(50 30)">${[...Array(5)].map((_, i) => `<ellipse cx="0" cy="-14" rx="11" ry="14" transform="rotate(${i * 72})" fill="${P.madder}" stroke="${k}" stroke-width="1.8"/>`).join('')}<circle r="5" fill="${P.cream}" stroke="${k}" stroke-width="1.4"/></g>`;
+  return `<g><path d="M 28 16 C 40 4 62 4 72 20 C 66 26 56 28 50 34 C 40 28 32 24 28 16 Z" fill="${P.cream}" stroke="${k}" stroke-width="2"/><path d="M 30 44 C 40 56 64 56 74 40 C 66 36 58 34 50 34 C 42 38 34 40 30 44 Z" fill="${P.goldPale}" stroke="${k}" stroke-width="2"/><path d="M 50 34 C 60 30 80 20 90 12 M 50 34 C 62 36 78 44 88 50" stroke="${P.rust}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+}

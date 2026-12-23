@@ -5,7 +5,7 @@
 export const N = 0, E = 1, S = 2, W = 3;
 export const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 export const key = (c, r) => `${c},${r}`;
-const MIRROR = { '/': { [E]: N, [N]: E, [W]: S, [S]: W }, '\\': { [E]: S, [S]: E, [W]: N, [N]: W } };
+export const MIRROR = { '/': { [E]: N, [N]: E, [W]: S, [S]: W }, '\\': { [E]: S, [S]: E, [W]: N, [N]: W } };
 
 // ---- parse: rows of strings. '.' free glass cell, '#' pillar, digit/letter = fixed pot (see puzzle.pots)
 export function parseGrid(rows) {
@@ -21,7 +21,7 @@ export const ORIENT = {
   mirror: ['/', '\\'], blind: [''], muslin: [''],
   straight: ['H', 'V'], elbow: ['NE', 'ES', 'SW', 'WN'], tee: ['N', 'E', 'S', 'W'] /* side that is closed */,
 };
-const OPEN = {
+export const OPEN = {
   straight: { H: [E, W], V: [N, S] },
   elbow: { NE: [N, E], ES: [E, S], SW: [S, W], WN: [W, N] },
   tee: { N: [E, S, W], E: [N, S, W], S: [N, E, W], W: [N, E, S] },

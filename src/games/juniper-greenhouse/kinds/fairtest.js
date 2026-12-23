@@ -1,0 +1,143 @@
+// p14: the bean is small. Why? Four trial pots and the bed bean each have three pickers: light, water, soil.
+// A week passes and the pots grow against a printed ruler. A finding may be pinned ("this matters", "this
+// does not") only once a fair test of it exists: a pot that differs from the sick one in that factor alone.
+import { HEIGHT, FACTORS, differsIn, fairTests, truth, THRIVES } from '../rules/fairtest.js';
+import { TRIAL_SLOTS } from '../judge.js';
+import { STORED } from '../stored.js';
+import { plant, pot } from '../art/plants.js';
+import { P, OFF, f } from '../art/paint.js';
+import { place, plaque, onPress } from '../ui.js';
+import { icon } from '../art/pieces.js';
+import { innerSvg, live, plate, glowAt, clearMarks, pageCentre } from './common.js';
+import { centre } from '../screens/puzzle.js';
+import { UI, GENERIC } from '../lines.js';
+
+const OPT = { light: ['shade', 'sun'], water: ['a little', 'a lot'], soil: ['poor', 'rich'] };
+const FICON = { light: ['shadeIc', 'sunIc'], water: ['drop1', 'drop3'], soil: ['poorIc', 'richIc'] };
+const FNAME = { light: UI.light, water: UI.water, soil: UI.soil };
+
+export function fairtest(kc) {
+  const { p, lay, L } = kc;
+  const B = lay.board; const F = lay.frame;
+  const sick = p.sick; const sickCm = HEIGHT(sick);
+  const diaryW = Math.min(190, B.w * 0.24); const wideCols = 5; const colW = Math.floor((B.w - 2 * F - 28 - diaryW) / wideCols);
+  const x0 = F + 14;
+  const potTop = F + 14; const potH = Math.min(210, B.h * 0.4); const pickTop = potTop + potH + 8; const pickH = 64;
+  const rulerX = x0 + 4;
+  const cmPx = (potH - 40) / 18;
+  const col = (i) => ({ x: x0 + 22 + i * colW, y: potTop, w: colW - 6, h: potH });
+  const picker = (i, fi) => ({ x: x0 + 22 + i * colW + Math.round((colW - 6 - 64) / 2), y: pickTop + fi * (pickH + 6), w: 64, h: pickH });
+  const diaryX = x0 + 22 + wideCols * colW + 6; const rowH = Math.max(76, Math.min(96, (B.h - 2 * F - 60 - 100) / 3));
+  const pinBtn = (fi, which) => ({ x: diaryX + which * 72, y: F + 56 + fi * (rowH + 6) + 26, w: 64, h: 64 });
+  const weekRect = { x: diaryX, y: B.h - F - 100 - 8, w: diaryW, h: 92 };
+  const setOf = (i) => (i === 4 ? kc.placed.bed : kc.placed.trials[i].set);
+  const cmOf = (i) => (i === 4 ? (dayDone ? HEIGHT(kc.placed.bed) : sickCm) : kc.placed.trials[i].cm);
+  let dayDone = false;
+  const fairness = (i) => { const s = kc.placed.trials[i]?.set; if (!s) return null; return differsIn(sick, s).length === 1 ? 'fair' : 'unfair'; };
+  function board() {
+    let s = plate(F * 0.4, F * 0.4, B.w - F * 0.8, B.h - F * 0.8);
+    // the ruler, in centimetres
+    s += `<rect x="${rulerX - 2}" y="${potTop + 14}" width="18" height="${f(potH - 14)}" fill="${P.gold}" stroke="${P.ink}" stroke-width="2"/>`;
+    for (let c = 0; c <= 16; c += 2) { const y = potTop + potH - 14 - c * cmPx; s += `<path d="M ${rulerX - 2} ${f(y)} h ${c % 4 === 0 ? 14 : 8}" stroke="${P.ink}" stroke-width="1.6"/>${c % 4 === 0 ? `<text x="${rulerX + 20}" y="${f(y + 5)}" font-family="Andika" font-weight="700" font-size="14" fill="${P.indigo}">${c}</text>` : ''}`; }
+    s += `<path d="M ${rulerX + 20} ${f(potTop + potH - 14 - THRIVES * cmPx)} H ${x0 + 22 + 5 * colW}" stroke="${P.olive}" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>`;
+    for (let i = 0; i < wideCols; i++) {
+      const c = col(i); const st = setOf(i); const cm = cmOf(i);
+      const baseY = c.y + c.h - 14;
+      s += `<rect x="${c.x + 6}" y="${c.y}" width="${c.w - 12}" height="${c.h}" fill="${i === 4 ? P.sage : P.cream}" opacity=".55"/><rect x="${c.x + 6}" y="${c.y}" width="${c.w - 12}" height="${c.h}" fill="none" stroke="${P.olive}" stroke-width="2" stroke-dasharray="3 6"/>`;
+      const h = cm == null ? sickCm : cm;
+      const stg = h >= THRIVES ? 4 : h >= 8 ? 3 : 2;
+      s += `<g transform="translate(${f(c.x + c.w / 2)} ${f(baseY)})"><g transform="scale(.5)">${pot(54)}</g></g>`;
+      const tall = Math.max(8, h * cmPx);
+      s += `<g transform="translate(${f(c.x + c.w / 2)} ${f(baseY - 8)})"><path d="M 0 0 V ${-tall}" stroke="${P.olive}" stroke-width="${h >= THRIVES ? 7 : 5}" stroke-linecap="round"/><g transform="translate(0 ${-tall}) scale(.34)">${plant('bean', { stage: stg, posture: h >= THRIVES ? 'happy' : 'pale' })}</g></g>`;
+      if (cm != null && i < 4) s += `<text x="${f(c.x + c.w / 2)}" y="${f(c.y + 18)}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="17" fill="${P.indigo}">${cm} cm</text>`;
+      if (i < 4) s += `<text x="${f(c.x + 14)}" y="${f(c.y + 20)}" font-family="IM Fell English" font-size="22" fill="${P.madder}">${i + 1}</text>`;
+      if (i === 4) s += `<text x="${f(c.x + c.w / 2)}" y="${f(c.y + 18)}" text-anchor="middle" font-family="IM Fell English" font-size="22" fill="${P.madder}">${cm != null && dayDone ? `${cm} cm` : '5'}</text>`;
+      if (i < 4 && kc.placed.week > 0 && st) { const fr = fairness(i); s += `<g transform="translate(${f(c.x + c.w - 22)} ${f(c.y + c.h - 40)})"><circle r="13" fill="${fr === 'fair' ? P.olive : P.rust}" stroke="${P.ink}" stroke-width="2"/>${fr === 'fair' ? `<path d="M -6 0 l 4 5 l 8 -9" stroke="${P.cream}" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<path d="M -6 -3 h 12 M -6 3 h 12" stroke="${P.cream}" stroke-width="3" stroke-linecap="round"/>`}</g>`; }
+    }
+    // the sick bean for comparison: a ghost line at its height
+    s += `<path d="M ${x0 + 22} ${f(potTop + potH - 22 - sickCm * cmPx)} H ${x0 + 22 + 5 * colW}" stroke="${P.madder}" stroke-width="2" stroke-dasharray="2 6" opacity=".8"/>`;
+    // the diary: what did we find?
+    s += `<rect x="${diaryX - 4}" y="${F + 8}" width="${diaryW + 8}" height="${B.h - 2 * F - 16}" fill="${P.sage}" opacity=".5"/><text x="${f(diaryX)}" y="${F + 34}" font-family="IM Fell English" font-size="22" fill="${P.indigo}">${UI.pinAsk}</text>`;
+    return s;
+  }
+  const layer = () => kc.stagePieces;
+  function btn(rect, ic, label, on, fn, id, extra = '') {
+    const b = document.createElement('button'); b.type = 'button'; b.className = `rtool pick${on ? ' on' : ''} ${extra}`; b.dataset.r = id; b.setAttribute('aria-label', label); place(b, rect); b.innerHTML = icon(ic);
+    b.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (!kc.busy && !kc.solved) fn(); }); layer().appendChild(b); return b;
+  }
+  const clone = () => structuredClone(kc.placed);
+  function flip(i, fi) {
+    const n = clone(); const fac = FACTORS[fi];
+    const cur = i === 4 ? (n.bed || null) : n.trials[i].set;
+    const base = cur || { ...sick };
+    const next = { ...base, [fac]: OPT[fac][OPT[fac].indexOf(base[fac]) ? 0 : 1] };
+    if (i === 4) n.bed = next; else { n.trials[i] = { set: next, cm: null }; }
+    const unfair = i < 4 && differsIn(sick, next).length > 1;
+    kc.commit(n, { cue: 'seed', line: i < 4 ? (unfair ? L.place.unfair : L.place.fair) : null });
+  }
+  function week() {
+    if (kc.busy || kc.solved) return;
+    const n = clone(); n.trials = n.trials.map((t) => (t.set ? { set: t.set, cm: HEIGHT(t.set) } : t)); n.week += 1;
+    kc.commit(n, { cue: 'grow', line: L.place.week });
+  }
+  function pin(fi, val) {
+    const fac = FACTORS[fi]; const n = clone();
+    const tested = fac in fairTests(sick, n.trials.filter((t) => t.set && t.cm != null));
+    if (!tested) { kc.say(L.place.notYet); kc.cue('tuck'); return; }
+    n.pins[fac] = n.pins[fac] === val ? null : val;
+    kc.commit(n, { cue: 'bell', line: null });
+  }
+  function render() {
+    innerSvg(kc); live(kc).innerHTML = board();
+    layer().replaceChildren();
+    for (let i = 0; i < wideCols; i++) FACTORS.forEach((fac, fi) => {
+      const st = setOf(i); const v = st ? st[fac] : null; const idx = v ? OPT[fac].indexOf(v) : -1;
+      btn(picker(i, fi), idx < 0 ? FICON[fac][0] : FICON[fac][idx], `${i === 4 ? 'the bean' : `pot ${i + 1}`}: ${FNAME[fac]}, ${v || 'not set'}`, idx >= 0, () => flip(i, fi), `pick-${i}-${fac}`, idx < 0 ? 'unset' : '');
+    });
+    FACTORS.forEach((fac, fi) => {
+      const y = F + 56 + fi * (rowH + 6);
+      const lab = document.createElement('div'); lab.className = 'pinlab'; place(lab, { x: diaryX, y, w: diaryW, h: 24 }); lab.textContent = FNAME[fac]; layer().appendChild(lab);
+      [true, false].forEach((val, w) => btn(pinBtn(fi, w), val ? 'yes' : 'noIc', `${FNAME[fac]}: ${val ? UI.pinMatters : UI.pinNot}`, kc.placed.pins[fac] === val, () => pin(fi, val), `pin-${fac}-${val ? 'yes' : 'no'}`));
+    });
+    const wk = plaque({ id: 'week', label: UI.week.replace('A week ', 'A week\n'), aria: UI.week, ic: 'play', rect: weekRect, cls: 'big wide' }); wk.dataset.r = 'week'; wk.style.zIndex = '40';
+    onPress(wk, week); layer().appendChild(wk);
+    kc.renderTray([]);
+  }
+  const tgtSet = (id) => { const [a, b, c] = id === 'bed' ? STORED.p14.bed : null; void a; void b; void c; return null; };
+  void tgtSet;
+  const setFromValue = (v) => { const [light, water, soil] = v.split('|'); return { light, water, soil }; };
+  return {
+    render,
+    accept: () => false, drop() { return false; }, tapTarget() {},
+    apply(step) {
+      const n = clone();
+      if (step.id.startsWith('t')) { const i = Number(step.id.slice(1)); n.trials[i] = { set: setFromValue(step.value), cm: null }; }
+      else if (step.id === 'bed') n.bed = setFromValue(step.value);
+      else { if (!n.week) { n.trials = n.trials.map((t) => (t.set ? { set: t.set, cm: HEIGHT(t.set) } : t)); n.week = 1; } n.pins[step.id.slice(4)] = step.value === 'true'; }
+      return n;
+    },
+    hint(level, step) {
+      clearMarks(kc);
+      if (step.id.startsWith('pin:')) { const fi = FACTORS.indexOf(step.id.slice(4)); glowAt(kc, pinBtn(fi, step.value === 'true' ? 0 : 1), { round: false }); return; }
+      const i = step.id === 'bed' ? 4 : Number(step.id.slice(1)); const want = setFromValue(step.value); const cur = setOf(i) || sick;
+      const fi = FACTORS.findIndex((fa) => cur[fa] !== want[fa]); void level;
+      glowAt(kc, picker(i, Math.max(0, fi)), { round: false });
+    },
+    clearHints: () => clearMarks(kc),
+    locate(step) {
+      const host = (r) => pageCentre(kc, r);
+      if (step.id.startsWith('pin:')) {
+        if (!kc.placed.week) return { type: 'tap', label: 'week', from: centre(kc.stagePieces.querySelector('[data-r=week]')) };
+        const fac = step.id.slice(4); return { type: 'tap', label: `pin ${fac}`, from: host(pinBtn(FACTORS.indexOf(fac), step.value === 'true' ? 0 : 1)) };
+      }
+      const i = step.id === 'bed' ? 4 : Number(step.id.slice(1)); const want = setFromValue(step.value); const cur = setOf(i) || sick;
+      const fi = FACTORS.findIndex((fa) => cur[fa] !== want[fa]);
+      if (fi < 0) return { type: 'tap', label: 'week', from: centre(kc.stagePieces.querySelector('[data-r=week]')) };
+      return { type: 'tap', label: `pick ${i} ${FACTORS[fi]}`, from: host(picker(i, fi)) };
+    },
+    async turnDay() { dayDone = true; kc.cue('grow'); render(); await new Promise((r) => kc.later(r, 1600)); },
+    unmount() {},
+  };
+  void [TRIAL_SLOTS, truth, GENERIC, ghostAt0];
+}
+const ghostAt0 = null;

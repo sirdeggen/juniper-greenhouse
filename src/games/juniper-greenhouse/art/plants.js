@@ -63,7 +63,7 @@ const GEN = {
     let s = stemLine(`M 0 0 L 2 ${-h}`, 4.5);
     const n = [0, 2, 4, 5, 5][stage];
     for (let i = 0; i < n; i++) s += leaf(0, -4 - i * 7, 26 + i * 3, 10, i % 2 ? -150 : -30, t);
-    if (stage >= 3) { const bl = stage === 4 ? 9 : 4; for (let i = 0; i < bl; i++) { const y = -h * 0.46 - (h * 0.5 * i) / bl; const side = i % 2 ? 1 : -1; s += bell ? `<path d="M 2 ${y} q ${side * 16} -2 ${side * 14} 14 q -${side * 10} 4 -${side * 14} -14 z" fill="${P[flowerInk] || P.madder}" stroke="${K}" stroke-width="1.6"/>` : `<circle cx="${2 + side * 7}" cy="${y}" r="${stage === 4 ? 7 : 4}" fill="${flowerInk}" stroke="${K}" stroke-width="1.6"/>`; } }
+    if (stage >= 3) { const bl = stage === 4 ? 9 : 4; for (let i = 0; i < bl; i++) { const y = -h * 0.46 - (h * 0.5 * i) / bl; const side = i % 2 ? 1 : -1; s += bell ? `<path d="M 2 ${y} q ${side * 16} -2 ${side * 14} 14 q ${-side * 10} 4 ${-side * 14} -14 z" fill="${P[flowerInk] || P.madder}" stroke="${K}" stroke-width="1.6"/>` : `<circle cx="${2 + side * 7}" cy="${y}" r="${stage === 4 ? 7 : 4}" fill="${flowerInk}" stroke="${K}" stroke-width="1.6"/>`; } }
     void posture; return s;
   },
   sword({ stage, t, flowerInk, posture }) {

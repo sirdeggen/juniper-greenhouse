@@ -75,29 +75,41 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
   out.audrey = r(x0 + 4, y1 - ah, aw, ah);
   out.sorrel = r(out.audrey.x + Math.round(aw * 0.34), y1 - Math.round(ah * 0.24), Math.round(ah * 0.44), Math.round(ah * 0.24));
 
-  // The tray: as large as the pieces need, never larger than 84 px a slot.
-  let trayRect = null; let slot = 0; let perRow = 0; let rows = 0;
-  const trayX0 = areaX0;
-  const trayX1 = landscape ? backR.x - GAP : x1;
-  const trayBottom = landscape ? y1 : narrow ? keyR.y - GAP : out.audrey.y - GAP;
-  const g = narrow ? 4 : 8;
-  if (slots > 0) {
-    const inner = trayX1 - trayX0 - 16;
-    const sizes = narrow ? [64] : [84, 76, 68, 64];
-    for (const s of sizes) {
-      const p = Math.max(1, Math.floor((inner + g) / (s + g)));
-      if (p >= slots || s === sizes[sizes.length - 1]) { slot = s; perRow = Math.min(p, slots); break; }
+  // The tray: as large as the pieces need, never larger than 84 px a slot. In portrait it sits beside
+  // Audrey, above the corner controls, when it fits there; otherwise it stands between board and band.
+  let trayRect = null; let slot = 0; let perRow = 0; let rows = 0; let gapT = landscape ? 8 : narrow ? 4 : 8;
+  const sizes = narrow ? [64] : [84, 76, 68, 64];
+  const fit = (x0t, x1t) => {
+    const inner = x1t - x0t - 16;
+    for (const sz of sizes) {
+      const pr = Math.max(1, Math.floor((inner + gapT) / (sz + gapT)));
+      if (pr >= slots || sz === sizes[sizes.length - 1]) return { sz, pr: Math.min(pr, slots) };
     }
-    rows = Math.ceil(slots / perRow);
-    const th = rows * (slot + g) + g;
+    return null;
+  };
+  let sideTray = false;
+  if (slots > 0 && !landscape && !narrow) {
+    const bx = out.audrey.x + Math.round(aw * 1.55);
+    const t = fit(bx, x1); const th = Math.ceil(slots / t.pr) * (t.sz + gapT) + gapT;
+    if (t.pr >= slots && y1 - KEY - GAP - th >= out.audrey.y) {
+      sideTray = true; slot = t.sz; perRow = t.pr; rows = Math.ceil(slots / perRow);
+      trayRect = r(bx, y1 - KEY - GAP - th, x1 - bx, th);
+    }
+  }
+  if (slots > 0 && !trayRect) {
+    const trayX0 = areaX0; const trayX1 = landscape ? backR.x - GAP : x1;
+    const trayBottom = landscape ? y1 : narrow ? keyR.y - GAP : out.audrey.y - GAP;
+    const t = fit(trayX0, trayX1);
+    slot = t.sz; perRow = t.pr; rows = Math.ceil(slots / perRow);
+    const th = rows * (slot + gapT) + gapT;
     trayRect = r(trayX0, trayBottom - th, trayX1 - trayX0, th);
   }
-  out.tray = trayRect; out.slot = slot; out.perRow = perRow; out.rows = rows; out.gap = g;
+  out.tray = trayRect; out.slot = slot; out.perRow = perRow; out.rows = rows; out.gap = gapT; out.sideTray = sideTray;
 
-  // The board takes the rest.
-  // (In landscape the corner controls stand under the board, so it ends above them.)
-  const floor = trayRect ? trayRect.y : (landscape ? y1 : trayBottom);
-  const bottom = (landscape ? Math.min(floor, keyR.y) : floor) - GAP;
+  // The board takes the rest. (In landscape the corner controls stand under the board, so it ends above them.)
+  const trayBottomEdge = narrow ? keyR.y - GAP : out.audrey.y - GAP;
+  const floorTop = sideTray ? out.audrey.y : (trayRect ? trayRect.y : (landscape ? y1 : trayBottomEdge));
+  const bottom = (landscape ? Math.min(floorTop, keyR.y) : floorTop) - GAP;
   out.board = r(areaX0, top, x1 - areaX0, bottom - top);
   out.frame = narrow ? 14 : landscape ? 24 : 18;
   return out;

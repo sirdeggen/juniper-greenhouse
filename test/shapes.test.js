@@ -96,3 +96,14 @@ test('hits for the things in a picture are big enough, whole and never cover eac
     });
   }
 });
+
+test('the ribbon of a puzzle holds the longest instruction in the lines it has, at 24 px or more', async () => {
+  const L = await import('../src/games/juniper-greenhouse/lines.js');
+  const longest = Math.max(...Object.values(L.PUZZLE_LINES).flatMap((p) => [p.prompt, p.h1 || '', ...Object.values(p.place || {})]).map((s) => s.length));
+  for (const [w, h, ins] of WITH) {
+    const l = layout(w, h, ins, { slots: 4, aside: true });
+    const font = l.compact || w < 600 ? 24 : 26; const perLine = Math.floor((l.ribbon.w - (l.compact ? 68 : 80)) / (font * 0.55)); // Andika bold is about 0.55 em a letter
+    const room = Math.floor((l.ribbon.h - 6) / (font * 1.08));
+    assert.ok(Math.ceil(longest / perLine) <= room, `${w}x${h}: ${longest} letters need ${Math.ceil(longest / perLine)} lines of ${perLine}, the ribbon has ${room}`);
+  }
+});

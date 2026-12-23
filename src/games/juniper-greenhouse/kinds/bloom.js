@@ -34,10 +34,11 @@ export function bloom(kc) {
   const pol = () => { const out = new Set(); const open = lit(); for (const v of p.offered) { const r = routeOf(v); if (r.length) (runRoute(m, v, r, open) || new Set()).forEach((k) => out.add(k)); } return out; };
   function board() {
     const open = lit(); const pollinated = pol();
-    let s = `<rect x="${gx - 6}" y="${gy - 6}" width="${cell * g.cols + 12}" height="${cell * g.rows + 12}" fill="${P.ink}" opacity=".7"/>`;
+    let s = `<rect x="${gx - 8}" y="${gy - 8}" width="${cell * g.cols + 16}" height="${cell * g.rows + 16}" fill="${P.ink}" opacity=".85"/><rect x="${gx - 5}" y="${gy - 5}" width="${cell * g.cols + 10}" height="${cell * g.rows + 10}" fill="none" stroke="${P.gold}" stroke-width="2" stroke-dasharray="1.5 7" stroke-linecap="round"/>`;
     for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
       const ch = g.cells[ck(c, r)]; const q = cellRect(c, r);
-      s += `<rect x="${q.x + 1}" y="${q.y + 1}" width="${q.w - 2}" height="${q.h - 2}" fill="${ch === '#' ? P.iron : (c + r) % 2 ? P.olive : P.oliveDk}" opacity="${ch === '#' ? 1 : 0.9}"/>`;
+      s += `<rect x="${q.x + 1}" y="${q.y + 1}" width="${q.w - 2}" height="${q.h - 2}" fill="${ch === '#' ? P.iron : (c + r) % 2 ? P.oliveLt : P.olive}"/>`;
+      if (ch !== '#') s += `<rect x="${q.x + 1}" y="${q.y + 1}" width="${q.w - 2}" height="${q.h - 2}" fill="none" stroke="${P.gold}" stroke-width="2" opacity=".55"/>`;
       if (ch === '#') s += `<circle cx="${f(q.x + q.w / 2)}" cy="${f(q.y + q.h / 2)}" r="${f(cell * 0.32)}" fill="${P.indigo2}" stroke="${P.ink}" stroke-width="3"/><circle cx="${f(q.x + q.w / 2)}" cy="${f(q.y + q.h / 2)}" r="${f(cell * 0.12)}" fill="${P.gold}"/>`;
     }
     for (const b of beams) { const x = b.dir === 1 ? gx - cell * 0.5 : cx(b.c); const y = b.dir === 1 ? cy(b.r) : gy - cell * 0.45; s += `<g transform="translate(${f(x)} ${f(y)})">${[...Array(10)].map((_, k) => `<path d="M 0 ${-cell * 0.22} l 3 ${-cell * 0.1} h -6 Z" fill="${P.gold}" transform="rotate(${k * 36})"/>`).join('')}<circle r="${f(cell * 0.2)}" fill="${P.goldPale}" stroke="${P.ink}" stroke-width="2.4"/></g>`; }
@@ -50,9 +51,9 @@ export function bloom(kc) {
     // flowers: a bud in the dark, open in the sun
     for (const [k, fl] of Object.entries(m.flowers)) {
       const [c, r] = k.split(',').map(Number); const q = cellRect(c, r); const isOpen = open.has(k);
-      s += `<g transform="translate(${f(q.x + q.w * 0.08)} ${f(q.y + q.h * 0.0)}) scale(${f(q.w * 0.84 / 100)})" opacity="${isOpen ? 1 : 0.6}">${isOpen ? flowerHead(fl.species) : `<g transform="translate(50 36)"><path d="M -14 14 C -22 -14 22 -14 14 14 Z" fill="${P.oliveDk}" stroke="${P.ink}" stroke-width="2.4"/><path d="M -6 6 C -10 -8 10 -8 6 6" fill="${P.olive}"/></g>`}</g>`;
+      s += `<g transform="translate(${f(q.x + q.w * 0.08)} ${f(q.y + q.h * 0.0)}) scale(${f(q.w * 0.84 / 100)})" opacity="${isOpen ? 1 : 0.8}">${isOpen ? flowerHead(fl.species) : `<g transform="translate(50 34) scale(1.9)"><path d="M -14 14 C -22 -14 22 -14 14 14 Z" fill="${P.oliveDk}" stroke="${P.ink}" stroke-width="2.4"/><path d="M -6 6 C -10 -8 10 -8 6 6" fill="${P.olive}"/></g>`}</g>`;
       s += `<path d="M ${f(q.x + q.w / 2)} ${f(q.y + q.h * 0.62)} V ${f(q.y + q.h * 0.94)}" stroke="${P.olive}" stroke-width="4"/>`;
-      if (fl.seed) s += `<g transform="translate(${f(q.x + q.w * 0.84)} ${f(q.y + q.h * 0.18)})"><circle r="${f(q.w * 0.12)}" fill="${pollinated.has(k) ? P.gold : P.cream}" stroke="${P.ink}" stroke-width="2.2"/></g>`;
+      if (fl.seed) s += `<g transform="translate(${f(q.x + q.w * 0.84)} ${f(q.y + q.h * 0.18)})"><circle r="${f(q.w * 0.17)}" fill="${pollinated.has(k) ? P.gold : P.cream}" stroke="${P.ink}" stroke-width="2.6"/><path d="M ${f(-q.w * 0.06)} ${f(q.w * 0.03)} q ${f(q.w * 0.06)} ${f(-q.w * 0.14)} ${f(q.w * 0.12)} 0" stroke="${P.ink}" stroke-width="2.4" fill="none"/></g>`;
     }
     for (const v of p.offered) {
       const rt = routeOf(v); if (!rt.length) continue;

@@ -60,7 +60,7 @@ Montessori and calm check of what remains: drag/tap-tap placement and forgiving 
 1. **The Potting Bay** (dawn, mist on the glass, dew): wake the seeds. Parts, life cycle, needs. Rest scene ends with the lettuce choice.
 2. **The Sun Room** (noon, hard sun, heat haze, a wren on the roof ridge): light and shade.
 3. **The Rain Court** (storm afternoon, rain on the roof, lightning far off, no thunder crack louder than a soft low roll): water. Begins with the tonic choice.
-4. **The Bee Terrace** (late gold afternoon after rain, then a lamplit dusk for the moth): flowers and visitors.
+4. **The Bee Terrace** (late gold afternoon after rain, the rest scene is lamplit dusk, when the moth wakes): flowers and visitors.
 5. **The Moon Hall** (night, full moon through the roof, owls far off, then dawn): seeds, fair tests, the Great Bed, the ending.
 
 ### 2.3 How the virtue shows in play

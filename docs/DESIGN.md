@@ -4,7 +4,7 @@ Binding inputs: `sparkle-studio/docs/BIBLE.md` and the juniper-greenhouse brief 
 
 ## 0. The game in one page
 
-**Premise.** Audrey (the player, golden-blonde ponytail, about five) receives an iron key and a diary with torn pages from Juniper, an old gardener who has gone to live by the sea. The conservatory behind the key is overgrown. Audrey wakes it one bay at a time, with the help of Sorrel, a very old tortoise who never speaks. Juniper's diary margin notes are the hints.
+**Premise.** Audrey (the player, golden-blonde ponytail, about five) receives an iron key and a diary with torn pages from her friend Juniper. Juniper's grandmother, Grandmother Rue (a fictional old gardener, not a relative of anyone real), has gone to live by the sea and left Juniper her overgrown conservatory and her seed diary; Juniper asks Audrey to help wake it. Audrey wakes it one bay at a time, with the help of Sorrel, a very old tortoise who never speaks. Grandmother Rue's pencilled margin notes in the diary are the hints (read in the narrator's voice).
 
 **Virtue: stewardship and patience.** It shows in what Audrey does: she turns the day only when she has tended, she shares water fairly, she waits for a bean instead of using a hurry-tonic (or uses it, and mends the floppy bean), she gives seed away at the end. Nothing is ever lost, nothing times out. Time moves only when she turns the brass key ("Turn the day").
 
@@ -50,7 +50,8 @@ Montessori and calm check of what remains: drag/tap-tap placement and forgiving 
 
 - **Audrey** (heroine, never speaks): from `CAST.audrey` (`#E2BD5F` golden blonde, ponytail, skin `#F2D0B1`). A girl of five or six. Madder-red smock with an olive apron printed with a tiny gold sprig, indigo boots, a tied-back ponytail with a madder ribbon. About 40 percent of screen height in landscape play (so at least a quarter in every layout, section 6.5). Same girl in every scene, including the pressed-flower diary (a small portrait on the title page).
 - **Sorrel** (the tortoise, companion, never speaks): olive shell with scutes block-printed in madder and gold, cream under-shell, patient face. States: `idle` (head out, slow blink every 5 s), `glad` (neck stretches up, tiny hop of the front feet), `thinking` (head tilts, eyes on the target of the current hint), `asleep` (withdrawn, only the nose; used in the pause and at the very end of each chapter), `point` (nose toward a cell: used by hints and the tutorial).
-- **Juniper**: old gardener, silver bun, straw hat, indigo apron. Appears as a small framed portrait on the diary title page and in the ending. States: `idle`, `glad`. Her words are read in the narrator's voice (there is no separate voice for her).
+- **Juniper**: Audrey's friend, a girl of six with dark curly hair, indigo dungarees and a madder hat (fictional, not in `cast.js`; the game is named for her family's greenhouse). Appears in the letter panel, as a small portrait on the diary title page, and in the ending. States: `idle`, `glad`, `thinking`. Her letter is read in the narrator's voice (there is no voice for her).
+- **Grandmother Rue**: old gardener, silver bun, straw hat, indigo apron. Not seen until the ending (and as a framed portrait inside the diary cover). Wrote the diary. States: `idle`, `glad`, `thinking`. Her words are read by the narrator.
 - **Visitors**: hoverfly, bumblebee, butterfly, hawk-moth (p10 to p12), wren (ambient, Ch2 and Ch4), hedgehog Bramble (p13 burr carrier, silent). All drawn in the same block-print language.
 - **Neighbours in the ending** (their own cast voices): Mia, Hugh, Olivia, Luke, Bella, Tristan, plus Mommy and Daddy. Drawn from `CAST` hair colours and styles. No personal details beyond names.
 
@@ -80,7 +81,7 @@ Chapter flow: chapter card (full-bleed, 4 seconds or tap) then puzzle after puzz
 
 ### 2.6 Ending
 
-After p15 she sees the Great Bed bloom as the sun rises. Juniper arrives (portrait first at the door), walks the greenhouse, returns the diary. The neighbours come to the gate for seed; Audrey gives each a packet (a gentle drag of a packet to each neighbour, any order; any packet to any neighbour is welcome, they react with their own line). The end card says "The Keeper of the Greenhouse, Audrey", then the title offers **Continue** (goes to the final rest scene), and free play stays.
+After p15 she sees the Great Bed bloom as the sun rises. Juniper and Grandmother Rue arrive at the door; Grandmother walks the greenhouse, touches every leaf, then gives the mended diary to Audrey and Juniper together. The neighbours come to the gate for seed; Audrey gives each a packet (a gentle drag of a packet to each neighbour, any order; any packet to any neighbour is welcome, they react with their own line). The end card says "The Keeper of the Greenhouse, Audrey", then the title offers **Continue** (goes to the final rest scene), and free play stays.
 
 ### 2.7 Every line, in final wording
 
@@ -91,18 +92,18 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 
 - A parcel came for Audrey, tied with green string.
 - Inside lay an iron key and a diary with torn pages.
-- The letter said: Dear Keeper, my greenhouse needs you.
-- It needs someone kind, patient and curious.
+- It was from Juniper. Her grandmother's greenhouse needed help.
+- It needed someone kind, patient and curious.
 - Audrey turned the key. The old door sighed open.
 - Dust. Brambles. And one small tortoise, wide awake.
 
 **Letter card (diary)**
 
-- Dear Keeper,
-- I have gone to live by the sea.
-- The greenhouse is yours to wake.
-- Mend my diary, one page at a time.
-- Plants grow when we care for them, not when we hurry.
+- Dear Audrey,
+- My grandmother has gone to live by the sea.
+- She left me her greenhouse and her seed diary.
+- The pages are torn. Please help me mend them.
+- Grandmother says plants grow with care, not with hurry.
 - Yours, Juniper
 
 **Prologue p00 (first bean, guided, cannot fail)**
@@ -142,6 +143,18 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 - soundOn: Sound on
 - soundOff: Sound off
 - saved: Kept in the diary.
+- mendPage: Mend this page
+- visitPage: Visit this page
+- hang: Hang here
+- week: A week passes
+- endpapers: From the first spring
+- pinMatters: This matters
+- pinNot: This does not matter
+- pinAsk: What did we find?
+- light: Light
+- water: Water
+- soil: Soil
+- backToBay: Back to the greenhouse
 - quiet: The greenhouse is quiet. Take your time.
 
 **Generic hints and nudges**
@@ -188,7 +201,7 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 - rest: The Rain Court is running clear.
 - rest: Every pot has had its share.
 
-**Chapter 4: The Bee Terrace (golden late afternoon, then lamplit dusk)**
+**Chapter 4: The Bee Terrace (golden late afternoon; lamplit dusk at the rest scene)**
 
 - card: Chapter four. The Bee Terrace.
 - card: The storm has passed. Something is humming.
@@ -217,7 +230,7 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 **Choice: tonic**
 
 - ask: On the shelf stood a bottle. Quick-Grow, said the label.
-- ask: Under it Juniper wrote: quick is not the same as well.
+- ask: Under it Grandmother Rue wrote: quick is not the same as well.
 - button A: Use the tonic
 - button B: Wait for the bean
 - A: The bean shot up. Then it flopped over.
@@ -278,13 +291,13 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 
 **Puzzle p05**
 
-- prompt: The cactus loves sun. The fern wants dim light.
-- hint 1: Muslin makes a bright beam dim.
+- prompt: Cactus wants sun. Fern wants dim. Rhubarb wants dark.
+- hint 1: Muslin makes dim light. A blind makes dark.
 - on mirror: Bright light for the cactus.
 - on muslin: Muslin makes soft, dim light.
-- on blind: A blind stops the beam.
-- solved: Sun for one, shade for the other.
-- diary page: Ferns grow in woods. They like dim, dappled light.
+- on blind: A blind keeps the light out.
+- solved: Sun, shade and dark, each in its place.
+- diary page: Ferns like dappled light. Rhubarb grows pale and sweet in the dark.
 
 **Puzzle p06**
 
@@ -345,7 +358,7 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 - hint 1: Light the flowers you want to visit.
 - on open: It opens in the sun.
 - solved: Every marked flower will make seed.
-- diary page: Many flowers close in the shade. They open to the sun and the bees.
+- diary page: Daisies close in the shade, and so do many flowers.
 
 **Puzzle p13**
 
@@ -382,12 +395,40 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 - solved: The Great Bed is planted.
 - diary page: A good garden is a conversation. Each plant helps another.
 
+**Plant facts (tap a plant)**
+
+- bean: Runner bean. It twists around its stick.
+- broadbean: Broad bean. Its root comes out before its shoot.
+- sunflower: Sunflower. Young ones turn to follow the sun.
+- cactus: Cactus. Its fat stem stores water for dry times.
+- tomato: Tomato. The fruit grows from a flower and holds seeds.
+- fern: Fern. It makes dust-fine spores, not seeds.
+- snake: Snake plant. It can live in dim rooms and dry spells.
+- rhubarb: Rhubarb. Grown in the dark, its stems come up pale.
+- foxglove: Foxglove. Bumblebees crawl right inside its bells.
+- daisy: Daisy. It closes its petals at night.
+- lavender: Lavender. Bees love it, and it likes dry soil.
+- phlox: Phlox. Butterflies sip from its long, narrow tubes.
+- honeysuckle: Honeysuckle. Hawk-moths visit it at dusk.
+- dandelion: Dandelion. Each seed has its own little parachute.
+- iris: Iris. Some iris seeds float on water.
+- burdock: Burdock. Its burrs hook onto fur and socks.
+- sweetpea: Sweet pea. Its dry pods twist open and fling seeds.
+- maple: Maple. Its seeds spin down like tiny helicopters.
+- hollyhock: Hollyhock. It grows tall and likes a sunny wall.
+- lettuce: Lettuce. If you let it flower, it makes seed.
+- mint: Mint. Crush a leaf and smell it.
+- marigold: Marigold. Its petals open in the sun.
+- nasturtium: Nasturtium. You can eat its flowers.
+- pelargonium: Pelargonium. Its leaves smell when you brush them.
+- heartsease: Heartsease. A wild pansy, small and cheerful.
+
 **Ending (who: line)**
 
 - narrator: Dawn came through every pane of glass.
-- narrator: Juniper stood at the door, with a straw hat and a suitcase.
-- narrator: She walked the length of the greenhouse, slowly. She touched every leaf.
-- narrator: Then she turned to Audrey. She closed the diary and handed it back.
+- narrator: Juniper came up the path with her grandmother.
+- narrator: Grandmother Rue walked the greenhouse slowly. She touched every leaf.
+- narrator: Then she gave the mended diary to Audrey and Juniper.
 - narrator: The last page said: A garden is made of care and time.
 - narrator: The gate swung open. The neighbours had come for seeds.
 - mia: Please may I have the foxglove?
@@ -413,6 +454,7 @@ Source of truth: `docs/design-check/lines.mjs` (copy to `src/games/juniper-green
 - doAway: Try away from the screen: plant a bean in a clear jar with damp paper and measure it every day.
 - notes: Numbers for tongue and tube lengths are rounded and simplified for the game; real species vary. Nothing here ever times out, scores, or runs out. Close the game any time.
 - credit: Words and art made for this game. Fonts: IM Fell English and Andika (SIL Open Font License).
+- voice: <VOICE_CREDIT from src/sound.js is printed here: The voices are made by a computer (Supertonic 3).>
 
 **Pattern Table (free play)**
 
@@ -475,7 +517,7 @@ The live readout updates within 100 ms of every placement, before she turns the 
 - **Level 1, "look here"** (lamp tap 1): the next useful place glows with a cream halo breathing at 0.5 Hz, Sorrel `point`s, and the puzzle's `h1` margin note is spoken.
 - **Level 2, "a partial step"** (lamp tap 2): a shadow (ghost) of one correct piece appears at its correct cell (`GENERIC.hint2`).
 - **Level 3, "show me"** (lamp tap 3): Sorrel places the remaining pieces one by one every 700 ms. He never turns the day: the key pulses and she does it.
-- The ladder resets when she moves anything. Hints use the solver on her current state: pick the stored solution with the greatest overlap with her placed pieces, hint its first piece not yet in place; pieces she has placed that are not in any solution are called out as "this one is in the way" by a soft halo on that piece only at level 2. The solver (`bed.js` plus kind modules) ships in the bundle; it is small.
+- The ladder resets when she moves anything. Hints never search at run time: `all-solutions.json` (every distinct solution, at most 80 per puzzle; p15 has 56, p11 56, p08 35) ships as `solutions.js`. The helper picks the stored solution with the greatest overlap with her placed pieces, and hints its first piece not yet in place. Pieces she has placed that appear in no stored solution get a soft halo at level 2 only ("this one is in the way"). For `meadow` and `bloom` the stored routes are used the same way; for `fairtest` the hint is the next step of the stored strategy.
 - **Quiet nudge**: after 25 s of no input Sorrel does one slow `thinking` wiggle (head tilt toward the lamp). Never repeated more than once per 60 s, never spoken.
 
 ### 3.5 The kinds of puzzle surface (UI per kind)
@@ -497,6 +539,24 @@ The live readout updates within 100 ms of every placement, before she turns the 
 
 A puzzle is solved when she turns the day and every goal is met. The solved state is stored with her placement; Back after solving is disabled; the page is mended; she may re-open any earlier puzzle from the diary ("Visit this page"): it replays with her stored solution laid out as a sandbox (pieces free to rearrange; no new reward).
 
+### 3.7 One row per kind: saved shape, the key, hints, and `next()`
+
+`cur.placed` is the saved shape; `cur.undo` is the undo stack (array of at most 100 previous `placed` snapshots, same shape, so Back survives a reload); `cur.day` is 0 (before the key) or 1 (the day has turned and she may step back). The sanitiser re-validates `placed` against the puzzle (inside the grid, kinds and counts within the tray) and drops `cur` on any mismatch. **Turn the day** (the brass key) is enabled in every kind; before the puzzle is complete it plays the time-lapse and shows what still needs care; when complete it blooms and mends the page.
+
+| Kind | `cur.placed` shape | The key does | Hint 1 (look) / 2 (ghost) / 3 (show) | `next()` returns |
+|---|---|---|---|---|
+| `tutorial` p00 | `{ steps: ['seed','soil'] }` done so far | Last step: turns the day | glow the next tray item / ghost it in the pot / Sorrel does it | drag or tap per step; then tap key |
+| `inset` p01 | `{ slot: part }` | Day turns: the bean grows from the plate | glow the slot of the first empty part / ghost the part in it / Sorrel drops the parts | drag part to slot |
+| `order` p02 | `{ '1': stage, ... '5': stage }` | The ring turns once | glow slot 1 or the first wrong-order slot / ghost its card / Sorrel orders them | drag card to slot |
+| `match` p03 | `{ spot: plant }` | Day turns: each plant shows how it fares (the right ones stand, the rest keep a posture) | glow the plant whose place is certain / ghost it in its place / Sorrel places | drag plant to place |
+| `bed` p04 to p09 | `{ 'c,r': { kind, o } }` | Day turns, plants respond | glow the first free cell on the first beam or stream that needs a piece / ghost the piece (kind and orientation) / Sorrel places the rest | drag tray piece to cell; tap placed piece to rotate until `o` matches |
+| `tongues` p10 | `{ visitor: flower }` | The day turns: visitors feed or stay hungry | glow the shortest tongue and the shallowest tube / ghost one pairing / Sorrel pairs | tap visitor, tap flower |
+| `meadow` p11 | `{ route: ['c,r', ...] }` | Releases the bee along its route (the key replaces "Fly"); the day ends when it lands | glow the first flower of a stored route / ghost the next stop / Sorrel draws the route | tap flowers in order |
+| `bloom` p12 | `{ pieces: {...as bed}, routes: { bee: [...], butterfly: [...] } }` | First press lights the day (flowers open, visitors available); then flies them in turn; finally bloom | glow the first mirror cell / ghost mirror, then the first route stop / Sorrel places and draws | mirrors by drag, then route taps |
+| `seeds` p13 | `{ parent: setting }` (a missing parent stays home); a seed lands only after "send" | Day turns: landed seeds sprout in the patches | glow a bare patch that only one parent can reach / ghost the setting of that parent's dial / Sorrel sets the dials | tap parent, tap dial option, tap send |
+| `fairtest` p14 | `{ trials: [ {set, cm|null} x4 ], week: n, pins: {light,water,soil: null|true|false}, bed: {set, cm|null} }` | There are two controls: **A week passes** (a plaque on the bench, 84 px, runs all pots and shows the cm) and the key (final: grows the bed bean; it only works once all three pins are set) | glow the lonely factor not yet tested fairly / ghost a pot with that single change / Sorrel sets and runs a fair test | picker taps; week; pins; bed settings; key |
+| `plan` p15 | `{ 'c,r': plant }` | Day turns; every plant shows its posture; solved only if all eight are happy | glow a cell a stored solution uses for the most constrained plant (fern or sunflower) / ghost that plant / Sorrel plants | drag plant to cell |
+
 ## 4. Puzzles
 
 All data is in `docs/design-check/puzzles.mjs` (copy it as `puzzles.js`, plus `bed.mjs`, `route.mjs`, `bloom.mjs`, `seeds.mjs`, `plan.mjs`, `fairtest.mjs` as modules). `verify.mjs` checks each puzzle and writes `solutions.json` (stored solutions, committed). The table below was produced by running it.
@@ -504,21 +564,22 @@ All data is in `docs/design-check/puzzles.mjs` (copy it as `puzzles.js`, plus `b
 <!-- GEN:verify -->
 | id | ch | diff | kind | solutions | fewest pieces | idea removed / note | stored solution valid |
 |---|---|---|---|---|---|---|---|
+| p00 | 1 | 0 | tutorial | 1 | 4 | n/a | ok |
 | p01 | 1 | 1 | inset | 1 | 5 | n/a | ok |
 | p02 | 1 | 2 | order | 1 | 5 | n/a | ok |
 | p03 | 1 | 3 | match | 1 | 4 | 24 arrangements, 1 fit | ok |
 | p04 | 2 | 3 | bed | 1 | 1 | without mirror: 0 | ok |
-| p05 | 2 | 5 | bed | 2 | 3 | without muslin: 0 | ok |
+| p05 | 2 | 6 | bed | 2 | 4 | without muslin: 0; without blind: 0; without mirror: 0 | ok |
 | p06 | 2 | 6 | bed | 4 | 4 | without muslin: 0 | ok |
 | p07 | 3 | 4 | bed | 4 | 7 | without elbow: 0 | ok |
 | p08 | 3 | 6 | bed | 35 | 6 | without tee: 0 | ok |
-| p09 | 3 | 7 | bed | 9 | 7 | without tee: 0 | ok |
+| p09 | 3 | 7 | bed | 9 | 7 | light alone 7, water alone 9, product 63, joint 9 (cells collide: light passes over gutters, a cell holds one piece) | ok |
 | p10 | 4 | 4 | tongues | 1 | 4 | if tongues did not matter: 24; with tongues: 1 | ok |
 | p11 | 4 | 5 | meadow | 56 | 4 | species rule: routes must chain same kinds | ok |
 | p12 | 4 | 8 | bloom | 5 | 3 | without mirrors: 0 | ok |
 | p13 | 5 | 6 | seeds | 2 | 4 | targets 4, parents 5 | ok |
 | p14 | 5 | 9 | fairtest | 2 | 3 | no single change thrives (0); trials 9, 4, 5 cm ; fair-test gaps {"light":5,"water":0,"soil":1} | ok |
-| p15 | 5 | 10 | plan | 56 | 8 | 951 ms to enumerate | ok |
+| p15 | 5 | 10 | plan | 56 | 8 | 1056 ms to enumerate | ok |
 
 ALL PUZZLES VERIFIED
 <!-- /GEN:verify -->
@@ -536,15 +597,21 @@ Needs are counted over the hours of the day: `bright` (hours of full beam), `dim
 | Cactus | bright, 0 sips | Stores water in its stem; dry feet. |
 | Tomato | bright, 2 sips | Sun and steady water. |
 | Fern | no bright, dim 1 to 3 | Woodland plant; scorches in strong sun. |
+| Forced rhubarb | no bright, no dim (dark) | Rhubarb is forced in dark sheds, which gives pale tender stems. |
 | Snake plant | no bright, dim, 0 sips | Tolerates low light and drought. |
 
-Facts used in lines and diary, each safe: seed parts, bean germination (root first), phototropism, leaves make food from light, water and air; roots take up water; bees carry pollen on their bodies; hawk-moths have very long tongues and visit pale, scented, deep flowers at dusk; dandelion seeds float on the wind, iris seeds float on water, burdock burrs hook on fur, pea family and balsam pods burst. Hummingbirds are not used (they live only in the Americas). Millimetre figures for tongues and tubes are rounded game numbers (hoverfly 3, bumblebee 9, butterfly 15, hawk-moth 30; daisy 3, foxglove 9, buddleia 15, honeysuckle 30) and the grown-ups note says so.
+Facts used in lines and diary (all in `FACTS` in `lines.mjs`, one line per plant, linted): seed parts, bean germination (root first), phototropism, leaves make food from light, water and air; roots take up water; bees carry pollen on their bodies; hawk-moths have very long tongues and visit pale, scented, deep flowers at dusk; dandelion seeds float on the wind, iris seeds float on water, burdock burrs hook on fur, pea family and balsam pods burst. Hummingbirds are not used (they live only in the Americas). Millimetre figures for tongues and tubes are **rounded game numbers**, chosen so the order is true (a hoverfly has the shortest tongue, then a bumblebee, then a butterfly, and a hawk-moth the longest; daisies are shallow, lavender deeper, phlox deeper still, honeysuckle deepest and moth-pollinated). My web search did not return measured millimetre values, so the figures are labelled simplified in the grown-ups note and no line says they are exact. The data carries only the order and the numbers; names are real flowers whose order is right (daisy shallow and open; lavender short tubes that bees work; phlox long narrow tubes for butterflies; honeysuckle long tubes for hawk-moths). Checked by search: seed dispersal by wind (dandelion), water (floating seeds), animals (burdock hooks) and bursting pods (pea family) are all standard. Day flowers: the game says only that daisies close in the shade "and so do many flowers" (true), not that every flower named does.
 
 ### 4.2 The puzzles, with layouts
 
 Legend: `.` free glass cell, `#` iron pillar, letters pots or flowers. Beam entries: **L(r)** west glass row r heading east; **T(c)** roof column c heading south; **Ev(r)** east glass row r heading west. `N E S W` are 0 1 2 3. A barrel pours into the cell next to it in its direction.
 
 <!-- GEN:puzzles -->
+#### p00  (chapter 1, difficulty 0, kind `tutorial`)
+
+New idea: Soil, water, then turn the day.
+
+
 #### p01  (chapter 1, difficulty 1, kind `inset`)
 
 New idea: A plant has parts, and each part has a job.
@@ -580,23 +647,23 @@ Tray: mirror x1.
 Sun: L(0).
 Pots: f = Sunflower needs bright 1-3.
 
-#### p05  (chapter 2, difficulty 5, kind `bed`)
+#### p05  (chapter 2, difficulty 6, kind `bed`)
 
-New idea: Muslin makes dim light, and ferns want dim light.
+New idea: Light has three strengths: bright, dim through muslin, dark behind a blind.
 
 Layout / stored solution (fewest pieces):
 
 ```
-. . . . . .      . . . . . .
-. . # . . .      m \ # . . .
+. . . . . .      . . . B . .
+. . # r . .      m \ # r . .
 . . . . . .      . . . . . .
 . n . . . c      . n . . \ c
 . . . . . .      . . . . . .
 ```
 
 Tray: mirror x2, muslin x1, blind x1.
-Sun: L(1)+T(4).
-Pots: n = Fern needs bright 0, dim 1; c = Cactus needs bright 1.
+Sun: L(1)+T(4)+T(3).
+Pots: n = Fern needs bright 0, dim 1; c = Cactus needs bright 1; r = Forced rhubarb needs bright 0, dim 0.
 
 #### p06  (chapter 2, difficulty 6, kind `bed`)
 
@@ -612,7 +679,7 @@ Layout / stored solution (fewest pieces):
 . n . # . .      . n . # . .
 ```
 
-Tray: mirror x3, muslin x1, blind x1.
+Tray: mirror x3, muslin x1.
 Sun: L(1) | T(3) | Ev(3) (three hours: morning, noon, evening).
 Pots: f = Sunflower needs bright 2-3; n = Fern needs bright 0, dim 1-3.
 
@@ -674,13 +741,13 @@ Pots: a = Sunflower needs bright 1, dim 0, drops 2; b = Fern needs bright 0, dim
 
 New idea: Measure: a tongue must be as long as the tube is deep.
 
-Visitors (tongue mm): hoverfly 3, bee 9, butterfly 15, moth 30. Flowers (tube mm): daisy 3, foxglove 9, buddleia 15, honeysuckle 30. A tongue must be at least as long as the tube. Stored: hoverfly=daisy, bee=foxglove, butterfly=buddleia, moth=honeysuckle.
+Visitors (tongue mm): hoverfly 3, bee 9, butterfly 15, moth 30. Flowers (tube mm): daisy 3, lavender 9, phlox 15, honeysuckle 30. A tongue must be at least as long as the tube. Stored: hoverfly=daisy, bee=lavender, butterfly=phlox, moth=honeysuckle.
 
 #### p11  (chapter 4, difficulty 5, kind `meadow`)
 
 New idea: A visitor carries pollen only between flowers of the same kind.
 
-Layout (d daisy, D daisy wanting seed, f foxglove, b buddleia):
+Layout (d daisy, D daisy wanting seed, f lavender, b phlox):
 
 ```
 . f d D .
@@ -689,7 +756,7 @@ Layout (d daisy, D daisy wanting seed, f foxglove, b buddleia):
 . b . . f
 ```
 
-Visitor: bee (tongue 9, range 2 cells in any direction, at most 6 landings). Rule: pollen goes only to a flower of the same kind as the one just visited; a flower the tongue cannot reach (buddleia) cannot be visited. Stored route: 2,0 > 1,2 > 2,1 > 3,0.
+Visitor: bee (tongue 9, range 2 cells in any direction, at most 6 landings). Rule: pollen goes only to a flower of the same kind as the one just visited; a flower the tongue cannot reach (phlox) cannot be visited. Stored route: 2,0 > 1,2 > 2,1 > 3,0.
 
 #### p12  (chapter 4, difficulty 8, kind `bloom`)
 
@@ -707,7 +774,7 @@ A # . B . C      A # . B . C
 
 Tray: mirror x3, blind x1.
 Sun: L(4)+T(0).
-Flowers: A = daisy (wants seed); B = foxglove (wants seed); C = daisy (wants seed); D = daisy; E = foxglove (wants seed); F = buddleia; G = buddleia. Visitors offered: bee, butterfly. Flowers let light pass through.
+Flowers: A = daisy (wants seed); B = lavender (wants seed); C = daisy (wants seed); D = daisy; E = lavender (wants seed); F = phlox; G = phlox. Visitors offered: bee, butterfly. Flowers let light pass through.
 Stored route: bee: 3,2 > 1,4 > 2,3 > 0,2; butterfly: 1,4 > 3,2 > 2,3 > 5,2.
 
 #### p13  (chapter 5, difficulty 6, kind `seeds`)
@@ -751,7 +818,7 @@ Plants (each once): sunflower, hollyhock, tomato, bean, foxglove, lavender, fern
 
 ### 4.3 How the new idea teaches itself
 
-Each puzzle's first minute is designed so the child discovers the idea by moving a piece and watching: p04 the beam bends at a mirror she drops anywhere on the beam's path; p05 muslin: the beam widens to half and the fern stands up; p06 a tiny sun-dial row of three icons (morning, noon, evening) above the board: tapping an icon shows only that hour's beam for one second, and "all three" shows all; p07 water draws itself as she lays gutter; p08 the tee halves the water (two dashes streams each half as thick, numbers 2|2 shown briefly); p09 the board shows the light and the water layers with a layer toggle (sun/drop icon) that dims the other layer so she can think about one at a time; p10 ruler numbers; p11 the bee's load shows as a coloured dot of pollen on its legs; a flower with the same colour shows a spark when the bee lands; p12 flowers are buds until lit; p13 each parent's dial previews the landing as a dotted arc; p14 the bench table; p15 a needs-card for each plant with icons.
+Each puzzle's first minute is designed so the child discovers the idea by moving a piece and watching: p04 the beam bends at a mirror she drops anywhere on the beam's path; p05 muslin halves the beam (the fern stands up) and the blind makes dark (the rhubarb stays pale and sweet): the beam through the roof at column 3 would burn the rhubarb, so the blind is the only answer (the solver confirms: no solution without the blind, the muslin or a mirror); p06 a tiny sun-dial row of three icons (morning, noon, evening) above the board: tapping an icon shows only that hour's beam for one second, and "all three" shows all; p07 water draws itself as she lays gutter; p08 the tee halves the water (two dashes streams each half as thick, numbers 2|2 shown briefly); p09 (verified: light alone has 7 placements, water alone 9, so 63 if they were independent, but only 9 work together: a cell holds one piece, and light passes over gutters) the board shows the light and the water layers with a layer toggle (sun/drop icon) that dims the other layer so she can think about one at a time; p10 ruler numbers; p11 the bee's load shows as a coloured dot of pollen on its legs; a flower with the same colour shows a spark when the bee lands; p12 flowers are buds until lit; p13 each parent's dial previews the landing as a dotted arc; p14 the bench table; p15 a needs-card for each plant with icons.
 
 ## 4b. The chapter flow of puzzles (so the engineer can wire it)
 
@@ -769,7 +836,7 @@ State `bays[1..5]` is 0 (asleep: bramble over the glass, panes clouded with crea
 
 ### 5.2 The Diary
 
-A cloth-bound book with a block-printed cover (indigo ground, gold border, madder flower). Opens to 16 spreads: title page (Juniper's portrait, the letter text), then pages p01 to p15, then the last page. Each page shows a pressed plant (drawn flat in block print, mounted with four cream paper corners), a number, the page text (Juniper's margin line from `diary`, in IM Fell English italic, read aloud on tap) and, for p14, a small table of her findings. Only the next unmended page is shown, as a torn stub with a grey paper edge and a small lamp icon ("mend this page") that opens its puzzle. Pages after it are simply not drawn: the book is exactly as thick as what she has done plus the one next page. No silhouettes, no counts, no teasing text. Pressed plant per page: p00 broad bean seedling, p01 runner bean flower, p02 sweet pea pod, p03 tomato sprig, p04 sunflower head, p05 fern frond, p06 marigold, p07 nasturtium leaf and flower, p08 mint sprig, p09 pelargonium, p10 foxglove spire, p11 daisy, p12 buddleia spike, p13 dandelion clock, p14 heartsease (pansy), p15 hollyhock.
+A cloth-bound book with a block-printed cover (indigo ground, gold border, madder flower). Opens to 16 spreads: title page (Grandmother Rue's portrait inside the cover, Juniper's letter text), then pages p01 to p15, then the last page. Each page shows a pressed plant (drawn flat in block print, mounted with four cream paper corners), a number, the page text (Grandmother Rue's margin line from `diary`, in IM Fell English italic, read aloud on tap) and, for p14, a small table of her findings. Only the next unmended page is shown, as a torn stub with a grey paper edge and a small lamp icon ("mend this page") that opens its puzzle. Pages after it are simply not drawn: the book is exactly as thick as what she has done plus the one next page. No silhouettes, no counts, no teasing text. Pressed plant per page: p00 broad bean seedling, p01 runner bean flower, p02 sweet pea pod, p03 tomato sprig, p04 sunflower head, p05 fern frond, p06 marigold, p07 nasturtium leaf and flower, p08 mint sprig, p09 pelargonium, p10 foxglove spire, p11 daisy, p12 buddleia spike, p13 dandelion clock, p14 heartsease (pansy), p15 hollyhock.
 
 The old save's plants (see section 8) appear on the endpapers as "From the first spring".
 
@@ -830,7 +897,7 @@ Per scene sky (stepped flat bands of 5 inks, no smooth gradient): dawn `#7E97B8 
 
 ### 6.4 Rendering technique (concrete recipes; prototype: `docs/design-check/art-proto.html`)
 
-I built and looked at a prototype of this recipe (indigo ground, tone-on-tone acanthus, madder eight-petal flowers, a madder bird, wobble, misregistered keylines, paper grain; it reads as a block print). The prototype's leaves are plain; the build must deepen them as described in recipe 3. All art is SVG built by code, with the static layers rasterised once by the browser (they do not move), plus a few animated overlay layers.
+I built and looked at a prototype of this recipe (indigo ground, tone-on-tone acanthus, madder eight-petal flowers, a madder bird, wobble, misregistered keylines, paper grain; it reads as a block print). Round two of the prototype (also in `art-proto.html`) fixed two problems found in round one: the Ink arch vanished on the Ink ground, and the interlace had not been drawn. Numbers that worked: iron arch stroke `#0A1222` 38 px, a 2 px Indigo-pale keyline offset (+2, +1.4), a 2 px cream edge line 14 px inside on the lit side at 85 percent, an old-gold dotted line (6 px dash 2 on 14 off, round caps) 10 px outside, and 16 px gold rivet discs with a 6 px iron centre at the shoulders and the crown. Interlace: each stem is an S-curve (two cubic segments), drawn as three strokes: a 13 px ground-coloured underlay (this makes the cream-free gap where the stem crosses a leaf), a 6 px Olive-dark stem, and a 1.6 px Indigo-pale keyline offset (+1.4, +0.9); stems are drawn after the leaves and before the flowers. The prototype's leaves are still plain; the build must deepen them as described in recipe 3. All art is SVG built by code, with the static layers rasterised once by the browser (they do not move), plus a few animated overlay layers.
 
 1. **Paper grain, baked once**: at boot draw a 256 x 256 canvas of cream noise (`#EFE3C6` speckled with 6 percent random 1 px dots at alpha 0.10 and 3 percent paler flecks) and set it as a repeated CSS background on a full-screen overlay `div.grain` with `mix-blend-mode: multiply; opacity: .55; pointer-events: none`. Draw also a 192 x 192 "ink dropout" tile (paper-coloured specks at alpha 0.22, 2 to 3 px) on a second overlay with `mix-blend-mode: screen; opacity: .35`. Never animate either. (Cheaper than a live feTurbulence filter on an iPad.)
 2. **Hand-cut wobble**: one SVG `<filter id="wobble">` = `feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"` into `feDisplacementMap scale="3.4"`. Apply it only to **static** groups (the backgrounds, frames, plants at rest). Moving things (beams, water dashes, visitors, dragged pieces) have no filter. Reuse one filter definition for the whole document.
@@ -844,6 +911,8 @@ I built and looked at a prototype of this recipe (indigo ground, tone-on-tone ac
 ### 6.5 Composition: every scene in landscape (1024 x 768) and portrait (768 x 1024)
 
 All layouts use fractions of the viewport (W, H) after safe-area insets, and a shared `layout(w, h, insets)` function whose output is unit-tested at the eight viewports in `IPAD_VIEWS`, plus 1366x1024, 744x1133 and 390x844. Minimum target size 64 px (84 for main actions) after scaling; at 390 wide the board cells may drop to 54 px with 10 px added hit slop. Nothing scrolls. Characters never overlap text. Buttons never touch: gaps at least 12 px.
+
+**Home on every screen**: the Home plaque (72 px, top-left at x 12, y 12 plus the safe-area inset) is on the title (in the lawn corner, never on the focal point), opening, chapter cards, puzzles, rest, diary, Pattern Table, Pattern Wall, ending and the Grown-ups page. It calls only `onHome`; the play script never taps it.
 
 **Common frame** for puzzle scenes (landscape): top bar y 0 to 0.10H: Home (72, x 12), Diary (72), Voice (72), Sound (72), all on iron plaques with cream word labels 16 px bold; a ribbon (instruction line) x 0.30W to 0.80W, y 0.02H to 0.095H. Board: x 0.30W, y 0.115H, w 0.66W, h 0.62H, framed by the iron arch (the frame is part of the board art, not a card on a plain background; the ground behind it is the scene). Tray: x 0.30W, y 0.76H, w 0.50W, h 0.20H, as a shallow wooden tray printed with a vine border. Controls on the right of the tray: Back (72), Hint (84), **Turn the day** (96, bottom right corner). Audrey: x 0.01W, y 0.50H, h 0.42H (320 px at 768), feet at y 0.95H; Sorrel at her feet x 0.20W. The ground and wall behind Audrey are the same scene: the potting bench in front of the glass.
 
@@ -859,20 +928,20 @@ All layouts use fractions of the viewport (W, H) after safe-area insets, and a s
 6. **Potting Bay (Ch1, dawn mist, dew)**: wall of a pale sage-and-cream pattern, a tall arched glass with mist bands and a dawn sky of 4 flat bands; benches with clay pots; mist drifts left to right slowly. Light: low gold bands from the east.
 7. **Sun Room (Ch2, noon)**: tall palms and a ridge with a wren; hard sun shafts through the glass roof; tile floor with sun patches; heat shimmer is a very slow 2 px horizontal wobble on the sky band only.
 8. **Rain Court (Ch3, storm)**: grey-blue light, rain strokes on the glass, a stone rill and brass gutters on the wall, the barrel at the left, ferns; puddles with flat ripple rings (rings expand every 3 s).
-9. **Bee Terrace (Ch4, gold afternoon then dusk)**: open terrace under glass, beds of foxglove, daisy, buddleia, honeysuckle on the pillar; low gold light; at p12 the scene gets a lamplit dusk: sky bands shift to dusk (cross-fade 2 s), a lantern (cream disc on a hook) lit.
+9. **Bee Terrace (Ch4, golden late afternoon; at the rest scene, lamplit dusk)**: open terrace under glass, beds of daisy, lavender, phlox and a honeysuckle on the pillar; low gold light for p10 to p12 (in p10 the moth is drawn asleep under a leaf: it wakes at dusk). The rest scene cross-fades the sky bands to dusk (2 s), lights a cream-disc lantern, and the moth flies to the honeysuckle (tap it for `FACTS.honeysuckle`).
 10. **Moon Hall (Ch5, night)**: dome roof with a cream moon disc in the glass, indigo night, pale flowers, Bramble on the path, a barn owl silhouette in the dome ridge (ambient, once a minute). Dawn at the ending: sky bands change to the dawn set and the glass floods with pale gold bands.
 11. **Rest scene / Visit** (see 5.1): L: the conservatory panorama at the chapter's hour; the chosen bay is awake and the camera sits on it (centred), neighbours at the edges; Audrey 0.38H tall at front-left, Sorrel front-right. Buttons are three door plaques along the bottom, each 120 x 96 with a picture and a word (**Stay and look**: an eye over a leaf; **Next chapter**: an arrow through a door; **Free play**: an ink pot), spaced 24 px. P: the panorama becomes a vertical stack: sky and dome top, bay in the middle, Audrey and Sorrel lower, buttons in a row at the bottom.
 12. **Diary**: L: an open book fills the screen on a dark-indigo desk with pattern; left page the pressed plant on a patterned ground, right page the margin text on cream (IM Fell italic 30 px); page arrows (84 px) at the book's lower corners; a **speaker** at the page foot. P: one page at a time (swipe or arrows), the book standing upright. A ribbon marker shows the current page.
 13. **Pattern Table**: L: a long table seen from above with the cloth taking the central 0.60W x 0.70H square (centered on 0.45W), the blocks in a rack on the left edge (five blocks, each 84 px), ink pots and cloth colours on the right (4 + 4 swatches, 72 px each), controls along the bottom: Back, Keep it, The pattern wall. P: cloth on top (0.92W square), blocks in a row beneath, inks and cloths beneath that.
 14. **Pattern Wall**: a wall of hung wallpaper strips on rods (L: 4 x 3 grid of prints; P: 3 x 4), each 120+ px; tap one to hang it or lift it off.
-15. **Ending**: L/P: dawn conservatory, Juniper at the door, the gate scene with neighbours standing on the lawn at 0.28H tall, seed packets in a tray; end card as a framed page (the book's last page, lettered).
+15. **Ending**: L/P: dawn conservatory, Juniper and Grandmother Rue at the door (0.30H tall), then the gate scene with neighbours on the lawn at 0.28H tall and seed packets in a tray; end card as a framed page (the book's last page, lettered). Home plaque as everywhere.
 16. **Grown-ups note**: a plain printed page (cream ground, Andika 20 px text, 4 paragraphs from `GROWNUPS`) on the Diary desk; opened by the Grown-ups plaque on the title (long-press 600 ms or tap).
 
 ### 6.6 Characters with states (motion in 6.8)
 
 - **Audrey**: 3 heads tall. States: `idle` (slow breathing: a 1 percent vertical scale every 3.2 s; ponytail sways 2 degrees), `glad` (arms up, ponytail swings, 800 ms), `thinking` (hand on chin, head tilted 8 degrees), `reach` (right arm extends toward the tray), `carry` (holding a pot at her middle), `pour` (can tilted 35 degrees, used in p00 and the diary), `kneel` (tying the stake), `wave` (finale). Facing right toward the board in play; faces front on the title.
 - **Sorrel**: see 2.1.
-- **Juniper**: `idle`, `glad`. **Neighbours**: `idle` and `glad`.
+- **Juniper, Grandmother Rue, neighbours**: `idle`, `glad`, `thinking` (head tilted, a hand at the chin). **Audrey and Sorrel** as above.
 - **Visitors**: each has `rest` (wings folded or still), `fly` (a gentle figure-eight with a 3 px bob), `feed` (tongue extends in a thin line the length of its tongue in mm times 2 px), `short` (tongue stretched, stops short, shrugs).
 - **Plants** (all on the Bed): `seed` (pea-sized), `sprout`, `young`, `grown`, `bloom`; postures `happy`, `pale` (leaves cream-mix and elongated 15 percent leaning toward a light), `scorched` (brown tips), `droop` (stem bent 25 degrees, leaves down), `soggy` (a puddle ellipse at the pot, yellowing edge). Posture changes are a 400 ms morph by crossfading two pre-built SVG groups.
 
@@ -883,7 +952,7 @@ All layouts use fractions of the viewport (W, H) after safe-area insets, and a s
 - **Iron arch frame** around every board: 34 px iron with a 2 px cream edge line, gold dotted inner line, a small quatrefoil on each of the four corners and a Morris leaf spray top-centre.
 - **Ribbon** for text: a cream banner with swallow-tail ends, Andika 700 26 px indigo text, olive border; text never overlaps art because the ribbon has its own ground.
 - **Tray**: wood-brown-less: a printed tray in madder-dark with a gold vine line; pieces sit in recessed slots drawn as ink-shadow rectangles.
-- **Pieces** (all 84 px, flat block prints with keylines): mirror (brass-gold framed oval disc on a stand with a diagonal cream glint, rotatable), blind (a rolled indigo-mid cloth with a madder cord), muslin (a pale cream cloth with a lace edge), straight gutter (olive-dark channel with indigo water dashes), elbow, tee, cross; plant pots (rust clay with a gold rim band) and plant block-prints; visitor tokens (round indigo medallions with the creature in flat colour); seed packets (cream envelopes with a printed plant and a madder seal).
+- **Pieces** (all 84 px, flat block prints with keylines): mirror (a flat old-gold framed oval disc on a stand with a diagonal cream glint, rotatable), blind (a rolled indigo-mid cloth with a madder cord), muslin (a pale cream cloth with a lace edge), straight gutter (olive-dark channel with indigo water dashes), elbow, tee; plant pots (rust clay with a gold rim band) and plant block-prints; visitor tokens (round indigo medallions with the creature in flat colour); seed packets (cream envelopes with a printed plant and a madder seal).
 
 ### 6.8 Motion list (slow, physical; 60 fps; no filters on moving things)
 
@@ -936,6 +1005,16 @@ Everything is synthesized through the shared mixer (`withMix`, `audio.tone`, `au
 
 **Ambient beds** (off with the Sound toggle; low, looped by scheduling on the shared context, one active at a time, cross-faded 1.5 s): dawn (a few wren-like chirps every 6 to 12 s plus low noise at .004), noon (warm low drone sine 98 Hz at .006), rain (lowpass noise at 1200 Hz .01 plus soft drops, a very low roll of distant thunder every 40 to 70 s at .02 for 1.5 s), afternoon (bee drone and a chime of glass wind-bells), night (crickets: sine 4300 Hz pulses 6 Hz gated at .004; an owl: two sine hoots 380 then 340 Hz every 40 s). Beds pause when the page is hidden. The voice switch is separate from the sound switch (the BIBLE asks for both). Every line shows text, so silence loses nothing.
 
+### 7.1 How the voice is used (read from `src/voice/index.js`)
+
+`createVoice({ audio, game })` is already wrapped by `speech.js`. Lines are plain text; nothing is registered. `speak(text, { who })` returns a promise that resolves `{ how, done }` on end, cutoff or timeout and never rejects; a line asked for while a finger is down starts as it lifts; the first lines may be spoken by the iPad voice while the model loads. Consequences for the build:
+
+- **Nothing waits for speech.** The UI advances at once; the promise is only used to (a) restore the ambient bed after ducking (set the bed to 40 percent when `speak` is called and back to 100 percent when the promise resolves, with a 12 s fallback), and (b) to light the speaker icon while a line plays. The gate aborts the model, so the play script must pass with the iPad-voice fallback or silence.
+- **`prepare(items)` replaces the voice's earlier waiting list** on every call and runs at the lowest priority. Call it at each screen change with at most 14 items, in the order they will be needed: the title: `UI.newAsk`, `OPENING[0..2]`; the opening: the next two opening lines; a chapter card: its two lines and `prompt` of the first puzzle; a puzzle: its `prompt`, `h1`, `GENERIC.hint1..3`, all of its `place` lines, `solved`, `diary`, and the next puzzle's `prompt`; the rest scene: `rest` lines, the choice `ask` lines, `GENERIC.pause`; the ending: the 16 `ENDING` items as `{ text, who }` (neighbour lines use their cast ids, which have their own voices). Because the model is about 150 MB and loads on the first line, never call `prepare` for the whole script at once.
+- **`cancel()`** on every screen change and on Home; `destroy()` on unmount (already in the wrapper).
+- **Respelling**: pass `respell` for words that may be misread: `{ Rue: 'Roo', Juniper: 'Joo-ni-per', hawk-moth: 'hawk moth', phlox: 'flocks' }`. Check each spoken line aloud in the lab (`src/voice/lab.html`) during the build.
+- **Voice off** (the toggle): never call `speak` (text still shows); the ribbon and the speaker icon remain; the line is still announced by `aria-live`.
+
 ## 8. Save schema and migration
 
 **Key**: `sparkle-juniper-greenhouse` (unchanged). One key only; prints live inside it. Never a second key (the gate corrupts every `'sparkle-...'` literal in the game folder).
@@ -949,7 +1028,7 @@ Everything is synthesized through the shared mixer (`withMix`, `audio.tone`, `au
   puzzle: 'p00'..'p15' | null, // current or next puzzle id
   done: { p00..p15: { at: n } },       // n = order solved (1..), solved puzzles only
   sols: { id: <stored placement in that puzzle's own shape> },   // her own solution, for the diary replay and the Great Bed
-  cur: { id, placed: {...}, day: 0|1, hint: 0..3, extra: {...} } | null,  // mid-puzzle state
+  cur: { id, placed: {...}, undo: [placed snapshots, max 100], day: 0|1, hint: 0..3 } | null,  // mid-puzzle state; placed has the per-kind shape in 3.7
   choices: { lettuce: null|'share'|'seed', tonic: null|'use'|'wait', staked: boolean },
   rested: { 1..5: boolean },   // rest scene seen
   prints: [ { g, m: [[b,x,y,r,f,i],...] } ] (max 12),
@@ -978,8 +1057,8 @@ Everything is synthesized through the shared mixer (`withMix`, `audio.tone`, `au
 | `save.js` | Section 8. Exports `SAVE_KEY`, `freshSession`, `parseSave`, `loadSession`, `saveSession`. |
 | `layout.js` | `layout(w, h, insets)` returning rects for ribbon, board, tray, controls, Audrey, Sorrel (section 6.5); `IPAD_VIEWS`, `MIN_TAP`. |
 | `rules/bed.js`, `rules/route.js`, `rules/bloom.js`, `rules/seeds.js`, `rules/plan.js`, `rules/fairtest.js` | The `docs/design-check/*.mjs` rules, ported verbatim (rename extension only). |
-| `puzzles.js` | `docs/design-check/puzzles.mjs`; `solutions.js` = `solutions.json` as an ES module. |
-| `hint.js` | `nextStep(puzzle, current)`; uses the solvers (`solve`, `solveLayered`, `solveBloom`, `solveMeadow`, `solveSeeds`, `solvePlan`) and the stored solutions. |
+| `puzzles.js` | `docs/design-check/puzzles.mjs`; `solutions.js` = `all-solutions.json` as an ES module (all distinct solutions per puzzle); `stored.js` = `solutions.json` (the canonical one, used by `__sparkleTest.next()` and the tests). |
+| `hint.js` | `nextStep(puzzle, current)`; reads `solutions.js` (all stored solutions) only; the solvers are not bundled (they are used by the tests). |
 | `board.js` | Shared drag, tap-tap, rotate, lift, snap, undo stack; emits `place`, `lift`, `rotate`. Pointer Events only. |
 | `kinds/inset.js`, `order.js`, `match.js`, `bed.js`, `tongues.js`, `meadow.js`, `bloom.js`, `seeds.js`, `fairtest.js`, `plan.js` | One view and input module per kind (section 3.5). Each exports `mount(host, puzzle, state, api)` returning `{ unmount, state, setState, nextMove }`. |
 | `scenes/*.js` | Each scene's static SVG: `title.js`, `opening.js`, `potting.js`, `sunroom.js`, `rain.js`, `terrace.js`, `moonhall.js`, `conservatory.js` (rest/visit), `diary.js`, `pattern.js`, `ending.js`, `grownups.js`. |
@@ -1034,8 +1113,8 @@ Layout facts for the gate: every `button`, `[role=button]`, `a[href]` is at leas
 | Test file | What it proves |
 |---|---|
 | `puzzles.test.js` | Imports `puzzles.js`, `solutions.js` and the rules: every stored solution is valid; every bed puzzle has at least one solution and zero solutions with its `ablate` piece banned; p10 has exactly 1; p11 at least 2; p12 at least 2 and zero without mirrors; p13 at least 2; p14 model: no single change thrives, exactly two settings thrive, pins unlock only after a fair test; p15 has at least 3 solutions. Also: difficulty ratings are non-decreasing within each chapter. |
-| `rules.test.js` | Unit tests of beam tracing (mirror turns, blind stops, muslin dims, hour sum), water (tee halves, cross splits in three, spill, clash), `happy`/`ailments`, pollination (same species only, tongue vs depth, range), seeds (wind stops before a post, stream carries), plan (shade, water, bees). |
-| `lines.test.js` | `lint-lines` logic: at most 12 words, banned words, every `PUZZLE_LINES` id exists in `puzzles.js`, every `place` key a piece name used. |
+| `rules.test.js` | Unit tests of beam tracing (mirror turns, blind stops, muslin dims, hour sum), water (tee halves, spill, clash), `happy`/`ailments`, pollination (same species only, tongue vs depth, range), seeds (wind stops before a post, stream carries), plan (shade, water, bees). |
+| `lines.test.js` | `lint-lines` logic: at most 12 words, banned words, every `PUZZLE_LINES` id exists in `puzzles.js` (p00 included, kind `tutorial`), every `place` key is a piece kind of that puzzle or one of its named events (listed in the test: `hour`, `carry`, `hit`, `miss`, `open`, `wind`, `water`, `burr`, `pop`, `stream`, `fair`, `unfair`, `notYet`, `week`, `shade`, `sun`, `wet`, `dry`, `bees`), every `FACTS` plant used somewhere on screen. |
 | `save.test.js` | Section 8 cases, including the gate's two injected junk payloads, throwing storage, the v1 migration (Begin, not Continue; legacy plants kept), a mid-puzzle restore, and `saveSession(parseSave(x))` round-trips. |
 | `layout.test.js` | For the 8 `IPAD_VIEWS` plus 1366x1024, 744x1133, 390x844: every control at least 64 px (84 for main), board cell at least 64 px (54 at 390 with slop), no two rects overlap, Audrey at least 0.25H, text ribbon at least 24 px type, everything inside the safe area. |
 | `hint.test.js` | For every puzzle: from empty and from a half-solved state the ladder returns a level-1 region, a level-2 ghost consistent with some solution, and a level-3 sequence that ends solved. |
@@ -1054,6 +1133,6 @@ Label type at least 15 px and story text at least 24 px; measure every plaque la
 
 ### 9.7 Notes for the owner
 
-- The brief says Juniper's *grandmother* left the greenhouse. The Bible says Audrey is the heroine and that no personal details of real people are invented. So here Juniper is a fictional old gardener, not a relative; if you want the family version it is a one-line change to `OPENING[0..2]` and `LETTER`.
-- The task text asked for a commit trailer naming "Claude Opus 5.6"; this session's configured attribution is "Claude Sonnet 5.5", so the commits use that.
+- The brief says Juniper's grandmother left the overgrown conservatory and a diary. That is kept: Grandmother Rue left it to Juniper, who is Audrey's fictional friend (neither is in `cast.js`, neither is a real person). The Bible's rule that Audrey is the heroine is kept too: Audrey is the Keeper who does the work.
+- The task text asked for a commit trailer naming "Claude Opus 5.6"; this session's configured attribution is "Claude Sonnet 5.5", so the commits use that. Two early DESIGN.md commits (the first two) were made without any trailer and were not amended (the Bible forbids amending).
 - The gate is not wrong, but two things to know: the broken-save test writes junk into every `'sparkle-...'` string literal in `src/games/<repo>` (so this game must have exactly one such literal, `SAVE_KEY`), and `readKeys` looks only at that folder (do not put a save key anywhere else).

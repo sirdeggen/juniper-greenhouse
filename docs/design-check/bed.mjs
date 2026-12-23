@@ -18,14 +18,13 @@ const inside = (g, c, r) => c >= 0 && r >= 0 && c < g.cols && r < g.rows;
 
 // ---- piece catalogue: kind -> list of orientations
 export const ORIENT = {
-  mirror: ['/', '\\'], pane: ['/', '\\'], blind: [''], muslin: [''],
-  straight: ['H', 'V'], elbow: ['NE', 'ES', 'SW', 'WN'], tee: ['N', 'E', 'S', 'W'] /* side that is closed */, cross: [''],
+  mirror: ['/', '\\'], blind: [''], muslin: [''],
+  straight: ['H', 'V'], elbow: ['NE', 'ES', 'SW', 'WN'], tee: ['N', 'E', 'S', 'W'] /* side that is closed */,
 };
 const OPEN = {
   straight: { H: [E, W], V: [N, S] },
   elbow: { NE: [N, E], ES: [E, S], SW: [S, W], WN: [W, N] },
   tee: { N: [E, S, W], E: [N, S, W], S: [N, E, W], W: [N, E, S] },
-  cross: { '': [N, E, S, W] },
 };
 
 // ---- light ------------------------------------------------------------------
@@ -47,7 +46,6 @@ export function traceLight(g, placed, beams, through = false) {
       if (p.kind === 'mirror') { dir = MIRROR[p.o][dir]; }
       else if (p.kind === 'blind') break;
       else if (p.kind === 'muslin') { level -= 1; }
-      else if (p.kind === 'pane') { level -= 1; if (level < 1) break; const d2 = MIRROR[p.o][dir]; stack.push({ c: c + DX[d2], r: r + DY[d2], dir: d2, level }); }
       c += DX[dir]; r += DY[dir];
     }
   }
@@ -160,7 +158,7 @@ export const validSolution = (puz, placed) => evaluate(puz, placed).solved;
 
 // Light and water never share a piece, so a bed with both is solved as two small searches that are then
 // joined on "no cell used twice". (The game itself never needs this; it is how the tests stay fast.)
-const LIGHT_KINDS = ['mirror', 'blind', 'muslin', 'pane']; const WATER_KINDS = ['straight', 'elbow', 'tee', 'cross'];
+const LIGHT_KINDS = ['mirror', 'blind', 'muslin']; const WATER_KINDS = ['straight', 'elbow', 'tee'];
 export function solveLayered(puz, opts = {}) {
   if (!(puz.hours?.length && puz.barrels?.length)) return solve(puz, opts);
   const strip = (keep) => Object.fromEntries(Object.entries(puz.pots).map(([ch, p]) => [ch, { ...p, need: Object.fromEntries(Object.entries(p.need).filter(([n]) => keep.includes(n))) }]));

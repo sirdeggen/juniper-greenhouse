@@ -6,7 +6,7 @@ export const VISITORS = {
   moth: { tongue: 30, range: 3, stamina: 4 },
 };
 export const FLOWERS = { // species -> nectar depth in mm (rounded, simplified for the game)
-  daisy: { depth: 3 }, foxglove: { depth: 9 }, buddleia: { depth: 15 }, honeysuckle: { depth: 30 },
+  daisy: { depth: 3 }, lavender: { depth: 9 }, phlox: { depth: 15 }, honeysuckle: { depth: 30 },
 };
 const cheb = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 // meadow: { flowers: { 'c,r': {species, seed:bool} } }  open: Set of keys that are open (default all)

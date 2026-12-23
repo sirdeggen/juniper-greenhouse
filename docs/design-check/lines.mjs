@@ -6,17 +6,17 @@
 export const OPENING = [ // tap anywhere to advance; Skip button always visible (84 px)
   'A parcel came for Audrey, tied with green string.',
   'Inside lay an iron key and a diary with torn pages.',
-  'The letter said: Dear Keeper, my greenhouse needs you.',
-  'It needs someone kind, patient and curious.',
+  'It was from Juniper. Her grandmother\'s greenhouse needed help.',
+  'It needed someone kind, patient and curious.',
   'Audrey turned the key. The old door sighed open.',
   'Dust. Brambles. And one small tortoise, wide awake.',
 ];
-export const LETTER = [ // shown on the letter card in the diary, tap to hear
-  'Dear Keeper,',
-  'I have gone to live by the sea.',
-  'The greenhouse is yours to wake.',
-  'Mend my diary, one page at a time.',
-  'Plants grow when we care for them, not when we hurry.',
+export const LETTER = [ // from Juniper, on the letter card in the diary; the diary itself is her grandmother's (Grandmother Rue)
+  'Dear Audrey,',
+  'My grandmother has gone to live by the sea.',
+  'She left me her greenhouse and her seed diary.',
+  'The pages are torn. Please help me mend them.',
+  'Grandmother says plants grow with care, not with hurry.',
   'Yours, Juniper',
 ];
 export const TUTORIAL = { // prologue: the first bean. Cannot fail, no hint needed, Sorrel points at each target
@@ -34,7 +34,8 @@ export const UI = {
   home: 'Home', hint: 'Hint', undo: 'Back', day: 'Turn the day', again: 'Hear it again', grownups: 'Grown-ups',
   stay: 'Stay and look', next: 'Next chapter', play: 'Free play', skip: 'Skip', yes: 'Yes, start again', no: 'No, keep my garden',
   newAsk: 'Start a new game? The old garden will be put away.', voiceOn: 'Voice on', voiceOff: 'Voice off', soundOn: 'Sound on', soundOff: 'Sound off',
-  saved: 'Kept in the diary.', quiet: 'The greenhouse is quiet. Take your time.',
+  saved: 'Kept in the diary.', mendPage: 'Mend this page', visitPage: 'Visit this page', hang: 'Hang here', week: 'A week passes', endpapers: 'From the first spring',
+  pinMatters: 'This matters', pinNot: 'This does not matter', pinAsk: 'What did we find?', light: 'Light', water: 'Water', soil: 'Soil', backToBay: 'Back to the greenhouse', quiet: 'The greenhouse is quiet. Take your time.',
 };
 export const GENERIC = {
   hint1: 'Look at the glowing place.',
@@ -68,7 +69,7 @@ export const CHAPTERS = [
   { id: 3, name: 'The Rain Court', place: 'a storm afternoon, rain on the glass',
     intro: ['Chapter three. The Rain Court.', 'Rain drums on the roof. The barrel is nearly full.'],
     rest: ['The Rain Court is running clear.', 'Every pot has had its share.'] },
-  { id: 4, name: 'The Bee Terrace', place: 'golden late afternoon, then lamplit dusk',
+  { id: 4, name: 'The Bee Terrace', place: 'golden late afternoon; lamplit dusk at the rest scene',
     intro: ['Chapter four. The Bee Terrace.', 'The storm has passed. Something is humming.'],
     rest: ['The Bee Terrace hums with visitors.', 'The flowers will make seeds now.'] },
   { id: 5, name: 'The Moon Hall', place: 'night, a full moon, then dawn',
@@ -86,7 +87,7 @@ export const CHOICES = {
     mend: 'Change my mind', // the choice stays open: the lettuce button on the bay can be tapped again. Both paths end with seed packets for the finale.
   },
   tonic: { // start of chapter three, in the Potting Bay, tied to the first bean
-    ask: ['On the shelf stood a bottle. Quick-Grow, said the label.', 'Under it Juniper wrote: quick is not the same as well.'],
+    ask: ['On the shelf stood a bottle. Quick-Grow, said the label.', 'Under it Grandmother Rue wrote: quick is not the same as well.'],
     optA: 'Use the tonic', optB: 'Wait for the bean',
     a: ['The bean shot up. Then it flopped over.', 'Sorrel nudged a stake toward Audrey.'],
     aMend: 'Staked and tied, the bean stood again.',
@@ -110,8 +111,8 @@ export const PUZZLE_LINES = {
     solved: 'Four plants, four happy places.', diary: 'Light and water, together. Ask both questions.' },
   p04: { prompt: 'Turn the sunbeam to the sunflower.', h1: 'Where does the beam go next?',
     place: { mirror: 'A mirror turns light a quarter turn.' }, solved: 'The sunflower faces the sun.', diary: 'A mirror turns the light. The light still goes straight.' },
-  p05: { prompt: 'The cactus loves sun. The fern wants dim light.', h1: 'Muslin makes a bright beam dim.',
-    place: { mirror: 'Bright light for the cactus.', muslin: 'Muslin makes soft, dim light.', blind: 'A blind stops the beam.' }, solved: 'Sun for one, shade for the other.', diary: 'Ferns grow in woods. They like dim, dappled light.' },
+  p05: { prompt: 'Cactus wants sun. Fern wants dim. Rhubarb wants dark.', h1: 'Muslin makes dim light. A blind makes dark.',
+    place: { mirror: 'Bright light for the cactus.', muslin: 'Muslin makes soft, dim light.', blind: 'A blind keeps the light out.' }, solved: 'Sun, shade and dark, each in its place.', diary: 'Ferns like dappled light. Rhubarb grows pale and sweet in the dark.' },
   p06: { prompt: 'The sun walks. Morning, noon and evening.', h1: 'Tap the hours. Watch where each beam falls.',
     place: { hour: 'The sun moves, so the beam moves.' }, solved: 'The sunflower gets two bright hours.', diary: 'The sun crosses the sky. A garden plans for all of it.' },
   p07: { prompt: 'Lead the rain barrel water to the bean.', h1: 'Water runs along the gutter.',
@@ -126,7 +127,7 @@ export const PUZZLE_LINES = {
   p11: { prompt: 'Fly the bee. Pollinate the flowers with seed marks.', h1: 'Pollen only helps a flower of the same kind.',
     place: { carry: 'The bee carries pollen on its fuzzy legs.', hit: 'Pollen landed. A seed will grow here.', miss: 'Different kinds. That pollen cannot help.' }, solved: 'The daisies will make seed.', diary: 'A bee visits one kind of flower at a time. That is how pollen finds a partner.' },
   p12: { prompt: 'Day flowers open in the sun. Open them, then fly.', h1: 'Light the flowers you want to visit.',
-    place: { open: 'It opens in the sun.' }, solved: 'Every marked flower will make seed.', diary: 'Many flowers close in the shade. They open to the sun and the bees.' },
+    place: { open: 'It opens in the sun.' }, solved: 'Every marked flower will make seed.', diary: 'Daisies close in the shade, and so do many flowers.' },
   p13: { prompt: 'Send each seed where it can travel.', h1: 'Dandelion seeds float. Burrs hitch a ride.',
     place: { wind: 'Light seeds ride the wind.', water: 'Iris seeds float downstream.', burr: 'Burrs hook onto fur.', pop: 'Pods burst and fling their seeds.', stream: 'It fell in the stream. The stream carries it.' },
     solved: 'The bare patches will bloom.', diary: 'Seeds travel by wind, water, fur and fling. The plant does not walk. Its children do.' },
@@ -140,9 +141,9 @@ export const PUZZLE_LINES = {
 
 export const ENDING = [ // chapter five rest scene, dawn, and the seed-share morning (neighbours speak in their own cast voices)
   { who: 'narrator', text: 'Dawn came through every pane of glass.' },
-  { who: 'narrator', text: 'Juniper stood at the door, with a straw hat and a suitcase.' },
-  { who: 'narrator', text: 'She walked the length of the greenhouse, slowly. She touched every leaf.' },
-  { who: 'narrator', text: 'Then she turned to Audrey. She closed the diary and handed it back.' },
+  { who: 'narrator', text: 'Juniper came up the path with her grandmother.' },
+  { who: 'narrator', text: 'Grandmother Rue walked the greenhouse slowly. She touched every leaf.' },
+  { who: 'narrator', text: 'Then she gave the mended diary to Audrey and Juniper.' },
   { who: 'narrator', text: 'The last page said: A garden is made of care and time.' },
   { who: 'narrator', text: 'The gate swung open. The neighbours had come for seeds.' },
   { who: 'mia', text: 'Please may I have the foxglove?' },
@@ -163,10 +164,40 @@ export const GROWNUPS = {
   doAway: 'Try away from the screen: plant a bean in a clear jar with damp paper and measure it every day.',
   notes: 'Numbers for tongue and tube lengths are rounded and simplified for the game; real species vary. Nothing here ever times out, scores, or runs out. Close the game any time.',
   credit: 'Words and art made for this game. Fonts: IM Fell English and Andika (SIL Open Font License).',
+  voice: '<VOICE_CREDIT from src/sound.js is printed here: The voices are made by a computer (Supertonic 3).>',
 };
 // free play: the Pattern Table
 export const PATTERN = {
   prompt: 'Make a pattern. Press leaves, birds and flowers onto the cloth.',
   tools: { leaf: 'Leaf', flower: 'Flower', bird: 'Bird', berry: 'Berry', tendril: 'Vine', turn: 'Turn', flip: 'Flip', erase: 'Lift off', save: 'Keep it', wall: 'The pattern wall' },
   saved: 'Hung on the pattern wall.', full: 'The wall is full. Take one down to hang another.', lift: 'Lifted off.', hello: 'The cloth repeats, like wallpaper.',
+};
+
+// One true thing about each plant in the greenhouse. Shown and spoken when she taps the plant in the rest scene or the diary.
+export const FACTS = {
+  bean: 'Runner bean. It twists around its stick.',
+  broadbean: 'Broad bean. Its root comes out before its shoot.',
+  sunflower: 'Sunflower. Young ones turn to follow the sun.',
+  cactus: 'Cactus. Its fat stem stores water for dry times.',
+  tomato: 'Tomato. The fruit grows from a flower and holds seeds.',
+  fern: 'Fern. It makes dust-fine spores, not seeds.',
+  snake: 'Snake plant. It can live in dim rooms and dry spells.',
+  rhubarb: 'Rhubarb. Grown in the dark, its stems come up pale.',
+  foxglove: 'Foxglove. Bumblebees crawl right inside its bells.',
+  daisy: 'Daisy. It closes its petals at night.',
+  lavender: 'Lavender. Bees love it, and it likes dry soil.',
+  phlox: 'Phlox. Butterflies sip from its long, narrow tubes.',
+  honeysuckle: 'Honeysuckle. Hawk-moths visit it at dusk.',
+  dandelion: 'Dandelion. Each seed has its own little parachute.',
+  iris: 'Iris. Some iris seeds float on water.',
+  burdock: 'Burdock. Its burrs hook onto fur and socks.',
+  sweetpea: 'Sweet pea. Its dry pods twist open and fling seeds.',
+  maple: 'Maple. Its seeds spin down like tiny helicopters.',
+  hollyhock: 'Hollyhock. It grows tall and likes a sunny wall.',
+  lettuce: 'Lettuce. If you let it flower, it makes seed.',
+  mint: 'Mint. Crush a leaf and smell it.',
+  marigold: 'Marigold. Its petals open in the sun.',
+  nasturtium: 'Nasturtium. You can eat its flowers.',
+  pelargonium: 'Pelargonium. Its leaves smell when you brush them.',
+  heartsease: 'Heartsease. A wild pansy, small and cheerful.',
 };

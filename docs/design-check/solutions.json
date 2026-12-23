@@ -1,4 +1,12 @@
 {
+ "p00": {
+  "steps": [
+   "seed",
+   "soil",
+   "water",
+   "day"
+  ]
+ },
  "p01": {
   "root": "root",
   "stem": "stem",
@@ -26,6 +34,10 @@
   }
  },
  "p05": {
+  "3,0": {
+   "kind": "blind",
+   "o": ""
+  },
   "4,3": {
    "kind": "mirror",
    "o": "\\"
@@ -145,8 +157,8 @@
  },
  "p10": {
   "hoverfly": "daisy",
-  "bee": "foxglove",
-  "butterfly": "buddleia",
+  "bee": "lavender",
+  "butterfly": "phlox",
   "moth": "honeysuckle"
  },
  "p11": [

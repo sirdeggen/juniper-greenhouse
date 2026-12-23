@@ -113,12 +113,12 @@ export function mount(ctx, { chapter = 1, visit = false }) {
   onPress(diary, () => ctx.go('diary', { page: null, back: { screen: 'rest', params: { chapter: ch, visit } } }));
 
   // three equal plaques
-  const bw = 120; const bh = 96; const gap = 24; const btns = [];
+  const gap = w < 600 ? 10 : 24; const bw = Math.min(120, Math.floor((lay.safe.x1 - lay.safe.x0 - 2 * gap) / 3)); const bh = 96; const btns = [];
   const defs3 = visit
     ? [['title', UI.toTitle, 'door', () => ctx.go('title', {})], ['play', UI.play, 'ink', () => ctx.go('pattern', { back: { screen: 'rest', params: { chapter: ch, visit } } })]]
     : [['stay', UI.stay, 'eye', () => stay()], ['next', UI.next, 'door', () => nextChapter()], ['play', UI.play, 'ink', () => ctx.go('pattern', { back: { screen: 'rest', params: { chapter: ch, visit } } })]];
   const total = defs3.length * bw + (defs3.length - 1) * gap; const by = lay.safe.y1 - bh;
-  const bx0 = landscape ? Math.round((w - total) / 2) : Math.round(lay.safe.x1 - total);
+  const bx0 = landscape ? Math.round((w - total) / 2) : w < 600 ? Math.round((w - total) / 2) : Math.round(lay.safe.x1 - total);
   defs3.forEach(([id, label, ic, fn], i) => {
     const b = plaque({ id, label: label.replace(' chapter', '\nchapter').replace('Stay and look', 'Stay and\nlook'), aria: label, ic, rect: { x: bx0 + i * (bw + gap), y: by, w: bw, h: bh }, cls: 'big wide' }); b.dataset.r = id; el.appendChild(b); onPress(b, fn); btns.push(b);
   });
@@ -135,14 +135,14 @@ export function mount(ctx, { chapter = 1, visit = false }) {
   function openChoice(which) {
     closeOverlay(); const Cc = CHOICES[which]; const cur = S.choices[which];
     overlay = html('<div class="choice"></div>'); el.appendChild(overlay);
-    const ph = 126; const pw = 180;
+    const nb = cur ? 3 : 2; const gp = 14; const ph = 126; const pw = Math.min(180, Math.floor((w - 24 - (nb - 1) * gp) / nb));
     ctx.line(Cc.ask[0]); later(() => ctx.line(Cc.ask[1]), 2400);
     const mk = (id, label, ic, fn, x) => { const b = plaque({ id, label, ic, rect: { x, y: Math.round(h * (landscape ? 0.5 : 0.56)), w: pw, h: ph }, cls: 'big wide' }); b.dataset.r = id; b.style.zIndex = '60'; overlay.appendChild(b); onPress(b, fn); };
-    const x0 = Math.round(w / 2 - pw - 14);
-    if (cur) mk('chooseKeep', 'Leave it', 'gate', () => closeOverlay(), x0 + 0);
-    mk('chooseA', Cc.optA.replace(' it', ' it'), 'leaf', () => pick(which, 'share'), cur ? x0 + pw + 28 : x0);
-    if (!cur) mk('chooseB', Cc.optB, 'packet', () => pick(which, 'seed'), x0 + pw + 28);
-    else mk('chooseB', Cc.mend, 'packet', () => pick(which, cur === 'share' ? 'seed' : 'share'), x0 + 2 * (pw + 28));
+    const x0 = Math.round((w - nb * pw - (nb - 1) * gp) / 2); const at = (k) => x0 + k * (pw + gp);
+    if (cur) mk('chooseKeep', 'Leave it', 'gate', () => closeOverlay(), at(0));
+    mk('chooseA', Cc.optA, 'leaf', () => pick(which, 'share'), at(cur ? 1 : 0));
+    if (!cur) mk('chooseB', Cc.optB, 'packet', () => pick(which, 'seed'), at(1));
+    else mk('chooseB', Cc.mend, 'packet', () => pick(which, cur === 'share' ? 'seed' : 'share'), at(2));
   }
   function pick(which, v) {
     S.choices[which] = v; ctx.save(); closeOverlay();

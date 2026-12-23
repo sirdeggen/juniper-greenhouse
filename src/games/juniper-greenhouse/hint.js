@@ -47,3 +47,14 @@ export function inTheWay(p, placed) {
 }
 
 export const puzzleOf = byId;
+
+/**
+ * A route she drew that leaves the stored one: the next true move is to take a stop back, not to add one.
+ * (A step for stop i is only an addition when her route has exactly i stops.)
+ */
+export function needsUndo(p, placed, step) {
+  if (!step || (p.kind !== 'meadow' && p.kind !== 'bloom') || step.id.startsWith('m:')) return false;
+  const [v, i] = step.id.split(':');
+  const len = p.kind === 'meadow' ? placed.route.length : (placed.routes[v] || []).length;
+  return Number(i) < len;
+}

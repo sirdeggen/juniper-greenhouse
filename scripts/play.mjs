@@ -1,9 +1,11 @@
 // The play script the acceptance gate runs: a person's hands, through real pointer input.
-// It plays the first bean and two pages, proves Continue after a reload in the middle of a page,
-// and proves that New game asks first and then really starts again. It never presses Home.
+// It makes and keeps a pattern in Free play before Begin (it must survive a reload), plays the first bean and
+// two pages, turns the screen while a mended page is open (the next page must be playable, not frozen), proves
+// Continue after a reload in the middle of a page, and proves that New game asks first, starts again and still
+// keeps the kept pattern. It never presses Home.
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function play({ page, shot, reload, assert, tap, drag }) {
+export async function play({ page, shot, reload, assert, tap, drag, viewport }) {
   const T = (what, arg) => page.evaluate(([w, a]) => { const t = window.__sparkleTest; return w === 'state' ? t.state() : w === 'rects' ? t.rects() : w === 'next' ? t.next() : t[w](a); }, [what, arg]);
   const centre = (r) => ({ x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) });
   async function until(test, what, ms = 12000) {
@@ -38,9 +40,25 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     throw new Error(`could not finish ${id}`);
   }
 
-  // title -> opening -> chapter card -> the first bean
+  // Free play comes first: a kept pattern is hers before the story begins, and must survive a reload
   const s0 = await onScreen('title');
   assert(s0.started === false, 'a fresh game shows Begin');
+  await pressRect('freePlay');
+  await onScreen('pattern');
+  const rr = await T('rects');
+  await wait(300);
+  await drag(...Object.values(centre(rr['block-leaf'])), ...Object.values(centre(rr.cloth)));
+  await wait(300);
+  await pressRect('keep');
+  await wait(300);
+  assert(((await T('state')).saved?.prints || []).length === 1, 'the kept pattern is saved before Begin');
+  await pressRect('close');
+  await onScreen('title');
+  await reload();
+  await onScreen('title');
+  assert(((await T('state')).saved?.prints || []).length === 1, 'the kept pattern survives a reload before Begin');
+
+  // title -> opening -> chapter card -> the first bean
   await pressRect('begin');
   await onScreen('opening');
   await wait(500); await shot('opening');
@@ -55,7 +73,16 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   assert((await T('state')).puzzleId === 'p01', 'the first page comes after the first bean');
   await solve('p01', 'p01');
   await onScreen('puzzle');
-  await solve('p02', 'p02');
+  // turn the screen while page two's mended card is open: the next page opens and can be played
+  const flipTo = { width: viewport?.height ?? 768, height: viewport?.width ?? 1024 };
+  for (let n = 0; n < 60; n++) { const a = await T('next'); if (a?.label === 'go') break; await act(); }
+  await wait(1700); await shot('p02');
+  await page.setViewportSize(flipTo);
+  await until(async () => { const q = await T('state'); return q.screen === 'puzzle' && q.puzzleId === 'p03' && !q.busy && q; }, 'the next page after turning the screen', 20000);
+  await wait(300); await shot('turned');
+  await page.setViewportSize({ width: viewport?.width ?? 1024, height: viewport?.height ?? 768 });
+  await until(async () => { const q = await T('state'); return q.screen === 'puzzle' && q.puzzleId === 'p03' && !q.busy && q; }, 'the page after turning back', 20000);
+  assert((await T('state')).solved.includes('p02'), 'page two stays mended');
   await onScreen('puzzle');
   await wait(400);
 
@@ -95,6 +122,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await onScreen('title');
   s = await T('state');
   assert(s.solved.length === 0 && s.started === false, 'New game puts the old garden away');
+  assert((s.saved?.prints || []).length === 1, 'New game keeps the pattern she kept');
   await shot('new-game');
   return { solved: 2, continued: true, reset: true };
 }

@@ -3,7 +3,7 @@
 // bed...) fills the board and the tray and says what a drop means; everything else is here.
 import { layout, slotCount, traySlots } from '../layout.js';
 import { byId, emptyPlacement, judge, count, setFlat, nextId, chapterOf, PUZZLE_IDS } from '../judge.js';
-import { nextStep, allSteps } from '../hint.js';
+import { nextStep, allSteps, needsUndo } from '../hint.js';
 import { PUZZLE_LINES, GENERIC, UI, TUTORIAL, CHAPTERS } from '../lines.js';
 import { roomScene } from '../scenes/room.js';
 import { PEOPLE, sorrel } from '../art/characters.js';
@@ -188,14 +188,7 @@ export function mount(ctx, { id, replay = false }) {
     else if (hintLevel === 2) { ctx.line(GENERIC.hint2); kind.hint(2, step); }
     else { ctx.line(GENERIC.hint3); setSorrel('glad'); showAll(); }
   });
-  /** A route she drew that leaves the stored one: the next true move is to take a stop back, not to add one. */
-  function undoFirst(step) {
-    if (p.kind !== 'meadow' && p.kind !== 'bloom') return false;
-    if (step.id.startsWith('m:')) return false;
-    const [v, i] = step.id.split(':');
-    const len = p.kind === 'meadow' ? cur.placed.route.length : (cur.placed.routes[v] || []).length;
-    return Number(i) < len;
-  }
+  const undoFirst = (step) => needsUndo(p, cur.placed, step);
   function clearHintsVisual() { kind.clearHints?.(); }
   async function showAll() {
     busy = true;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PUZZLES } from '../src/games/juniper-greenhouse/puzzles.js';
+import { byId } from '../src/games/juniper-greenhouse/judge.js';
 import { emptyPlacement, judge, setFlat, storedOf, flatten, solutionsOf } from '../src/games/juniper-greenhouse/judge.js';
 import { nextStep, allSteps, bestSolution } from '../src/games/juniper-greenhouse/hint.js';
 
@@ -42,4 +43,21 @@ test('a wrong piece does not stop the ladder', () => {
   const placed = { '4,4': { kind: 'straight', o: 'H' } };
   assert.ok(nextStep(p, placed));
   assert.ok(bestSolution(p, placed).sol);
+});
+
+test('a route that left the stored one is told to go back, never to add a stop that cannot be reached (p11, p12)', async () => {
+  const { needsUndo } = await import('../src/games/juniper-greenhouse/hint.js');
+  const p = byId('p11');
+  const wrong = { route: ['1,0', '2,0', '3,0', '2,1', '4,1'] }; // daisies, then a stop that is not on any stored route
+  const step = nextStep(p, wrong);
+  assert.ok(step && needsUndo(p, wrong, step), 'the first fix is to take a stop back');
+  const good = { route: [] };
+  assert.equal(needsUndo(p, good, nextStep(p, good)), false, 'from the start a stop is added');
+  // following the hints (taking stops back when told to) always ends on a stored route
+  let placed = structuredClone(wrong);
+  for (let n = 0; n < 12; n++) {
+    const s = nextStep(p, placed); if (!s) break;
+    if (needsUndo(p, placed, s)) placed = { route: placed.route.slice(0, -1) }; else placed = setFlat(p, placed, s.id, s.value);
+  }
+  assert.ok(judge(p, placed).solved);
 });

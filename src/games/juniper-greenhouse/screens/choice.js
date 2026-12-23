@@ -28,17 +28,18 @@ export function mount(ctx, { which = 'tonic', back = null }) {
   const ss = ah * 0.44 / 190; const sor = html('<div class="actor sorrel"></div>'); place(sor, { x: lay.safe.x0 + ah * 0.5, y: lay.safe.y1 - 124 * ss, w: 260 * ss, h: 140 * ss }); sor.innerHTML = `<svg viewBox="-110 -60 260 140">${sorrel('thinking')}</svg>`;
   el.append(aud, sor);
   const bar = html('<div class="choice-bar"></div>'); el.appendChild(bar);
-  const mk = (id, label, ic, fn, x, y = lay.safe.y1 - 126) => { const b = plaque({ id, label, ic, rect: { x, y, w: 190, h: 120 }, cls: 'big wide' }); b.dataset.r = id; bar.appendChild(b); onPress(b, fn); };
+  const bw = Math.min(190, Math.floor((w - 40) / 2)); const lx = Math.round(w / 2 - bw - 8); const rx_ = Math.round(w / 2 + 8); const cx0 = Math.round(w / 2 - bw / 2);
+  const mk = (id, label, ic, fn, x, y = lay.safe.y1 - 126) => { const b = plaque({ id, label, ic, rect: { x, y, w: bw, h: 120 }, cls: 'big wide' }); b.dataset.r = id; bar.appendChild(b); onPress(b, fn); };
   const timers = []; const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const proceed = () => { if (back) { ctx.go(back.screen, back.params); return; } S.phase = 'play'; ctx.save(); ctx.go('puzzle', { id: S.puzzle || 'p07' }); };
   function ask() {
     bar.replaceChildren(); ctx.line(C.ask[0]); later(() => ctx.line(C.ask[1]), 2600);
-    mk('chooseA', C.optA, 'hint', () => pick('use'), w / 2 - 200); mk('chooseB', C.optB, 'leaf', () => pick('wait'), w / 2 + 10);
+    mk('chooseA', C.optA, 'hint', () => pick('use'), lx); mk('chooseB', C.optB, 'leaf', () => pick('wait'), rx_);
   }
   function pick(v) {
     S.choices.tonic = v; S.choices.staked = false; ctx.save(); draw(); bar.replaceChildren();
     const lines = v === 'use' ? C.a : C.b; ctx.line(lines[0]); ctx.cue('grow'); later(() => ctx.line(lines[1]), 2600);
-    if (v === 'use') later(stakeStep, 5000); else later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, w / 2 - 95); }, 5200);
+    if (v === 'use') later(stakeStep, 5000); else later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, cx0); }, 5200);
   }
   let dnd = null;
   function stakeStep() {
@@ -47,7 +48,7 @@ export function mount(ctx, { which = 'tonic', back = null }) {
     place(st, { x: Math.round(w / 2 - 250), y: lay.safe.y1 - 120, w: 96, h: 110 }); bar.appendChild(st);
     const tg = html('<div class="target" data-target="bean" data-r="bean"></div>'); place(tg, { x: cx - 120 * k, y: base - 260 * k, w: 220 * k, h: 280 * k }); bar.appendChild(tg);
     ctx.line(C.a[1], { speak: false });
-    dnd = createDnd(el, { accept: (pid, tid) => pid === 'stake' && tid === 'bean', onDrop: () => { S.choices.staked = true; ctx.save(); draw(); ctx.cue('drop'); ctx.line(C.aMend); bar.replaceChildren(); later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, w / 2 - 95); }, 2800); return true; }, onTapTarget: () => {} });
+    dnd = createDnd(el, { accept: (pid, tid) => pid === 'stake' && tid === 'bean', onDrop: () => { S.choices.staked = true; ctx.save(); draw(); ctx.cue('drop'); ctx.line(C.aMend); bar.replaceChildren(); later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, cx0); }, 2800); return true; }, onTapTarget: () => {} });
   }
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home'; el.appendChild(home); onPress(home, () => ctx.home());
   ctx.prepare([...C.ask, ...C.a, C.aMend, ...C.b, C.mendNote, CHOICES.lettuce.mend]); ctx.bed(3);
@@ -56,7 +57,7 @@ export function mount(ctx, { which = 'tonic', back = null }) {
   if (was === 'use' && !S.choices.staked) { ctx.line(C.a[1]); stakeStep(); }
   else if (was) {
     ctx.line(was === 'use' ? C.aMend : C.b[1]); later(() => ctx.line(C.mendNote), 2600);
-    mk('go', UI.go, 'play', proceed, w / 2 - 200); mk('chooseChange', CHOICES.lettuce.mend, 'hint', ask, w / 2 + 10);
+    mk('go', UI.go, 'play', proceed, lx); mk('chooseChange', CHOICES.lettuce.mend, 'hint', ask, rx_);
   } else ask();
   return {
     el, ribbon: rib, info: () => ({}),

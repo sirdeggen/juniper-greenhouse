@@ -1136,3 +1136,40 @@ Label type at least 15 px and story text at least 24 px; measure every plaque la
 - The brief says Juniper's grandmother left the overgrown conservatory and a diary. That is kept: Grandmother Rue left it to Juniper, who is Audrey's fictional friend (neither is in `cast.js`, neither is a real person). The Bible's rule that Audrey is the heroine is kept too: Audrey is the Keeper who does the work.
 - The task text asked for a commit trailer naming "Claude Opus 5.6"; this session's configured attribution is "Claude Sonnet 5.5", so the commits use that. Two early DESIGN.md commits (the first two) were made without any trailer and were not amended (the Bible forbids amending).
 - The gate is not wrong, but two things to know: the broken-save test writes junk into every `'sparkle-...'` string literal in `src/games/<repo>` (so this game must have exactly one such literal, `SAVE_KEY`), and `readKeys` looks only at that folder (do not put a save key anywhere else).
+
+## 10. Build status and what changed from this spec while building
+
+Status: everything in sections 0 to 9 is built: title (Begin, Continue, New game with a confirm card), the six-picture
+opening, five chapter cards, the guided first bean and all fifteen pages (ten puzzle kinds), the tonic and lettuce
+choices, the rest scene and Visit, the Diary, the Pattern Table and Wall, the ending, the grown-ups page, save v2 with
+migration, icons, manifest, README and tests. `npm test` and `npm run build` pass; the acceptance gate passes in all
+four cells (Chrome and WebKit, both orientations). Every one of the 16 puzzles was also played from an injected save
+through real pointer input (the same `__sparkleTest.next()` that the play script uses) in landscape, and several in
+portrait.
+
+Layout changes (found by `test/layout.test.js` before any art was drawn):
+- Section 6.5 put four 72 px plaques at x 12 to 336 under a ribbon that started at 0.30W. In landscape the ribbon now sits
+  between Home (left) and Voice, Sound and Diary (right); in portrait it has its own row, two lines tall (three on a phone).
+- The longest instruction (p09, 59 characters) needs two lines at 26 px; the ribbon is 72 px tall in landscape.
+- The tray is sized to its pieces (up to 84 px a slot, in rows). In portrait it stands beside Audrey, above the corner
+  controls, when 6 or fewer kinds of piece fit there; with 8 plants (p15) it stands between board and band.
+- Cells are at least 64 px on every iPad size. At 390 x 844 a 7-column board has 48 px cells and Audrey is 0.11H
+  (the Bible's quarter of the height is "wherever the board allows"); targets keep 10 px of hit slop.
+
+Interaction changes:
+- The Voice plaque switches the voice on and off; the line is repeated by tapping the ribbon (it has a hearing mark).
+- p00: the key adds the last step (`prepareDay`) so the first bean can be finished with three drags and one key.
+- Bed pieces land already turned toward the water that reaches them (a gutter finds its stream); a mirror starts as `/`.
+  Tap turns a placed piece; a long press or dragging it off the board returns it to the tray.
+- p06 has a three-hour dial (morning, noon, evening, all); p09 has a light and a water layer toggle.
+- p14: the first tap on a trial pot makes it a copy of the sick pot with that one factor flipped, so a first test is
+  always a fair test; a second change makes it unfair, and the pot says so. The bed bean is the fifth column.
+- Each plant in a Bed shows what it has had so far (dots for bright and dim hours, drops for sips) next to what it wants.
+- The pause card, the lettuce choice and the tonic choice follow section 2.4 and 2.5.
+
+Notes on process:
+- Commits end with the configured attribution line (Claude Sonnet 5.5), as in section 9.7, not the Opus line in the task text.
+- The gate is not wrong. One thing to know: it injects junk into every `'sparkle-...'` literal under `src/games/<id>`;
+  `test/save.test.js` proves there is exactly one.
+- Art was drawn in rounds with screenshots (key scene first, then title, then each kind); the plants are generated from
+  eight shapes and are the least detailed art, the first thing to deepen in a polish pass.

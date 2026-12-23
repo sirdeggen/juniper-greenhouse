@@ -34,7 +34,7 @@ export function mount(ctx, { back = null } = {}) {
     }
   }
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home';
-  const bk = plaque({ id: 'back', label: 'Pattern\ntable', ic: 'ink', rect: { x: lay.home.x + 84, y: lay.home.y, w: 120, h: 72 }, cls: 'wide' }); bk.dataset.r = 'close';
+  const bk = plaque({ id: 'back', label: 'Pattern\ntable', ic: 'ink', rect: { x: lay.safe.x0, y: lay.safe.y1 - 84, w: 120, h: 84 }, cls: 'wide' }); bk.dataset.r = 'close';
   el.append(home, bk); onPress(home, () => ctx.home()); onPress(bk, () => ctx.go('pattern', { back }));
   ctx.line(PATTERN.tools.wall, { speak: false }); paint();
   void P;

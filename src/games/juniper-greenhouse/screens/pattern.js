@@ -16,7 +16,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   el.insertAdjacentHTML('beforeend', roomScene(1, w, h));
   const landscape = w > h;
   let pr = edit != null && S.prints[edit] ? structuredClone(S.prints[edit]) : S.draft ? structuredClone(S.draft) : freshPrint(0);
-  let ink = 0; let sel = -1; let active = null;
+  let ink = 1; let sel = -1; let active = null;
   const top = lay.safe.y0 + 84; const bottom = lay.safe.y1 - 100;
   const side = Math.min(landscape ? bottom - top : w - 24, landscape ? w * 0.52 : h * 0.46);
   const cloth = { x: landscape ? Math.round(w * 0.45 - side / 2) : Math.round((w - side) / 2), y: landscape ? top : top + 6, w: side, h: side };
@@ -82,7 +82,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   const undoB = plaque({ id: 'back', label: UI.undo, ic: 'back', rect: lay.back }); undoB.dataset.r = 'back';
   const keep = plaque({ id: 'keep', label: PATTERN.tools.save, ic: 'save', rect: { x: lay.back.x - 108 - 12, y: lay.back.y - 12, w: 108, h: 84 }, cls: 'wide' }); keep.dataset.r = 'keep';
   const wall = plaque({ id: 'wall', label: 'The pattern\nwall', aria: PATTERN.tools.wall, ic: 'wall', rect: { x: lay.back.x - 108 - 12 - 120 - 12, y: lay.back.y - 12, w: 120, h: 84 }, cls: 'wide' }); wall.dataset.r = 'wall';
-  const exit = plaque({ id: 'exit', label: UI.toTitle, ic: 'door', rect: { x: lay.home.x + 84, y: lay.home.y, w: 120, h: 72 }, cls: 'wide' }); exit.dataset.r = 'close';
+  const exit = plaque({ id: 'exit', label: UI.toTitle, ic: 'door', rect: { x: lay.safe.x0, y: lay.safe.y1 - 84, w: 120, h: 84 }, cls: 'wide' }); exit.dataset.r = 'close';
   el.append(home, exit, undoB, keep, wall);
   onPress(home, () => ctx.home());
   onPress(exit, () => { const b = back || { screen: 'title', params: {} }; ctx.go(b.screen, b.params || {}); });

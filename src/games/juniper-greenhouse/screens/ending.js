@@ -51,11 +51,13 @@ ${[0, 1, 2, 3, 4].map((i) => bayArt(i + 1, 3, { x: w * 0.04 + i * (w * 0.92 / 5)
   function phaseB() {
     scene('gold'); actors.replaceChildren(); ctx.line(ENDING[5].text); ctx.cue('bell');
     const n = GUESTS.length; const hh = Math.round(h * (landscape ? 0.26 : 0.17)); const span = lay.safe.x1 - lay.safe.x0;
+    const cols = landscape ? 9 : 5;
+    fig('audrey', 'glad', lay.safe.x0 + (span / cols) * 0.5, hh * 1.05, 1).style.top = `${lay.safe.y1 - hh * 1.05 - 10 * (hh / 320) - (landscape ? 140 : 40)}px`;
     GUESTS.forEach((g, i) => {
-      const col = i % (landscape ? 8 : 4); const row = landscape ? 0 : Math.floor(i / 4);
-      const x = lay.safe.x0 + (span / (landscape ? 8 : 4)) * (col + 0.5); const hgt = hh * (g === 'mommy' || g === 'daddy' ? 1.12 : 1);
-      const d = fig(g, 'idle', x + 100 * (hgt / 320), hgt, 0); d.style.top = `${parseFloat(d.style.top) - row * (landscape ? 0 : hh * 0.55) - (landscape ? 140 : 40)}px`;
-      const t = html(`<div class="target guest" data-target="${g}" data-r="guest-${g}"></div>`); place(t, { x: parseFloat(d.style.left) + 100 * (hgt / 320) * 0.4, y: parseFloat(d.style.top) + hgt * 0.05, w: hgt * 0.62 + 20, h: hgt }); gate.appendChild(t);
+      const j = i + 1; const col = j % cols; const row = Math.floor(j / cols);
+      const x = lay.safe.x0 + (span / cols) * (col + 0.5); const hgt = hh * (g === 'mommy' || g === 'daddy' ? 1.12 : 1);
+      const d = fig(g, 'idle', x, hgt, 0); d.style.top = `${lay.safe.y1 - hgt - 10 * (hgt / 320) - (landscape ? 140 : 40) - row * hh * 0.7}px`;
+      const t = html(`<div class="target guest" data-target="${g}" data-r="guest-${g}"></div>`); place(t, { x: x - hgt * 0.34, y: parseFloat(d.style.top) + hgt * 0.04, w: hgt * 0.68, h: hgt }); gate.appendChild(t);
     });
     const slot = 84; const per = Math.min(8, Math.floor((lay.safe.x1 - lay.safe.x0 - 120) / (slot + 8)));
     GUESTS.forEach((g, i) => {

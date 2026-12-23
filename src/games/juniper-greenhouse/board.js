@@ -95,7 +95,9 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
     setSelected(null);
     if (near && accept?.(a.pid, near.id, a.from, false)) {
       a.el.classList.remove('is-lifted'); a.el.style.transition = '';
-      onDrop?.(a.pid, a.from, near.id, { how: 'drag', x: e.clientX, y: e.clientY - lift });
+      const ok = onDrop?.(a.pid, a.from, near.id, { how: 'drag', x: e.clientX, y: e.clientY - lift });
+      a.el.style.transform = ''; a.el.style.zIndex = '';
+      void ok;
       return;
     }
     // let go on nothing: a placed piece goes back to the tray; a tray piece glides home

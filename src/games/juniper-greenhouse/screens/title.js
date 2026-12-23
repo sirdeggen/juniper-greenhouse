@@ -78,6 +78,7 @@ export function mount(ctx) {
     else if (S.phase === 'rest') ctx.go('rest', { chapter: S.chapter });
     else if (S.phase === 'ending') ctx.go('ending', {});
     else if (S.phase === 'done' || !S.puzzle) ctx.go('rest', { chapter: 5, visit: true });
+    else if (!S.cur && S.puzzle === 'p07' && !S.choices.tonic) ctx.go('chapter', { chapter: 3 });
     else ctx.go('puzzle', { id: S.puzzle });
   }
   ctx.bed(1);

@@ -9,7 +9,7 @@ import { P, OFF } from '../art/paint.js';
 import { plaque, onPress, ribbon, place, html } from '../ui.js';
 import { createDnd } from '../board.js';
 
-export function mount(ctx, { which = 'tonic' }) {
+export function mount(ctx, { which = 'tonic', back = null }) {
   const S = ctx.session; const C = CHOICES[which]; const { w, h } = ctx.size(); const lay = layout(w, h, ctx.insets(), { slots: 0 });
   const el = document.createElement('div'); el.className = 'screen choicescreen'; ctx.stage.appendChild(el);
   el.insertAdjacentHTML('beforeend', roomScene(1, w, h));
@@ -30,7 +30,7 @@ export function mount(ctx, { which = 'tonic' }) {
   const bar = html('<div class="choice-bar"></div>'); el.appendChild(bar);
   const mk = (id, label, ic, fn, x, y = lay.safe.y1 - 126) => { const b = plaque({ id, label, ic, rect: { x, y, w: 190, h: 120 }, cls: 'big wide' }); b.dataset.r = id; bar.appendChild(b); onPress(b, fn); };
   const timers = []; const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const proceed = () => { S.phase = 'play'; ctx.save(); ctx.go('puzzle', { id: S.puzzle || 'p07' }); };
+  const proceed = () => { if (back) { ctx.go(back.screen, back.params); return; } S.phase = 'play'; ctx.save(); ctx.go('puzzle', { id: S.puzzle || 'p07' }); };
   function ask() {
     bar.replaceChildren(); ctx.line(C.ask[0]); later(() => ctx.line(C.ask[1]), 2600);
     mk('chooseA', C.optA, 'hint', () => pick('use'), w / 2 - 200); mk('chooseB', C.optB, 'leaf', () => pick('wait'), w / 2 + 10);
@@ -50,8 +50,14 @@ export function mount(ctx, { which = 'tonic' }) {
     dnd = createDnd(el, { accept: (pid, tid) => pid === 'stake' && tid === 'bean', onDrop: () => { S.choices.staked = true; ctx.save(); draw(); ctx.cue('drop'); ctx.line(C.aMend); bar.replaceChildren(); later(() => { ctx.line(C.mendNote); mk('go', UI.go, 'play', proceed, w / 2 - 95); }, 2800); return true; }, onTapTarget: () => {} });
   }
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home'; el.appendChild(home); onPress(home, () => ctx.home());
-  ctx.prepare([...C.ask, ...C.a, C.aMend, ...C.b, C.mendNote]); ctx.bed(3);
-  ask();
+  ctx.prepare([...C.ask, ...C.a, C.aMend, ...C.b, C.mendNote, CHOICES.lettuce.mend]); ctx.bed(3);
+  // She may come back to this (from the bean in the Rain Court) or have left in the middle of it.
+  const was = S.choices.tonic;
+  if (was === 'use' && !S.choices.staked) { ctx.line(C.a[1]); stakeStep(); }
+  else if (was) {
+    ctx.line(was === 'use' ? C.aMend : C.b[1]); later(() => ctx.line(C.mendNote), 2600);
+    mk('go', UI.go, 'play', proceed, w / 2 - 200); mk('chooseChange', CHOICES.lettuce.mend, 'hint', ask, w / 2 + 10);
+  } else ask();
   return {
     el, ribbon: rib, info: () => ({}),
     next: () => {

@@ -1,5 +1,5 @@
 // Ch5 rule: a bench of trial pots, one week at a time. Pure.
-export const HEIGHT = (s) => 4 + (s.light === 'sun' && s.soil === 'rich' ? 12 : s.light === 'sun' ? 5 : s.soil === 'rich' ? 1 : 0); // cm after one week; water changes nothing
+export const HEIGHT = (s) => 4 + (s.light === 'sun' && s.soil === 'rich' ? 12 : s.light === 'sun' ? 5 : s.soil === 'rich' ? 3 : 0); // cm after one week; here the second drink changes nothing
 export const THRIVES = 15; // cm
 export const FACTORS = ['light', 'water', 'soil'];
 export const differsIn = (a, b) => FACTORS.filter((f) => a[f] !== b[f]);

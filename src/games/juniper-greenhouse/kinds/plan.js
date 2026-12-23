@@ -24,13 +24,13 @@ export function plan(kc) {
   const { p, lay, L } = kc;
   const rows = p.bed.length; const cols = p.bed[0].length;
   const g = fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame, cols, rows + 0.7, 110);
-  const R = (c, r) => ({ x: g.x + c * g.cell, y: g.y + (r + 0.7) * g.cell, w: g.cell, h: g.cell });
+  const R = (c, r) => ({ x: g.x + c * g.cell, y: g.y + r * g.cell, w: g.cell, h: g.cell });
   const bad = () => checkPlan(p.bed, kc.placed, true);
   let dayDone = false;
   function board() {
     let s = '';
     // sun from the south: a row of arrows pointing north under the bed
-    s += `<g opacity=".95">${[0.2, 0.5, 0.8].map((t) => `<g transform="translate(${f(g.x + g.w * t)} ${f(g.y + g.cell * 0.34)})"><circle r="${f(g.cell * 0.2)}" fill="${P.goldPale}" stroke="${P.ink}" stroke-width="2.4"/>${[...Array(8)].map((_, k) => `<path d="M 0 ${-g.cell * 0.22} l 3 ${-g.cell * 0.1} h -6 Z" fill="${P.gold}" transform="rotate(${k * 45})"/>`).join('')}</g>`).join('')}</g>`;
+    s += `<g opacity=".95">${[0.2, 0.5, 0.8].map((t) => `<g transform="translate(${f(g.x + g.w * t)} ${f(g.y + (rows + 0.38) * g.cell)})"><path d="M -9 ${f(-g.cell * 0.42)} L 0 ${f(-g.cell * 0.62)} L 9 ${f(-g.cell * 0.42)}" fill="none" stroke="${P.goldPale}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle r="${f(g.cell * 0.2)}" fill="${P.goldPale}" stroke="${P.ink}" stroke-width="2.4"/>${[...Array(8)].map((_, k) => `<path d="M 0 ${-g.cell * 0.22} l 3 ${-g.cell * 0.1} h -6 Z" fill="${P.gold}" transform="rotate(${k * 45})"/>`).join('')}</g>`).join('')}</g>`;
     s += `<text x="${f(g.x + g.w + 4)}" y="${f(g.y + g.cell * 0.4)}" font-family="Andika" font-weight="700" font-size="15" fill="${P.cream}" opacity="0"></text>`;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const ch = p.bed[r][c]; const q = R(c, r);
@@ -44,7 +44,7 @@ export function plan(kc) {
       if (PLANTS15[n].h !== 2) continue; const [c, r] = k.split(',').map(Number); if (r - 1 < 0) continue;
       const q = R(c, r - 1); s += `<path d="M ${q.x} ${q.y + q.h} L ${q.x + q.w * 0.5} ${q.y} h ${q.w * 0.5} V ${q.y + q.h} Z" fill="${P.ink}" opacity=".36"/><rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="${P.indigo}" opacity=".18"/>`;
     }
-    s += `<rect x="${g.x}" y="${f(g.y + g.cell * 0.7)}" width="${g.w}" height="${f(g.cell * rows)}" fill="none" stroke="${P.indigoPale}" stroke-width="2" opacity=".7"/>`;
+    s += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${f(g.cell * rows)}" fill="none" stroke="${P.indigoPale}" stroke-width="2" opacity=".7"/><g transform="translate(${f(g.x + g.w - 16)} ${f(g.y + (rows + 0.38) * g.cell)})"><path d="M 0 -14 v -22" stroke="${P.cream}" stroke-width="3"/><circle r="11" fill="${P.cream}" stroke="${P.ink}" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Andika" font-weight="700" font-size="14" fill="${P.ink}">N</text></g>`;
     return s;
   }
   const bees = (k, n) => PLANTS15[n].fruit && bad().some(([kk, why]) => kk === k && why === 'no bees');

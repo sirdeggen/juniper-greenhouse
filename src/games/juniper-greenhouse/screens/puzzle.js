@@ -70,7 +70,11 @@ export function mount(ctx, { id, replay = false }) {
   host.dataset.r = 'board'; if (lay.tray) trayEl.dataset.r = 'tray';
   const rib = ribbon(lay.ribbon); el.appendChild(rib.el);
   rib.el.classList.add('tappable');
-  rib.el.addEventListener('pointerdown', () => ctx.repeat());
+  // The ribbon always comes back to the task: a fact or a reaction shows for a while, then the instruction returns,
+  // and a tap on the ribbon says the instruction (or, if it is already showing, says it again).
+  let promptTimer = null;
+  const promptText = p.kind === 'tutorial' ? TUTORIAL.seed : L.prompt;
+  rib.el.addEventListener('pointerdown', () => { if (p.kind === 'tutorial' || rib.text === promptText) ctx.repeat(); else { clearTimeout(promptTimer); ctx.line(promptText); } });
 
   // plaques
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home });
@@ -174,10 +178,19 @@ export function mount(ctx, { id, replay = false }) {
     const step = nextStep(p, cur.placed);
     if (!step) { ctx.line(GENERIC.dayOpen); return; }
     clearHintsVisual();
+    if (hintLevel < 3 && undoFirst(step)) { ctx.line(GENERIC.undoFirst); back.classList.add('hl'); later(() => back.classList.remove('hl'), 3200); return; }
     if (hintLevel === 1) { ctx.line(L.h1 || GENERIC.hint1); setSorrel('point', 0); later(() => setSorrel('idle'), 2400); kind.hint(1, step); }
     else if (hintLevel === 2) { ctx.line(GENERIC.hint2); kind.hint(2, step); }
     else { ctx.line(GENERIC.hint3); setSorrel('glad'); showAll(); }
   });
+  /** A route she drew that leaves the stored one: the next true move is to take a stop back, not to add one. */
+  function undoFirst(step) {
+    if (p.kind !== 'meadow' && p.kind !== 'bloom') return false;
+    if (step.id.startsWith('m:')) return false;
+    const [v, i] = step.id.split(':');
+    const len = p.kind === 'meadow' ? cur.placed.route.length : (cur.placed.routes[v] || []).length;
+    return Number(i) < len;
+  }
   function clearHintsVisual() { kind.clearHints?.(); }
   async function showAll() {
     busy = true;
@@ -240,6 +253,11 @@ export function mount(ctx, { id, replay = false }) {
 
   return {
     el, ribbon: rib,
+    onLine(text, { ribbon: onRibbon = true } = {}) {
+      clearTimeout(promptTimer);
+      if (p.kind === 'tutorial' || !onRibbon || solved || destroyed || text === promptText || el.querySelector('.mend')) return;
+      promptTimer = setTimeout(() => { if (!destroyed && !solved) ctx.line(promptText, { speak: false }); }, 7000);
+    },
     info: () => ({ puzzleId: id, kind: p.kind, placed: count(p, cur.placed), day: cur.day, hintLevel, busy: busy || solved }),
     next: () => {
       if (el.querySelector('.mend')) return el.querySelector('.mend [data-r=go]') ? { type: 'tap', label: 'go', from: centre(el.querySelector('.mend [data-r=go]')) } : null;
@@ -247,9 +265,10 @@ export function mount(ctx, { id, replay = false }) {
       if (judge(p, cur.placed).solved) return { type: 'tap', label: 'key', from: centre(key) };
       const step = nextStep(p, cur.placed);
       if (!step) return { type: 'tap', label: 'key', from: centre(key) };
+      if (undoFirst(step) && cur.undo.length) return { type: 'tap', label: 'back', from: centre(back) };
       return kind.locate(step) || { type: 'tap', label: 'key', from: centre(key) };
     },
-    unmount() { destroyed = true; clearTimeout(nudgeTimer); clearTimeout(moodTimer); timers.forEach(clearTimeout); dnd.destroy(); kind.unmount?.(); },
+    unmount() { destroyed = true; clearTimeout(promptTimer); clearTimeout(nudgeTimer); clearTimeout(moodTimer); timers.forEach(clearTimeout); dnd.destroy(); kind.unmount?.(); },
   };
 }
 export const centre = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; };

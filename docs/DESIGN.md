@@ -797,7 +797,7 @@ Parents (col,row): dandelion wind at (4,0); iris water at (0,2); burdock burr at
 
 New idea: A fair test changes one thing only.
 
-Factors: light shade/sun, water a little/a lot, soil poor/rich. Sick bean: shade, a lot, poor (4 cm after a week). Height after one week = 4 + (sun and rich soil: 12; sun only: 5; rich only: 1; else 0) cm. Water changes nothing. It thrives at 15 cm or more. Four trial pots. A factor may be pinned ("matters" or "does not matter") only after a fair test of it exists: a trial pot that differs from the sick pot in that factor alone. Solved when the bed's bean thrives and all three pins are right. Stored: trials [{"light":"sun","water":"a lot","soil":"poor"},{"light":"shade","water":"a little","soil":"poor"},{"light":"shade","water":"a lot","soil":"rich"}]; pins {"light":true,"water":false,"soil":true}; bed {"light":"sun","water":"a little","soil":"rich"}.
+Factors: light shade/sun, water a little/a lot, soil poor/rich. Sick bean: shade, a lot, poor (4 cm after a week). Height after one week = 4 + (sun and rich soil: 12; sun only: 5; rich only: 3; else 0) cm. Water changes nothing. It thrives at 15 cm or more. Four trial pots. A factor may be pinned ("matters" or "does not matter") only after a fair test of it exists: a trial pot that differs from the sick pot in that factor alone. Solved when the bed's bean thrives and all three pins are right. Stored: trials [{"light":"sun","water":"a lot","soil":"poor"},{"light":"shade","water":"a little","soil":"poor"},{"light":"shade","water":"a lot","soil":"rich"}]; pins {"light":true,"water":false,"soil":true}; bed {"light":"sun","water":"a little","soil":"rich"}.
 
 #### p15  (chapter 5, difficulty 10, kind `plan`)
 

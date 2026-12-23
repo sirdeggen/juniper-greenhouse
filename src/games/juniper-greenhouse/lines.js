@@ -35,7 +35,7 @@ export const UI = {
   stay: 'Stay and look', go: 'Go on', mended: 'Page mended', toTitle: 'The title', next: 'Next chapter', play: 'Free play', skip: 'Skip', yes: 'Yes, start again', no: 'No, keep my garden',
   newAsk: 'Start again? The old garden is put away. Your patterns stay.', voiceOn: 'Voice on', voiceOff: 'Voice off', soundOn: 'Sound on', soundOff: 'Sound off',
   saved: 'Kept in the diary.', mendPage: 'Mend this page', visitPage: 'Visit this page', hang: 'Hang here', week: 'A week passes', endpapers: 'From the first spring',
-  pinMatters: 'This matters', pinNot: 'This does not matter', pinAsk: 'What did we find?', light: 'Light', water: 'Water', soil: 'Soil', backToBay: 'Back to the greenhouse', quiet: 'The greenhouse is quiet. Take your time.',
+  pinMatters: 'This changed it', pinNot: 'No difference here', pinAsk: 'What did we find?', light: 'Light', water: 'Water', soil: 'Soil', backToBay: 'Back to the greenhouse', quiet: 'The greenhouse is quiet. Take your time.',
 };
 export const GENERIC = {
   hint1: 'Look at the glowing place.',
@@ -45,6 +45,7 @@ export const GENERIC = {
   dayOpen: 'Turn the day and see what grows.',
   notYet: 'Not quite ready. Look at the little plants.',
   undone: 'Put back. Try another way.',
+  undoFirst: 'Take the last stop back first.',
   placed: 'Ready. Turn the day when you like.',
   pause: 'You have tended three chapters. Sorrel is sleepy. Rest, or carry on?',
   pauseBtnRest: 'Rest', pauseBtnOn: 'Carry on',
@@ -133,7 +134,7 @@ export const PUZZLE_LINES = {
     solved: 'The bare patches will bloom.', diary: 'Seeds travel by wind, water, fur and fling. The plant does not walk. Its children do.' },
   p14: { prompt: 'The bean is small. Why? Find out with a fair test.', h1: 'Change one thing, and only one.',
     place: { fair: 'A fair test. Only one thing is different.', unfair: 'Two things changed. We cannot tell which one helped.', notYet: 'I have not tested that yet.', week: 'A week has passed. Measure each plant.' },
-    solved: 'Now the bean has what it needs.', diary: 'Change one thing at a time. Then you know what mattered. Sometimes two things matter together.' },
+    solved: 'Now the bean has what it needs.', diary: 'Change one thing at a time. Then you know what mattered. Plants need water, but here a second drink made no difference.' },
   p15: { prompt: 'Plant the Great Bed so that every plant is happy.', h1: 'Tall plants make shade to the north.',
     place: { shade: 'In the tall plant shade.', sun: 'Full sun here.', wet: 'Next to the barrel. Plenty of water.', dry: 'Away from the barrel. Dry feet.', bees: 'A bee flower is next to the tomato.' },
     solved: 'The Great Bed is planted.', diary: 'A good garden is a conversation. Each plant helps another.' },

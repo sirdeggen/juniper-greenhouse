@@ -47,7 +47,7 @@ export function mount(ctx, { chapter = 1, visit = false }) {
     const hits = []; let bays = '';
     rects.forEach((r, i) => {
       const n = i + 1; const st = bayState(S.done, n);
-      const art = bayArt(n, st, r, { sky: n === 4 && focus === 4 ? 'dusk' : null, id: `rb${n}` });
+      const art = bayArt(n, st, r, { sky: n === 4 && focus === 4 ? 'dusk' : null, id: `rb${n}`, marks: { lettuce: S.choices.lettuce, tonic: S.choices.tonic, staked: S.choices.staked } });
       bays += `<g filter="url(#wob2)">${art.svg}</g>`;
       hits.push({ n, r, plants: art.plants, st });
     });
@@ -82,6 +82,7 @@ export function mount(ctx, { chapter = 1, visit = false }) {
   function tapPlant(sp) {
     ctx.cue('note'); setSorrel('glad'); later(() => setSorrel('idle'), 1400);
     if (sp === 'lettuce') { openChoice('lettuce'); return; }
+    if (sp === 'bean' && ch >= 3) { ctx.go('choice', { which: 'tonic', back: { screen: 'rest', params: { chapter: ch, visit } } }); return; }
     ctx.line(FACTS[sp] || '');
   }
 

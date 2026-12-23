@@ -14,6 +14,7 @@ import { UI, GENERIC } from '../lines.js';
 
 const OPT = { light: ['shade', 'sun'], water: ['a little', 'a lot'], soil: ['poor', 'rich'] };
 const FICON = { light: ['shadeIc', 'sunIc'], water: ['drop1', 'drop3'], soil: ['poorIc', 'richIc'] };
+const SHOW = { 'a little': 'a drink', 'a lot': 'two drinks' };
 const FNAME = { light: UI.light, water: UI.water, soil: UI.soil };
 
 export function fairtest(kc) {
@@ -92,7 +93,7 @@ export function fairtest(kc) {
     layer().replaceChildren();
     for (let i = 0; i < wideCols; i++) FACTORS.forEach((fac, fi) => {
       const st = setOf(i); const v = st ? st[fac] : null; const idx = v ? OPT[fac].indexOf(v) : -1;
-      btn(picker(i, fi), idx < 0 ? FICON[fac][0] : FICON[fac][idx], `${i === 4 ? 'the bean' : `pot ${i + 1}`}: ${FNAME[fac]}, ${v || 'not set'}`, idx >= 0, () => flip(i, fi), `pick-${i}-${fac}`, idx < 0 ? 'unset' : '');
+      btn(picker(i, fi), idx < 0 ? FICON[fac][0] : FICON[fac][idx], `${i === 4 ? 'the bean' : `pot ${i + 1}`}: ${FNAME[fac]}, ${SHOW[v] || v || 'not set'}`, idx >= 0, () => flip(i, fi), `pick-${i}-${fac}`, idx < 0 ? 'unset' : '');
     });
     FACTORS.forEach((fac, fi) => {
       const y = F + 56 + fi * (rowH + 6);

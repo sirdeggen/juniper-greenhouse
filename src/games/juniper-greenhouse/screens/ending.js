@@ -29,7 +29,7 @@ export function mount(ctx) {
   function scene(kind) {
     const sky = kind === 'dawn' ? 'dawn' : 'gold';
     stage.innerHTML = `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${defs()}${skyBands(sky, 0, 0, w, ground)}<circle cx="${f(w * 0.78)}" cy="${f(ground * 0.4)}" r="${f(Math.min(w, h) * 0.09)}" fill="${P.goldPale}"/>
-${[0, 1, 2, 3, 4].map((i) => bayArt(i + 1, 3, { x: w * 0.04 + i * (w * 0.92 / 5), y: ground * 0.3, w: w * 0.92 / 5 - 6, h: ground * 0.7 }, { id: `eb${i}`, sky }).svg).join('')}
+${[0, 1, 2, 3, 4].map((i) => bayArt(i + 1, 3, { x: w * 0.04 + i * (w * 0.92 / 5), y: ground * 0.3, w: w * 0.92 / 5 - 6, h: ground * 0.7 }, { id: `eb${i}`, sky, marks: { lettuce: ctx.session.choices.lettuce, tonic: ctx.session.choices.tonic, staked: ctx.session.choices.staked } }).svg).join('')}
 <rect x="0" y="${f(ground)}" width="${w}" height="${f(h - ground)}" fill="${P.olive}"/><rect x="0" y="${f(ground)}" width="${w}" height="12" fill="${P.iron}"/>
 <path d="M ${f(w * 0.35)} ${h} L ${f(w * 0.45)} ${f(ground + 10)} H ${f(w * 0.6)} L ${f(w * 0.7)} ${h} Z" fill="${P.goldPale}" opacity=".85"/></svg>`;
   }

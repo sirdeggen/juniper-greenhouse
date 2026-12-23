@@ -58,6 +58,7 @@ export function createApp(root, api) {
     line(text, { who = 'narrator', speak = true, ribbon = true } = {}) {
       ctx.lastLine = { text, who };
       if (ribbon) ctx.screen?.ribbon?.set(text);
+      ctx.screen?.onLine?.(text, { speak, ribbon });
       if (speak) ctx.say(text, who);
     },
     say(text, who = 'narrator') {

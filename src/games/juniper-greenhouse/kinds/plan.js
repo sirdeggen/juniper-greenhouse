@@ -24,7 +24,7 @@ export const planPiece = (n) => `<g transform="translate(50 76) scale(.74)">${pl
 export function plan(kc) {
   const { p, lay, L } = kc;
   const rows = p.bed.length; const cols = p.bed[0].length;
-  const g = fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame, cols, rows + 0.7, 110);
+  const g = fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame, cols, rows + (lay.compact ? 0.45 : 0.7), 110);
   const R = (c, r) => ({ x: g.x + c * g.cell, y: g.y + r * g.cell, w: g.cell, h: g.cell });
   const bad = () => checkPlan(p.bed, kc.placed, true);
   let dayDone = false;
@@ -61,7 +61,7 @@ export function plan(kc) {
         const n = kc.placed[k];
         if (n) {
           const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`;
-          place(e, { x: q.x + 2, y: q.y - q.h * 0.18, w: q.w - 4, h: q.h + q.h * 0.16 });
+          place(e, lay.compact ? { x: q.x, y: q.y - q.h * 0.18, w: q.w, h: q.h + q.h * 0.16 } : { x: q.x + 2, y: q.y - q.h * 0.18, w: q.w - 4, h: q.h + q.h * 0.16 });
           const post = pm[k] || 'happy'; const stage = dayDone && post === 'happy' ? 4 : 4;
           e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n}: ${post}`);
           e.innerHTML = `<svg viewBox="0 0 100 ${100 + 16}" aria-hidden="true"><g transform="translate(54 ${f(70 + 22)}) scale(.82)">${plant(n, { stage, posture: post })}${pot(54)}</g><rect x="1" y="1" width="${f(Math.min(98, 16 + 26 * (mini2(n))))}" height="26" rx="4" fill="${P.ink}" opacity=".82"/>${mini(n, 14, 14, 1.5)}${kc.cur.day && bees(k, n) ? `<g opacity=".95" transform="translate(80 18)"><ellipse rx="11" ry="8" fill="${P.ink}" opacity=".5" stroke="${P.goldPale}" stroke-width="2.4" stroke-dasharray="3.5 3.5"/><path d="M -3 -7 C -8 -17 2 -19 2 -9 M 3 -7 C 8 -17 15 -13 7 -6" fill="none" stroke="${P.goldPale}" stroke-width="2" stroke-dasharray="3 3"/></g>` : ''}</svg>`;

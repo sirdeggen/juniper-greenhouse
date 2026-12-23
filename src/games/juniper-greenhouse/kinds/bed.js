@@ -26,7 +26,7 @@ export function bed(kc) {
   const hasL = beams.some((b) => b.dir === 1); const hasT = beams.some((b) => b.dir === 2); const hasE = beams.some((b) => b.dir === 3);
   // a phone on its side: thin margins, and the tools stand in a column beside the grid, not in a row above it
   const cmp = lay.compact;
-  const extraL = (hasL || barrels.length) ? (cmp ? 0.6 : 1.1) : (cmp ? 0.15 : 0.25); const extraR = hasE ? (cmp ? 0.5 : 0.9) : (cmp ? 0.15 : 0.25); const extraT = hasT ? (cmp ? 0.25 : 0.8) : (cmp ? 0.05 : 0.1);
+  const extraL = (hasL || barrels.length) ? (cmp ? 0.6 : 1.1) : (cmp ? 0.15 : 0.25); const extraR = hasE ? (cmp ? 0.5 : 0.9) : (cmp ? 0.15 : 0.25); const extraT = hasT ? (cmp ? 0.12 : 0.8) : (cmp ? 0.05 : 0.1);
   const hasTools = hours.length > 1 || p.joint; const tool = hasTools && !cmp ? 64 + 8 : 0; const toolW = hasTools && cmp ? 64 : 0; const PAD = cmp ? 2 : 6;
   const F = lay.frame; const B = lay.board;
   const aw = B.w - 2 * F - 2 * PAD - toolW; const ah = B.h - 2 * F - 2 * PAD - tool;

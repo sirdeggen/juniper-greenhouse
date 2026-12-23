@@ -37,14 +37,14 @@ const r = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w
  * layout(width, height, insets, { slots }) -> every rectangle.
  * slots = how many different things sit in the tray (0 when the kind has no tray).
  */
-export function layout(w, h, ins = {}, { slots = 6 } = {}) {
+export function layout(w, h, ins = {}, { slots = 6, aside = false } = {}) {
   const S = { top: ins.top || 0, right: ins.right || 0, bottom: ins.bottom || 0, left: ins.left || 0 };
   const x0 = S.left + GAP; const x1 = w - S.right - GAP;
   const y0 = S.top + GAP; const y1 = h - S.bottom - GAP;
   const landscape = w > h;
   const narrow = w < 600;
   const out = { w, h, landscape, narrow, safe: { x0, y0, x1, y1 } };
-  if (isCompact(w, h)) return compactLayout(out, S, slots);
+  if (isCompact(w, h)) return compactLayout(out, S, slots, aside);
 
   // The bar: Home on the left, Voice, Sound and Diary on the right.
   const cluster = 3 * PLAQUE + 2 * GAP;
@@ -132,14 +132,16 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
  * left holds the tray (as many columns as it needs), a column on the right holds Back, Hint and the key, and the
  * board takes the middle at full height. Audrey's portrait stands under the tray when there is room for it.
  */
-function compactLayout(out, S, slots) {
+function compactLayout(out, S, slots, aside = false) {
   const G = C_GAP; const P = C_PLAQUE; const w = out.w;
   // a short window has no room for margins: 6 px all round
   const x0 = S.left + G; const y0 = S.top + G; const x1 = w - S.right - G; const y1 = out.h - S.bottom - G; out.safe = { x0, y0, x1, y1 };
   out.compact = true;
+  // a puzzle on a narrow phone (aside): the Diary stands in the right column, so that the ribbon has the width for two lines
+  const asideD = aside && w < 800;
   out.home = r(x0, y0, P, P); out.diary = r(x1 - P, y0, P, P); out.sound = r(x1 - 2 * P - G, y0, P, P); out.voice = r(x1 - 3 * P - 2 * G, y0, P, P);
-  const rx0 = x0 + P + G; const RH = ribbonHeight(w); out.ribbon = r(rx0, y0, x1 - 3 * P - 2 * G - G - rx0, RH);
-  const top = y0 + RH + G;
+  const rx0 = x0 + P + G; const RH = asideD ? 58 : ribbonHeight(w); const top = y0 + RH + G;
+  if (asideD) { out.sound = r(x1 - P, y0, P, P); out.voice = r(x1 - 2 * P - G, y0, P, P); out.diary = r(x1 - P, top, P, P); out.ribbon = r(rx0, y0, out.voice.x - G - rx0, RH); } else out.ribbon = r(rx0, y0, x1 - 3 * P - 2 * G - G - rx0, RH);
   const KEYC = 76; const HINTC = 64;
   out.key = r(x1 - KEYC, y1 - KEYC, KEYC, KEYC); out.hint = r(x1 - HINTC, out.key.y - G - HINTC, HINTC, HINTC); out.back = r(x1 - P, out.hint.y - G - P, P, P);
   const colX1 = x1 - KEYC - G; // the right column
@@ -160,7 +162,7 @@ function compactLayout(out, S, slots) {
   out.sorrel = r(x0, y1 - 8, 8, 8);
   const bx0 = x0 + Math.max(trayW, out.hideAudrey ? 0 : ab + 6) + (tray || !out.hideAudrey ? G : 0);
   out.board = r(bx0, top, colX1 - bx0, y1 - top);
-  out.frame = 6; // the iron frame is thin on a short window: the board needs every pixel
+  out.frame = out.h < 380 ? 4 : 6; // the iron frame is thin on a short window: the board needs every pixel
   return out;
 }
 

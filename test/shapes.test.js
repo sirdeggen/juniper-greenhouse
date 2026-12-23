@@ -15,8 +15,8 @@ test('a phone on its side is a short landscape window, nothing else', () => {
 });
 
 test('the frame of a puzzle screen: every control whole, big enough, clear of the others, at every window shape', () => {
-  for (const [w, h, ins] of WITH) for (const slots of [0, 3, 4, 5, 6, 7]) {
-    const l = layout(w, h, ins, { slots }); const tag = `${w}x${h} slots ${slots} safe ${ins.bottom || 0}`;
+  for (const [w, h, ins] of WITH) for (const slots of [0, 3, 4, 5, 6, 7]) for (const aside of [false, true]) {
+    const l = layout(w, h, ins, { slots, aside }); const tag = `${w}x${h} slots ${slots} aside ${aside} safe ${ins.bottom || 0}`;
     const items = { home: l.home, voice: l.voice, sound: l.sound, diary: l.diary, back: l.back, hint: l.hint, key: l.key, ribbon: l.ribbon, board: l.board };
     if (l.tray) { traySlots(l, slots).forEach((s, i) => { items[`slot${i}`] = s; }); }
     if (!l.hideAudrey) items.audrey = l.audrey;

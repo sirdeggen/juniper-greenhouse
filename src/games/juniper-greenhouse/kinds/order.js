@@ -8,9 +8,11 @@ import { innerSvg, live, plate, glowAt, ghostAt, clearMarks, pageCentre, trayCen
 export function order(kc) {
   const { p, lay, L } = kc;
   const bw = lay.board.w; const bh = lay.board.h; const F = lay.frame;
-  const R = Math.min(bw - 2 * F - 110, bh - 2 * F - 110) / 2 * 0.95;
-  const cx = bw / 2; const cy = bh / 2;
-  const card = Math.min(100, R * 0.78);
+  // a phone on its side: five cards of 72 px on a ring as large as the board lets it be (the ring is 1.9 R wide and 1.81 R high, plus a card)
+  const cmp = lay.compact;
+  const R = cmp ? Math.min((bw - 2 * F - 80) / 1.9, (bh - 2 * F - 80) / 1.81, 150) : Math.min(bw - 2 * F - 110, bh - 2 * F - 110) / 2 * 0.95;
+  const cx = bw / 2; const cy = cmp ? bh / 2 + 0.095 * R : bh / 2;
+  const card = cmp ? 72 : Math.min(100, R * 0.78);
   const pos = (i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; };
   const slotRect = (i) => { const [x, y] = pos(i); return { x: x - card / 2, y: y - card / 2, w: card, h: card }; };
   let spin = 0;

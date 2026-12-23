@@ -29,7 +29,7 @@ export function trayBg(rect) {
 
 export function mount(ctx, { id, replay = false }) {
   const p = byId(id); const S = ctx.session; const L = PUZZLE_LINES[id];
-  const { w, h } = ctx.size(); const lay = layout(w, h, ctx.insets(), { slots: slotCount(p) });
+  const { w, h } = ctx.size(); const lay = layout(w, h, ctx.insets(), { slots: slotCount(p), aside: true });
   const el = document.createElement('div'); el.className = `screen puzzle ch${p.ch}`;
   ctx.stage.appendChild(el);
 

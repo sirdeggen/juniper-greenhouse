@@ -22,7 +22,7 @@ export function bloom(kc) {
   const hasT = beams.some((b) => b.dir === 2);
   // a phone on its side: thin margins, and the visitors' chooser stands in a column beside the grid
   const cmp = lay.compact; const F = lay.frame; const B = lay.board; const tool = cmp ? 0 : 64 + 10; const toolW = cmp ? 64 : 0; const PAD = cmp ? 2 : 6;
-  const eL = cmp ? 0.55 : 0.9; const eT = hasT ? (cmp ? 0.25 : 0.8) : (cmp ? 0.05 : 0.1);
+  const eL = cmp ? 0.55 : 0.9; const eT = hasT ? (cmp ? 0.12 : 0.8) : (cmp ? 0.05 : 0.1);
   const aw = B.w - 2 * F - 2 * PAD - toolW; const ah = B.h - 2 * F - 2 * PAD - tool;
   const cell = Math.floor(Math.min(aw / (g.cols + eL), ah / (g.rows + eT), 108));
   const gx = Math.round(F + PAD + toolW + (aw - cell * (g.cols + eL)) / 2 + cell * eL); const gy = Math.round(F + PAD + tool + (ah - cell * (g.rows + eT)) / 2 + cell * eT);

@@ -16,7 +16,7 @@ export function meadow(kc) {
   const { p, lay, L } = kc;
   const m = meadowFor(p); const rows = p.grid.length; const cols = p.grid[0].length;
   // wide: the bee waits in a column at the left; on a phone it waits in a row on top so the cells stay 64 px
-  const narrow = lay.board.w < 520;
+  const narrow = lay.board.w < 520 && !lay.compact; // a phone on its side is short, not narrow: the bee waits in a column
   const g = narrow ? fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame + 4, cols, rows + 1, 120) : fitGrid({ x: 0, y: 0, w: lay.board.w, h: lay.board.h }, lay.frame + 4, cols + 1, rows, 120);
   const R = narrow ? (c, r) => ({ x: g.x + c * g.cell, y: g.y + (r + 1) * g.cell, w: g.cell, h: g.cell }) : (c, r) => ({ x: g.x + (c + 1) * g.cell, y: g.y + r * g.cell, w: g.cell, h: g.cell });
   let flying = null; let done = null;

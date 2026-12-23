@@ -49,6 +49,7 @@ export function createApp(root, api) {
   let saveTimer = null; let sayToken = 0;
   const reduce = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+  let lastSize = null; let resizeTimer = null;
   const ctx = {
     root, gh, stage, audio: api.audio, onHome: api.onHome, session, speech, beds, screen: null, params: null, lastLine: null,
     size() { const r = gh.getBoundingClientRect(); return { w: Math.round(r.width) || innerWidth, h: Math.round(r.height) || innerHeight }; },
@@ -85,9 +86,11 @@ export function createApp(root, api) {
       Object.assign(ctx.session, freshSession(), keep);
       ctx.save();
     },
-    wiping: false,
+    wiping: false, swapped: false, queued: null, mountSize: null,
     async go(name, params = {}, { instant = false } = {}) {
-      if (ctx.wiping) return;
+      // During the second half of a wipe the new screen is already mounted and taking taps: its request
+      // waits for the wipe to finish (the latest one wins). A tap on the old screen in the first half is dropped.
+      if (ctx.wiping) { if (ctx.swapped) ctx.queued = [name, params, { instant }]; return; }
       const mod = SCREENS[name];
       if (!mod) return;
       const run = () => {
@@ -96,6 +99,7 @@ export function createApp(root, api) {
         stage.replaceChildren();
         ctx.params = params;
         ctx.lastLine = null;
+        ctx.mountSize = ctx.size();
         ctx.screen = mod.mount(ctx, params);
         ctx.screen.name = name;
         if (FRAMED.has(name) && ctx.screen.el) { const { w: fw, h: fh } = ctx.size(); ctx.screen.el.insertAdjacentHTML('beforeend', `<svg class="sframe" viewBox="0 0 ${fw} ${fh}" width="${fw}" height="${fh}" aria-hidden="true">${ironFrame(0, 0, fw, fh, 14)}</svg>`); }
@@ -103,21 +107,27 @@ export function createApp(root, api) {
         hushPointers(220);
       };
       if (instant || !ctx.screen) { run(); return; }
-      ctx.wiping = true;
+      ctx.wiping = true; ctx.swapped = false;
       const fade = reduce();
       curtain.className = `curtain ${fade ? 'fade' : 'wipe'} in`;
       await new Promise((r) => setTimeout(r, fade ? 300 : WIPE_MS));
-      run();
+      run(); ctx.swapped = true;
       curtain.className = `curtain ${fade ? 'fade' : 'wipe'} out`;
       await new Promise((r) => setTimeout(r, fade ? 300 : WIPE_MS));
       curtain.className = 'curtain';
-      ctx.wiping = false;
+      ctx.wiping = false; ctx.swapped = false;
+      const q = ctx.queued; ctx.queued = null;
+      if (q) { ctx.go(q[0], q[1], q[2]); return; }
+      // the screen turned while the curtain moved: lay the new screen out again for the size it now has
+      const now = ctx.size();
+      if (ctx.screen && ctx.mountSize && (now.w !== ctx.mountSize.w || now.h !== ctx.mountSize.h)) { lastSize = now; ctx.go(ctx.screen.name, ctx.params, { instant: true }); }
     },
     home() { ctx.save(); ctx.hush(); ctx.onHome?.(); },
     chapter: () => (ctx.session.puzzle ? chapterOf(ctx.session.puzzle) : ctx.session.chapter),
   };
 
-  let resizeTimer = null; let lastSize = ctx.size();
+  
+  lastSize = ctx.size();
   const onResize = () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {

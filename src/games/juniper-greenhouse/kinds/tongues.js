@@ -26,7 +26,10 @@ export function tongues(kc) {
       s += `<circle cx="${f(r.x + r.w / 2)}" cy="${f(r.y + r.h / 2)}" r="${f(r.w / 2 + 4)}" fill="${P.ink}" opacity=".78"/>`;
       // the tongue, drawn to the same scale as the tubes, and its length in words
       const tl = VISITORS[v].tongue;
-      s += narrow ? lab(r.x + r.w / 2, r.y + r.h + 22, `${tl} mm`, 'middle') : lab(r.x + r.w + 12, r.y + r.h / 2 + 7, `${tl} mm`);
+      s += narrow ? lab(r.x + r.w / 2, r.y + r.h + 22, `${tl} mm`, 'middle') : lab(r.x + r.w + 12, r.y + r.h / 2 + 2, `${tl} mm`);
+      // the tongue itself, to the same scale as the tubes and their rulers
+      const bx = narrow ? r.x + r.w / 2 - (tl * pxmm) / 2 : r.x + r.w + 12; const by = narrow ? r.y + r.h + 28 : r.y + r.h / 2 + 14;
+      s += `<rect x="${f(bx)}" y="${f(by)}" width="${f(tl * pxmm)}" height="9" rx="4.5" fill="${P.madder}" stroke="${P.ink}" stroke-width="2"/>`;
     });
     p.flowers.forEach((fn, j) => {
       const r = fl(j); const depth = FLOWERS[fn].depth;

@@ -62,7 +62,7 @@ ${[[x + 14, y + 14], [x + w - 14, y + 14], [x + 14, y + h - 14], [x + w - 14, y 
 }
 
 export function titleScene(w, h, { print = null } = {}) {
-  const landscape = w > h; const narrow = w < 600; const rnd = rng(5);
+  const landscape = w > h; const narrow = !landscape; const rnd = rng(5); // any portrait screen: the house sits higher and the buttons take the lawn
   const cx = w / 2;
   const baseY = landscape ? h * 0.82 : narrow ? h * 0.5 : h * 0.76;
   const hallW = landscape ? w * 0.44 : narrow ? w * 0.7 : w * 0.62;
@@ -71,7 +71,7 @@ export function titleScene(w, h, { print = null } = {}) {
   const domeH = landscape ? h * 0.62 : narrow ? h * 0.26 : h * 0.34;
   const domeY = baseY - domeH - (landscape ? h * 0.03 : h * 0.05);
   const sy = landscape ? 14 : h * 0.05;
-  const sw = landscape ? Math.min(430, w * 0.42) : narrow ? w * 0.94 : Math.min(560, w * 0.82); const sh = landscape ? 214 : narrow ? 142 : 216;
+  const sw = landscape ? Math.min(430, w * 0.42) : narrow ? Math.min(w * 0.94, 640) : Math.min(560, w * 0.82); const sh = landscape ? 214 : narrow ? 142 : 216;
   const signY = landscape ? h * 0.27 : narrow ? h * 0.115 : h * 0.2;
 
   const sunX = landscape ? w * 0.14 : w * 0.16; const sunY = landscape ? h * 0.24 : h * 0.4;

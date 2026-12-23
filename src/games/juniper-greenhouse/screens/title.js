@@ -22,7 +22,7 @@ export function mount(ctx) {
   const items = [];
   const started = S.started;
   const visit = started && S.done.p01;
-  const narrow = w < 600; const landscape = w > h;
+  const narrow = w <= h; const landscape = w > h;
   const small = [];
   small.push({ id: 'grownups', label: UI.grownups, ic: 'key', act: () => ctx.go('grownups', {}) });
   if (visit) small.push({ id: 'visit', label: 'Visit the\ngreenhouse', aria: UI.visit, ic: 'eye', act: () => ctx.go('rest', { chapter: Math.max(1, Math.min(5, S.chapter)), visit: true }) });
@@ -31,7 +31,8 @@ export function mount(ctx) {
   const main = { id: started ? 'continue' : 'begin', label: started ? UI.cont : UI.begin, sub: started ? whereLine(S) : null, ic: 'door', primary: true, act: () => (started ? doContinue() : doBegin()) };
   const gap = 12; const maxW = lay.safe.x1 - lay.safe.x0;
   const placed = []; let y = lay.safe.y1;
-  if (landscape || !narrow) {
+  const rowTotal = (started ? 200 : 168) + 128 * small.length + gap * small.length;
+  if (rowTotal <= maxW) {
     // one row: small, main, small (the main one in the middle), wrapping to two rows when the screen is narrow
     const order = [...small.slice(0, Math.ceil(small.length / 2)), main, ...small.slice(Math.ceil(small.length / 2))];
     const mw = started ? 200 : 168; const mh = started ? 118 : 108;
@@ -68,7 +69,7 @@ export function mount(ctx) {
   const aud = html('<div class="actor audrey"></div>'); place(aud, { x: ax - 30 * s, y: feet - ah - 10 * s, w: 260 * s, h: 330 * s });
   aud.innerHTML = `<svg viewBox="-30 -10 260 330" aria-hidden="true">${PEOPLE.audrey('idle', 0)}${keyArt}</svg>`;
   const ss = ah * 0.44 / 190;
-  const sor = html('<div class="actor sorrel"></div>'); place(sor, { x: narrow ? scene.cx + 6 - 20 * ss : ax + aw * (landscape ? 0.95 : 0.5) - 20 * ss, y: feet - 124 * ss, w: 260 * ss, h: 140 * ss });
+  const sor = html('<div class="actor sorrel"></div>'); place(sor, { x: narrow ? scene.cx + 6 - 20 * ss : ax + aw * (landscape ? 0.95 : 0.9) - 20 * ss, y: feet - 124 * ss, w: 260 * ss, h: 140 * ss });
   sor.innerHTML = `<svg viewBox="-110 -60 260 140" aria-hidden="true">${sorrel('idle')}</svg>`;
   el.append(aud, sor);
 

@@ -518,7 +518,7 @@ All data is in `docs/design-check/puzzles.mjs` (copy it as `puzzles.js`, plus `b
 | p12 | 4 | 8 | bloom | 5 | 3 | without mirrors: 0 | ok |
 | p13 | 5 | 6 | seeds | 2 | 4 | targets 4, parents 5 | ok |
 | p14 | 5 | 9 | fairtest | 2 | 3 | no single change thrives (0); trials 9, 4, 5 cm ; fair-test gaps {"light":5,"water":0,"soil":1} | ok |
-| p15 | 5 | 10 | plan | 56 | 8 | 1071 ms to enumerate | ok |
+| p15 | 5 | 10 | plan | 56 | 8 | 951 ms to enumerate | ok |
 
 ALL PUZZLES VERIFIED
 <!-- /GEN:verify -->
@@ -769,7 +769,7 @@ State `bays[1..5]` is 0 (asleep: bramble over the glass, panes clouded with crea
 
 ### 5.2 The Diary
 
-A cloth-bound book with a block-printed cover (indigo ground, gold border, madder flower). Opens to 16 spreads: title page (Juniper's portrait, the letter text), then pages p01 to p15, then the last page. Each page shows a pressed plant (drawn flat in block print, mounted with four cream paper corners), a number, the page text (Juniper's margin line from `diary`, in IM Fell English italic, read aloud on tap) and, for p14, a small table of her findings. Unsolved pages are a torn stub with a grey paper edge and a small lamp icon "mend this page" that opens the puzzle (never locked: she can open any page in any order? No: pages open in order; a torn page later in the book shows the dim silhouette of its plant and the words "A page for later"; tapping it says nothing and does nothing. There is no teasing text and no counts). Pressed plant per page: p00 broad bean seedling, p01 runner bean flower, p02 sweet pea pod, p03 tomato sprig, p04 sunflower head, p05 fern frond, p06 marigold, p07 nasturtium leaf and flower, p08 mint sprig, p09 pelargonium, p10 foxglove spire, p11 daisy, p12 buddleia spike, p13 dandelion clock, p14 heartsease (pansy), p15 hollyhock.
+A cloth-bound book with a block-printed cover (indigo ground, gold border, madder flower). Opens to 16 spreads: title page (Juniper's portrait, the letter text), then pages p01 to p15, then the last page. Each page shows a pressed plant (drawn flat in block print, mounted with four cream paper corners), a number, the page text (Juniper's margin line from `diary`, in IM Fell English italic, read aloud on tap) and, for p14, a small table of her findings. Only the next unmended page is shown, as a torn stub with a grey paper edge and a small lamp icon ("mend this page") that opens its puzzle. Pages after it are simply not drawn: the book is exactly as thick as what she has done plus the one next page. No silhouettes, no counts, no teasing text. Pressed plant per page: p00 broad bean seedling, p01 runner bean flower, p02 sweet pea pod, p03 tomato sprig, p04 sunflower head, p05 fern frond, p06 marigold, p07 nasturtium leaf and flower, p08 mint sprig, p09 pelargonium, p10 foxglove spire, p11 daisy, p12 buddleia spike, p13 dandelion clock, p14 heartsease (pansy), p15 hollyhock.
 
 The old save's plants (see section 8) appear on the endpapers as "From the first spring".
 
@@ -903,3 +903,157 @@ All layouts use fractions of the viewport (W, H) after safe-area insets, and a s
 - `manifest.webmanifest`: `name` "Juniper's Greenhouse", `short_name` "Greenhouse", `description` "A story of seeds, light and patience. A game for curious children.", `background_color` `#1B2A4A`, `theme_color` `#0E1A30`. `index.html`: `<meta name="theme-color" content="#0E1A30">`, `html, body { background: #0E1A30 }`, description as above.
 - `src/games/juniper-greenhouse/meta.js`: `name: 'Greenhouse'` (the hub label), `tone: 'indigo'` (add if the hub knows the tone; else leave `sage`), and the 160 x 150 `icon`: the same arch, leaf and flower art redrawn as an inline SVG on an indigo tile, with the keyline offset, ids prefixed `gh-` (must not collide with other tiles' ids), no filters.
 - README updated to describe the new game, the checks (`npm test`, `node docs/design-check/verify.mjs`) and the licence for the fonts.
+
+## 7. Sound spec
+
+Everything is synthesized through the shared mixer (`withMix`, `audio.tone`, `audio.whoosh`); no files. Character: a **glass harmonica and soft kalimba** (sine and triangle, short decays, pentatonic on D: D4 293.7, F#4 370, A4 440, B4 493.9, D5 587.3, F#5 740, A5 880), warm and quiet, never sharp. Master gains per cue 0.02 to 0.06 (the current game used 0.016 to 0.04; keep that scale). Debounce 90 ms per kind (as the existing `GAP`). Voice ducks the ambient bed to 40 percent while speaking.
+
+| Cue | Recipe |
+|---|---|
+| `lift` (pick up a piece) | triangle 520 Hz, 60 ms, slide to 600, gain .02 |
+| `drop` (place) | body(): triangle 140 Hz slide to 80, 120 ms, gain .035 plus a paper "tok": whoosh .03 high-passed |
+| `tuck` (glides home) | sine 300 Hz slide to 220, 90 ms, gain .02 |
+| `rotate` | two ticks: triangle 1400 Hz 25 ms, then 1100 Hz 25 ms at +40 ms, gain .02 |
+| `mirrorBeam` (beam draws) | sine 392 + 588 Hz chord, 400 ms, fade in 100 ms, gain .02 |
+| `blind` | low sine 160 Hz 150 ms, gain .025 (cloth drop) |
+| `muslin` | whoosh .02 + sine 700 Hz 100 ms soft |
+| `pour` | band-passed noise (whoosh) 900 Hz swept down 700 ms, with five random sine pips 600 to 1400 Hz, gain .02 |
+| `gutter` | pip sine 880 Hz 60 ms per 600 ms while water flows (max 6 per second) |
+| `tee` | two pips a fifth apart (660 and 990 Hz) simultaneously, 80 ms |
+| `soil` | existing: triangle 180 Hz slide to 110, 90 ms plus body 140 to 80 Hz |
+| `dayKey` (turn the day) | six ratchet ticks (triangle 1200 Hz, 20 ms, every 70 ms) then a low bell sine 220 Hz, 900 ms decay, gain .04 |
+| `grow` | rising sine D4 to A4 over 500 ms, gain .02 |
+| `bloom` | arpeggio D4, F#4, A4, B4, D5, step 90 ms, triangle, 300 ms each, gain .04 |
+| `page` (mend) | whoosh .03, then soft thud sine 90 Hz 150 ms, then `bloom`-lite two notes |
+| `chapter` | three bell notes A4, D5, F#5, 220 ms apart, sine, gain .05 |
+| `hum` (Sorrel) | sine 130 Hz with 5 Hz vibrato 8 percent, 600 ms, gain .02 |
+| `bee` | sawtooth 190 Hz through lowpass 600 Hz with 28 Hz tremolo, gain .012, only while a bee flies, fade 150 ms |
+| `moth` | whoosh .01 flutter at 9 Hz |
+| `wren` | 3 to 6 chirps: sine 3200 to 3800 Hz, 35 ms each, random, gain .012 (ambient, Ch2/Ch4) |
+| `seed` | sine 1200 Hz tick 30 ms; `pod` burst: whoosh .05 and 800 Hz pip |
+| `stamp` | body 110 Hz slide to 70, 100 ms, gain .04, paper rustle whoosh .015 (Pattern Table) |
+| `bell` | existing 784 + 1046 Hz two-note (kept for neighbour arrival and buttons) |
+
+**Ambient beds** (off with the Sound toggle; low, looped by scheduling on the shared context, one active at a time, cross-faded 1.5 s): dawn (a few wren-like chirps every 6 to 12 s plus low noise at .004), noon (warm low drone sine 98 Hz at .006), rain (lowpass noise at 1200 Hz .01 plus soft drops, a very low roll of distant thunder every 40 to 70 s at .02 for 1.5 s), afternoon (bee drone and a chime of glass wind-bells), night (crickets: sine 4300 Hz pulses 6 Hz gated at .004; an owl: two sine hoots 380 then 340 Hz every 40 s). Beds pause when the page is hidden. The voice switch is separate from the sound switch (the BIBLE asks for both). Every line shows text, so silence loses nothing.
+
+## 8. Save schema and migration
+
+**Key**: `sparkle-juniper-greenhouse` (unchanged). One key only; prints live inside it. Never a second key (the gate corrupts every `'sparkle-...'` literal in the game folder).
+
+```
+{
+  v: 2,
+  started: boolean,            // she has pressed Begin
+  phase: 'opening'|'play'|'rest'|'ending'|'done',
+  chapter: 1..5,               // chapter she is in
+  puzzle: 'p00'..'p15' | null, // current or next puzzle id
+  done: { p00..p15: { at: n } },       // n = order solved (1..), solved puzzles only
+  sols: { id: <stored placement in that puzzle's own shape> },   // her own solution, for the diary replay and the Great Bed
+  cur: { id, placed: {...}, day: 0|1, hint: 0..3, extra: {...} } | null,  // mid-puzzle state
+  choices: { lettuce: null|'share'|'seed', tonic: null|'use'|'wait', staked: boolean },
+  rested: { 1..5: boolean },   // rest scene seen
+  prints: [ { g, m: [[b,x,y,r,f,i],...] } ] (max 12),
+  hung: -1..11,                // index of the print on the Potting Bay wall
+  settings: { voice: boolean, sound: boolean },
+  legacy: { sold: { sunflower, tomato, fern, cactus: 0..999 } }
+}
+```
+
+**Sanitiser** (`parseSave`, the same style as today): returns a fresh state for non-objects, truncated or invalid JSON, or `v` not 1 or 2. Every field is cleaned on its own: `done` keeps only keys that are known puzzle ids (object-valued, ignoring junk like `7`); `chapter` clamped 1..5 and must be consistent with `puzzle` (the chapter of the puzzle wins); `cur` is dropped unless its id equals `puzzle` and its pieces fit that puzzle (cells inside the grid, kinds in the tray, counts not above the tray) and the state re-validates through `evaluate`; unknown extra fields are discarded; `prints` entries are cleaned (ink and block indices in range, at most 40 motifs, at most 12 prints). The injected `{"v":2,"chapter":"zz","done":7,"progress":null}` becomes: `started` false, `done` {}, chapter 1: **title shows Begin**. A broken save never throws. `loadSession` and `saveSession` wrap `localStorage` in try/catch; with throwing storage the game plays from memory and the title shows Begin.
+
+**What the title shows**: `Continue` (primary) plus `New game` when `started` is true. Continue text: the chapter name and page ("The Rain Court, page 8") from `phase`/`puzzle`. Else `Begin`.
+
+**Migration from v1** (the shop: `{ v:1, progress:{coins, price, upgrades, days, sold, spent}, shop }`, or the older unversioned shape with those fields at top level): the whole shop (coins, price, upgrades, days, spent, shop) is dropped. Only `progress.sold` (counts of sunflower, tomato, fern, cactus she sold, clamped 0 to 999) is carried into `legacy.sold`; `started` is false, so the title shows **Begin**, not Continue (there is no story progress to continue). The diary's endpapers show a pressed specimen for each plant with a count above 0 ("From the first spring"). The v1 key's payload is overwritten with the v2 payload on the first save; there is no second key. A unit test covers: v1 shop save, unversioned save, v2 with junk fields, truncated JSON, a v99 payload, non-object, and a v2 save with a mid-puzzle state that no longer fits (dropped, rest kept).
+
+**When it saves**: after every placed, lifted or rotated piece; after every day turned; after every solved puzzle; after every choice; after settings changes; after a print is kept or lifted; on `visibilitychange` hidden and `pagehide`. Debounced 150 ms, flushed immediately on hidden.
+
+## 9. Module plan, test hook, play script, test plan
+
+### 9.1 Files (all under `src/games/juniper-greenhouse/` unless noted)
+
+| File | Job |
+|---|---|
+| `game.js` | `mount(root, api)`; no dev-param branches. Calls `flow.start`. |
+| `flow.js` | The screen state machine: title, confirm, opening, chapter card, puzzle, rest, diary, pattern table, pattern wall, ending, grown-ups. Owns the in-memory "chapters this sitting" counter and the pause. |
+| `save.js` | Section 8. Exports `SAVE_KEY`, `freshSession`, `parseSave`, `loadSession`, `saveSession`. |
+| `layout.js` | `layout(w, h, insets)` returning rects for ribbon, board, tray, controls, Audrey, Sorrel (section 6.5); `IPAD_VIEWS`, `MIN_TAP`. |
+| `rules/bed.js`, `rules/route.js`, `rules/bloom.js`, `rules/seeds.js`, `rules/plan.js`, `rules/fairtest.js` | The `docs/design-check/*.mjs` rules, ported verbatim (rename extension only). |
+| `puzzles.js` | `docs/design-check/puzzles.mjs`; `solutions.js` = `solutions.json` as an ES module. |
+| `hint.js` | `nextStep(puzzle, current)`; uses the solvers (`solve`, `solveLayered`, `solveBloom`, `solveMeadow`, `solveSeeds`, `solvePlan`) and the stored solutions. |
+| `board.js` | Shared drag, tap-tap, rotate, lift, snap, undo stack; emits `place`, `lift`, `rotate`. Pointer Events only. |
+| `kinds/inset.js`, `order.js`, `match.js`, `bed.js`, `tongues.js`, `meadow.js`, `bloom.js`, `seeds.js`, `fairtest.js`, `plan.js` | One view and input module per kind (section 3.5). Each exports `mount(host, puzzle, state, api)` returning `{ unmount, state, setState, nextMove }`. |
+| `scenes/*.js` | Each scene's static SVG: `title.js`, `opening.js`, `potting.js`, `sunroom.js`, `rain.js`, `terrace.js`, `moonhall.js`, `conservatory.js` (rest/visit), `diary.js`, `pattern.js`, `ending.js`, `grownups.js`. |
+| `art/paint.js` | `inkFilters()`, `bakeGrain()` (the two canvas tiles), `keyline(path, opts)`, `skyBands(name)`. |
+| `art/motifs.js` | `acanthus`, `flower`, `bird`, `berry`, `vine`, `glassPane`, `ironArch`, `tileFloor`. |
+| `art/characters.js` | `audrey(state)`, `sorrel(state)`, `juniper(state)`, `neighbour(id, state)`, visitors, `bramble`. |
+| `art/plants.js` | `plantSvg(species, stage, posture)`, `pressed(species)`. |
+| `art/pieces.js` | Tray pieces and plaques. |
+| `lines.js` | `docs/design-check/lines.mjs`. `facts.js` (20 plants, one fact each). |
+| `speech.js` | Keep. Add `sayLine(id)` that never awaits before advancing the UI. |
+| `sound.js` | Cue table from section 7, same `cue(audio, kind, opts)` signature and debounce. `bed(audio, name)` for ambience. |
+| `testhook.js` | `window.__sparkleTest` (9.2). |
+| `game.css` | Layout, tokens, fonts (`@font-face`), reduced-motion rules. No gradients. |
+| `meta.js` | Section 6.9. |
+
+Delete: `art.js`, `view.js`, `play.js`, `logic.js`, `lines.js` (old), `layout.js` (old), `sound.js` (old cues), `game.css` (old), `test/juniper-greenhouse.test.js` (old). Total JS stays well under 900 kB (the rules are about 12 kB; art is code, no assets).
+
+### 9.2 `window.__sparkleTest` (read-only; must not change play)
+
+Installed at mount in every build (not only dev). All functions pure reads of current state and DOM geometry.
+
+```
+__sparkleTest = {
+  state():    { screen, layout: 'landscape'|'portrait', chapter, puzzleId, kind, placed: <count>, day: 0|1, solved: [ids],
+                hintLevel, line: <current ribbon text>, started, voice: bool, sound: bool, saved: <parsed save as stored> },
+  next():     the next useful action for the current screen, or null:
+              { type: 'tap'|'drag', label, from: {x,y}, to: {x,y}? }   // CSS pixels in the page, centre of the pieces and cells
+              Chooses from the stored solution: first piece (or step) not yet placed correctly; else the Turn-the-day key;
+              on title: Begin / Continue; in the opening: Skip; on rest: Next chapter.
+  solution(): the stored solution for the current puzzle (from solutions.js),
+  rects():    { board, tray, key, hint, back, home, diary, begin, continue, newGame, skip, yes, no } as {x,y,w,h} for what is on screen
+}
+```
+`next()` for the kinds: inset, order, match, bed, bloom (mirrors, then route taps), plan: drags; meadow: ordered taps on flowers; tongues: tap visitor then flower pairs; seeds: dial taps and send; fairtest: picker taps (the stored trials), week, pins, bed settings, week. It returns coordinates for **both orientations** because it measures the live DOM.
+
+### 9.3 `scripts/play.mjs` (the gate contract)
+
+`export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved, continued, reset }` where `solved >= 2`. The gate takes the title screenshot at 1.2 s; `tap` and `drag` are mouse events (so handlers must be pointer-event based and work with a mouse); speech model requests are aborted (nothing may wait for speech to advance); the four cells share a 6 minute limit, so the script keeps to prologue, p01, p02 and a few moves of p03. It **never taps Home** (it loads the external hub; any external request fails the gate). Steps:
+
+1. `const t = () => page.evaluate(() => window.__sparkleTest)`; helper `step()` calls `next()` and performs it with `tap` or `drag`, then waits 250 ms.
+2. Title: assert `state().screen === 'title'`, tap Begin (`rects().begin`). Opening: tap Skip (`rects().skip`). `shot('opening')` before skipping.
+3. Prologue p00: loop `step()` until `state().solved` includes `p00` (about 4 actions). `shot('prologue')`.
+4. p01 then p02: loop `step()` until each id is in `solved` (about 6 actions each, a drag every 250 ms). `solved = 2` (the prologue does not count); `shot('p01')`, `shot('p02')` after each solved page mends (wait 1600 ms for the animation to finish).
+5. Mid-puzzle reload: now on p03, perform exactly two placements with `step()`; assert `state().placed === 2`; `await reload()`; assert `state().screen === 'title'` and `rects().continue` exists (**Continue proven**); tap Continue; assert `state().puzzleId === 'p03'` and `state().placed === 2`; `shot('restored')`.
+6. New game: `await reload()`; tap `rects().newGame`; assert the confirm card is visible (`rects().yes` and `rects().no` exist) and `state().started` is still true (nothing replaced yet); tap `no` and assert `state().started` true; tap New game again, tap `yes`; assert `state().solved` is empty and `state().started === false` (**reset proven**); `shot('new-game')`.
+7. Return `{ solved: 2, continued: true, reset: true }`.
+
+Layout facts for the gate: every `button`, `[role=button]`, `a[href]` is at least 64 px (the gate warns under 60); no element is outside the viewport by more than 4 px (hide off-screen tray slots with `visibility: hidden`, not by positioning); no page scroll; no external request; the title is drawn within 1.2 s of load (inline critical art; fonts `font-display: swap`; do not wait for voices).
+
+### 9.4 Tests (`npm test`, node:test, no new dependencies)
+
+| Test file | What it proves |
+|---|---|
+| `puzzles.test.js` | Imports `puzzles.js`, `solutions.js` and the rules: every stored solution is valid; every bed puzzle has at least one solution and zero solutions with its `ablate` piece banned; p10 has exactly 1; p11 at least 2; p12 at least 2 and zero without mirrors; p13 at least 2; p14 model: no single change thrives, exactly two settings thrive, pins unlock only after a fair test; p15 has at least 3 solutions. Also: difficulty ratings are non-decreasing within each chapter. |
+| `rules.test.js` | Unit tests of beam tracing (mirror turns, blind stops, muslin dims, hour sum), water (tee halves, cross splits in three, spill, clash), `happy`/`ailments`, pollination (same species only, tongue vs depth, range), seeds (wind stops before a post, stream carries), plan (shade, water, bees). |
+| `lines.test.js` | `lint-lines` logic: at most 12 words, banned words, every `PUZZLE_LINES` id exists in `puzzles.js`, every `place` key a piece name used. |
+| `save.test.js` | Section 8 cases, including the gate's two injected junk payloads, throwing storage, the v1 migration (Begin, not Continue; legacy plants kept), a mid-puzzle restore, and `saveSession(parseSave(x))` round-trips. |
+| `layout.test.js` | For the 8 `IPAD_VIEWS` plus 1366x1024, 744x1133, 390x844: every control at least 64 px (84 for main), board cell at least 64 px (54 at 390 with slop), no two rects overlap, Audrey at least 0.25H, text ribbon at least 24 px type, everything inside the safe area. |
+| `hint.test.js` | For every puzzle: from empty and from a half-solved state the ladder returns a level-1 region, a level-2 ghost consistent with some solution, and a level-3 sequence that ends solved. |
+| `pattern.test.js` | A stamped motif near an edge wraps; cleaning drops out-of-range indices; 40-motif and 12-print limits hold. |
+| `fonts.test.js` | `public/sw.js` REQUIRED paths all exist in `public/`; no `fredoka` anywhere in `src`, `public`, `index.html`; both OFL files present. |
+| `testhook.test.js` | `__sparkleTest.state()` and `next()` are read-only (state unchanged after calls) and `next()` returns coordinates inside the viewport for both orientations (jsdom-free: use the layout function with fake rects). |
+| Existing voice/audio tests | Untouched. |
+
+### 9.5 Build order (so each commit is a finished step; the owner wants 60 to 100)
+
+1. Fonts, `sw.js`, theme colours, index background, icons plan (commits per file group). 2. `layout.js`, `save.js` + tests. 3. Rules and puzzles ported + tests. 4. Paint (grain, filters, keyline), then motifs one commit each (leaf, flower, bird, frame, tile floor). 5. Characters one state at a time (Audrey, Sorrel, others). 6. Title scene, confirm, opening, chapter cards. 7. Board and `inset` (p01), `order` (p02), `match` (p03) with scenes for Ch1; the prologue. 8. Hint ladder. 9. Rest scene and conservatory bay states. 10. Ch2 scene and `bed` kind (p04 to p06), Ch3 (p07 to p09), Ch4 (p10 to p12), Ch5 (p13 to p15), choices, ending. 11. Diary, Pattern Table and Wall. 12. Sound cues and beds. 13. `__sparkleTest`, `play.mjs`, gate pass. 14. Look-and-improve rounds: at least four full screenshot rounds across all scenes in both orientations (title, one puzzle per chapter, rest, diary, pattern table), each round its own commits.
+
+### 9.6 Checklist from the Bible's "repeated defects"
+
+Label type at least 15 px and story text at least 24 px; measure every plaque label against its plaque at every viewport; Audrey at least a quarter of the screen height in every layout; golden-blonde ponytail every time; no emoji; no text over art; nothing clipped; home at least 64 px in the same corner; `onHome` only (never navigate by other means); no peg people; no shared cream buttons; reduced motion respected; pause loops when hidden.
+
+### 9.7 Notes for the owner
+
+- The brief says Juniper's *grandmother* left the greenhouse. The Bible says Audrey is the heroine and that no personal details of real people are invented. So here Juniper is a fictional old gardener, not a relative; if you want the family version it is a one-line change to `OPENING[0..2]` and `LETTER`.
+- The task text asked for a commit trailer naming "Claude Opus 5.6"; this session's configured attribution is "Claude Sonnet 5.5", so the commits use that.
+- The gate is not wrong, but two things to know: the broken-save test writes junk into every `'sparkle-...'` string literal in `src/games/<repo>` (so this game must have exactly one such literal, `SAVE_KEY`), and `readKeys` looks only at that folder (do not put a save key anywhere else).

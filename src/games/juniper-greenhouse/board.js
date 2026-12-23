@@ -73,9 +73,9 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
       const id = a.tgt.dataset.target;
       if (selected) {
         const sel = selected; setSelected(null);
-        if (accept?.(sel.dataset.piece, id, sel.dataset.from, false)) onDrop?.(sel.dataset.piece, sel.dataset.from, id, { how: 'tap' });
+        if (accept?.(sel.dataset.piece, id, sel.dataset.from, false)) onDrop?.(sel.dataset.piece, sel.dataset.from, id, { how: 'tap', x: e.clientX, y: e.clientY });
         else onTapTarget?.(id);
-      } else onTapTarget?.(id);
+      } else onTapTarget?.(id, null, { x: e.clientX, y: e.clientY });
       return;
     }
     if (!a.moved) {
@@ -95,7 +95,7 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
     setSelected(null);
     if (near && accept?.(a.pid, near.id, a.from, false)) {
       a.el.classList.remove('is-lifted'); a.el.style.transition = '';
-      onDrop?.(a.pid, a.from, near.id, { how: 'drag' });
+      onDrop?.(a.pid, a.from, near.id, { how: 'drag', x: e.clientX, y: e.clientY - lift });
       return;
     }
     // let go on nothing: a placed piece goes back to the tray; a tray piece glides home

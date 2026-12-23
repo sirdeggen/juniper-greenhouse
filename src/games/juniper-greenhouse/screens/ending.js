@@ -1,0 +1,97 @@
+// The last morning: dawn through every pane, Juniper and Grandmother Rue at the door, the mended diary, and
+// then the neighbours at the gate. Audrey gives every packet of seed away, in any order; each neighbour answers
+// with their own words. Tap to go on. Nothing is scored.
+import { ENDING, END_CARD, UI } from '../lines.js';
+import { layout } from '../layout.js';
+import { roomScene } from '../scenes/room.js';
+import { person } from '../art/characters.js';
+import { plant } from '../art/plants.js';
+import { P, OFF, f, skyBands, defs } from '../art/paint.js';
+import { packetArt } from '../art/pieces.js';
+import { bayArt } from '../scenes/conservatory.js';
+import { plaque, onPress, ribbon, place, html, pieceEl } from '../ui.js';
+import { createDnd } from '../board.js';
+
+const GUESTS = ['mia', 'hugh', 'olivia', 'luke', 'bella', 'tristan', 'mommy', 'daddy'];
+const GIVE = { mia: 'foxglove', hugh: 'sunflower', olivia: 'fern', luke: 'dandelion', bella: 'bean', tristan: 'lavender', mommy: 'hollyhock', daddy: 'daisy' };
+const SAY = Object.fromEntries(ENDING.filter((l) => l.who !== 'narrator').map((l) => [l.who, l.text]));
+
+export function mount(ctx) {
+  const S = ctx.session; const { w, h } = ctx.size(); const lay = layout(w, h, ctx.insets(), { slots: 0 });
+  const el = document.createElement('div'); el.className = 'screen ending'; ctx.stage.appendChild(el);
+  S.phase = 'ending'; ctx.save();
+  let step = 0; let given = new Set(); const timers = []; const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const landscape = w > h;
+  const rib = ribbon({ x: lay.safe.x0 + 6, y: lay.safe.y0 + (landscape ? 0 : 84), w: lay.safe.x1 - lay.safe.x0 - 12 - (landscape ? 0 : 0), h: landscape ? 72 : 100 });
+  const stage = html('<div class="end-stage"></div>'); el.append(stage, rib.el);
+  rib.el.style.left = `${lay.safe.x0 + (landscape ? 92 : 6)}px`; rib.el.style.width = `${lay.safe.x1 - lay.safe.x0 - (landscape ? 100 : 12)}px`;
+  const ground = h * 0.78;
+  function scene(kind) {
+    const sky = kind === 'dawn' ? 'dawn' : 'gold';
+    stage.innerHTML = `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${defs()}${skyBands(sky, 0, 0, w, ground)}<circle cx="${f(w * 0.78)}" cy="${f(ground * 0.4)}" r="${f(Math.min(w, h) * 0.09)}" fill="${P.goldPale}"/>
+${[0, 1, 2, 3, 4].map((i) => bayArt(i + 1, 3, { x: w * 0.04 + i * (w * 0.92 / 5), y: ground * 0.3, w: w * 0.92 / 5 - 6, h: ground * 0.7 }, { id: `eb${i}`, sky }).svg).join('')}
+<rect x="0" y="${f(ground)}" width="${w}" height="${f(h - ground)}" fill="${P.olive}"/><rect x="0" y="${f(ground)}" width="${w}" height="12" fill="${P.iron}"/>
+<path d="M ${f(w * 0.35)} ${h} L ${f(w * 0.45)} ${f(ground + 10)} H ${f(w * 0.6)} L ${f(w * 0.7)} ${h} Z" fill="${P.goldPale}" opacity=".85"/></svg>`;
+  }
+  const actors = html('<div class="end-actors"></div>'); el.appendChild(actors);
+  const fig = (id, st, x, hh, look = -1) => { const s = hh / 320; const d = html('<div class="actor"></div>'); place(d, { x: x - 30 * s - 100 * s, y: lay.safe.y1 - hh - 10 * s - (landscape ? 0 : 130), w: 260 * s, h: 330 * s }); d.innerHTML = `<svg viewBox="-30 -10 260 330" aria-hidden="true">${person(id, st, look)}</svg>`; d.dataset.who = id; actors.appendChild(d); return d; };
+  const adv = () => { if (step >= 5 || given.size) return; };
+  function narrate(i) { ctx.line(ENDING[i].text); }
+  function phaseA() {
+    scene('dawn'); actors.replaceChildren(); const hh = Math.round(h * 0.34);
+    fig('juniper', 'glad', w * 0.5, hh, -1); fig('rue', 'glad', w * 0.62, hh * 0.95, -1); fig('audrey', 'glad', w * 0.34, hh, 1);
+    ctx.cue('bloom'); narrate(0);
+    el.onclick = null;
+  }
+  const taps = () => { if (step < 4) { step += 1; narrate(step); ctx.cue('note'); if (step === 1) phaseA2(); if (step === 3) phaseA3(); } else if (step === 4) { step = 5; phaseB(); } };
+  function phaseA2() { /* Juniper and her grandmother come up the path */ }
+  function phaseA3() { actors.querySelectorAll('.actor').forEach((a) => a.classList.add('wave')); }
+  const gate = html('<div class="end-gate"></div>'); el.appendChild(gate);
+  let dnd = null;
+  function phaseB() {
+    scene('gold'); actors.replaceChildren(); ctx.line(ENDING[5].text); ctx.cue('bell');
+    const n = GUESTS.length; const hh = Math.round(h * (landscape ? 0.26 : 0.17)); const span = lay.safe.x1 - lay.safe.x0;
+    GUESTS.forEach((g, i) => {
+      const col = i % (landscape ? 8 : 4); const row = landscape ? 0 : Math.floor(i / 4);
+      const x = lay.safe.x0 + (span / (landscape ? 8 : 4)) * (col + 0.5); const hgt = hh * (g === 'mommy' || g === 'daddy' ? 1.12 : 1);
+      const d = fig(g, 'idle', x + 100 * (hgt / 320), hgt, 0); d.style.top = `${parseFloat(d.style.top) - row * (landscape ? 0 : hh * 0.55) - (landscape ? 140 : 40)}px`;
+      const t = html(`<div class="target guest" data-target="${g}" data-r="guest-${g}"></div>`); place(t, { x: parseFloat(d.style.left) + 100 * (hgt / 320) * 0.4, y: parseFloat(d.style.top) + hgt * 0.05, w: hgt * 0.62 + 20, h: hgt }); gate.appendChild(t);
+    });
+    const slot = 84; const per = Math.min(8, Math.floor((lay.safe.x1 - lay.safe.x0 - 120) / (slot + 8)));
+    GUESTS.forEach((g, i) => {
+      const r = { x: lay.safe.x0 + 6 + (i % per) * (slot + 8), y: lay.safe.y1 - slot - Math.floor(i / per) * (slot + 8), w: slot, h: slot };
+      const pc = pieceEl({ id: `pk-${GIVE[g]}`, art: packetArt(GIVE[g], (sp) => plant(sp, { stage: 4 })), rect: r, label: `seed packet, ${GIVE[g]}`, cls: 'packet' }); pc.dataset.r = `packet-${i}`; gate.appendChild(pc);
+    });
+    dnd = createDnd(el, {
+      accept: (pid, tid, from) => from === 'tray' && GUESTS.includes(tid) && !given.has(tid),
+      onDrop: (pid, from, tid) => {
+        given.add(tid); gate.querySelector(`[data-piece="${pid}"]`)?.remove(); ctx.cue('bell');
+        const a = actors.querySelector(`[data-who="${tid}"] svg`); if (a) a.innerHTML = person(tid, 'glad', 0);
+        ctx.line(SAY[tid], { who: tid });
+        if (given.size === GUESTS.length) later(() => { ctx.line(ENDING[14].text); later(() => ctx.line(ENDING[15].text), 3200); later(card, 6800); }, 2800);
+        return true;
+      },
+    });
+  }
+  function card() {
+    S.phase = 'done'; ctx.save(); ctx.cue('chapter');
+    const c = html(`<div class="end-card"><div class="end-in"><p class="c1">${END_CARD[0]}</p><p class="c2">${END_CARD[1]}</p></div></div>`); el.appendChild(c);
+    const b = plaque({ id: 'title', label: UI.toTitle, ic: 'door', rect: { x: Math.round(w / 2 - 70), y: Math.round(h * 0.7), w: 140, h: 96 }, cls: 'big wide' }); b.dataset.r = 'title'; b.style.zIndex = '90'; el.appendChild(b); onPress(b, () => ctx.go('title', {}));
+  }
+  const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home'; el.appendChild(home); onPress(home, () => ctx.home());
+  el.addEventListener('pointerup', (e) => { if (!e.target.closest('.plaque') && !e.target.closest('.piece') && step < 5) taps(); });
+  ctx.prepare(ENDING.slice(0, 6).map((l) => ({ text: l.text, who: l.who })).slice(0, 6));
+  ctx.bed(5); phaseA();
+  void [adv, roomScene, OFF];
+  return {
+    el, ribbon: rib, info: () => ({}),
+    next: () => {
+      const c = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; };
+      if (el.querySelector('[data-r=title]')) return { type: 'tap', label: 'title', from: c(el.querySelector('[data-r=title]')) };
+      if (step < 5) return { type: 'tap', label: 'card', from: { x: Math.round(w / 2), y: Math.round(h * 0.4) } };
+      const pk = el.querySelector('.packet'); const gt = [...el.querySelectorAll('.guest')].find((g) => !given.has(g.dataset.target));
+      return pk && gt ? { type: 'drag', label: 'give', from: c(pk), to: c(gt) } : null;
+    },
+    unmount() { timers.forEach(clearTimeout); dnd?.destroy(); },
+  };
+}

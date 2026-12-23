@@ -20,7 +20,7 @@ export function fairtest(kc) {
   const { p, lay, L } = kc;
   const B = lay.board; const F = lay.frame;
   const sick = p.sick; const sickCm = HEIGHT(sick);
-  const diaryW = Math.min(190, B.w * 0.24); const wideCols = 5; const colW = Math.floor((B.w - 2 * F - 28 - diaryW) / wideCols);
+  const diaryW = Math.min(158, B.w * 0.22); const wideCols = 5; const colW = Math.floor((B.w - 2 * F - 28 - diaryW) / wideCols);
   const x0 = F + 14;
   const potTop = F + 14; const potH = Math.min(210, B.h * 0.4); const pickTop = potTop + potH + 8; const pickH = 64;
   const rulerX = x0 + 4;
@@ -49,15 +49,15 @@ export function fairtest(kc) {
       s += `<g transform="translate(${f(c.x + c.w / 2)} ${f(baseY)})"><g transform="scale(.5)">${pot(54)}</g></g>`;
       const tall = Math.max(8, h * cmPx);
       s += `<g transform="translate(${f(c.x + c.w / 2)} ${f(baseY - 8)})"><path d="M 0 0 V ${-tall}" stroke="${P.olive}" stroke-width="${h >= THRIVES ? 7 : 5}" stroke-linecap="round"/><g transform="translate(0 ${-tall}) scale(.34)">${plant('bean', { stage: stg, posture: h >= THRIVES ? 'happy' : 'pale' })}</g></g>`;
-      if (cm != null && i < 4) s += `<text x="${f(c.x + c.w / 2)}" y="${f(c.y + 18)}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="17" fill="${P.indigo}">${cm} cm</text>`;
-      if (i < 4) s += `<text x="${f(c.x + 14)}" y="${f(c.y + 20)}" font-family="IM Fell English" font-size="22" fill="${P.madder}">${i + 1}</text>`;
+      if (cm != null && i < 4) s += `<text x="${f(c.x + c.w / 2 + 8)}" y="${f(c.y + 20)}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="16" fill="${P.indigo}">${cm} cm</text>`;
+      if (i < 4) s += ` <text x="${f(c.x + 8)}" y="${f(c.y + 20)}" font-family="IM Fell English" font-size="20" fill="${P.madder}">${i + 1}</text>`;
       if (i === 4) s += `<text x="${f(c.x + c.w / 2)}" y="${f(c.y + 18)}" text-anchor="middle" font-family="IM Fell English" font-size="22" fill="${P.madder}">${cm != null && dayDone ? `${cm} cm` : '5'}</text>`;
       if (i < 4 && kc.placed.week > 0 && st) { const fr = fairness(i); s += `<g transform="translate(${f(c.x + c.w - 22)} ${f(c.y + c.h - 40)})"><circle r="13" fill="${fr === 'fair' ? P.olive : P.rust}" stroke="${P.ink}" stroke-width="2"/>${fr === 'fair' ? `<path d="M -6 0 l 4 5 l 8 -9" stroke="${P.cream}" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<path d="M -6 -3 h 12 M -6 3 h 12" stroke="${P.cream}" stroke-width="3" stroke-linecap="round"/>`}</g>`; }
     }
     // the sick bean for comparison: a ghost line at its height
     s += `<path d="M ${x0 + 22} ${f(potTop + potH - 22 - sickCm * cmPx)} H ${x0 + 22 + 5 * colW}" stroke="${P.madder}" stroke-width="2" stroke-dasharray="2 6" opacity=".8"/>`;
     // the diary: what did we find?
-    s += `<rect x="${diaryX - 4}" y="${F + 8}" width="${diaryW + 8}" height="${B.h - 2 * F - 16}" fill="${P.sage}" opacity=".5"/><text x="${f(diaryX)}" y="${F + 34}" font-family="IM Fell English" font-size="22" fill="${P.indigo}">${UI.pinAsk}</text>`;
+    s += `<rect x="${diaryX - 4}" y="${F + 8}" width="${diaryW + 8}" height="${B.h - 2 * F - 16}" fill="${P.sage}" opacity=".5"/><text x="${f(diaryX)}" y="${F + 34}" font-family="IM Fell English" font-size="19" fill="${P.indigo}">${UI.pinAsk}</text>`;
     return s;
   }
   const layer = () => kc.stagePieces;

@@ -16,8 +16,14 @@ import * as confirmScreen from './screens/confirm.js';
 import * as openingScreen from './screens/opening.js';
 import * as chapterScreen from './screens/chapter.js';
 import * as restScreen from './screens/rest.js';
+import * as diaryScreen from './screens/diary.js';
+import * as grownupsScreen from './screens/grownups.js';
+import * as patternScreen from './screens/pattern.js';
+import * as wallScreen from './screens/wall.js';
+import * as choiceScreen from './screens/choice.js';
+import * as endingScreen from './screens/ending.js';
 
-const SCREENS = { title: titleScreen, puzzle: puzzleScreen, confirm: confirmScreen, opening: openingScreen, chapter: chapterScreen, rest: restScreen };
+const SCREENS = { title: titleScreen, puzzle: puzzleScreen, confirm: confirmScreen, opening: openingScreen, chapter: chapterScreen, rest: restScreen, diary: diaryScreen, grownups: grownupsScreen, pattern: patternScreen, wall: wallScreen, choice: choiceScreen, ending: endingScreen };
 export function registerScreens(map) { Object.assign(SCREENS, map); }
 
 const WIPE_MS = 450;

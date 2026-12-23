@@ -30,6 +30,7 @@ export function freshSession() {
     rested: { 1: false, 2: false, 3: false, 4: false, 5: false },
     prints: [],
     hung: -1,
+    draft: null,
     settings: { voice: true, sound: true },
     legacy: { sold: { sunflower: 0, tomato: 0, fern: 0, cactus: 0 } },
   };
@@ -75,6 +76,7 @@ export function parseSave(text) {
   }
   if (data.v !== VERSION) return out;
 
+  out.draft = cleanPrint(data.draft);
   const st = plain(data.settings) || {};
   out.settings = { voice: st.voice !== false, sound: st.sound !== false };
   out.legacy = { sold: cleanSold(plain(data.legacy)?.sold) };

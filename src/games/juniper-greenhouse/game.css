@@ -150,3 +150,34 @@
 .gh .choice { position: absolute; inset: 0; z-index: 55; background: rgba(14, 26, 48, .45); }
 .gh .bees .bee { animation: gh-circle 9s linear infinite; } .gh .bees .b1 { animation-delay: -3s; } .gh .bees .b2 { animation-delay: -6s; }
 @keyframes gh-circle { 0% { transform: translate(0, 0); } 25% { transform: translate(14px, -10px); } 50% { transform: translate(0, -18px); } 75% { transform: translate(-14px, -8px); } 100% { transform: translate(0, 0); } }
+
+/* diary and the grown-ups page */
+.gh .book { position: absolute; z-index: 5; display: flex; background: var(--madder-dk); border: 6px solid var(--iron); box-shadow: 0 0 0 3px var(--gold), 9px 10px 0 rgba(10, 18, 34, .5); padding: 14px; gap: 6px; }
+.gh .book .pg { flex: 1; background: var(--cream); background-image: var(--grain); color: var(--indigo); padding: 18px 22px; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.gh .book.single { flex-direction: column; } .gh .book.single .pg.right { flex: 1; padding-top: 6px; } .gh .book.single .pg.left { flex: none; padding-bottom: 0; }
+.gh .book .pressed svg, .gh .book .portrait svg { width: 100%; height: 100%; display: block; } .gh .book .portrait { display: flex; justify-content: center; border: 4px solid var(--iron); background: var(--sage); }
+.gh .book .num { font: 400 22px/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
+.gh .book .margin { font: italic 400 30px/1.2 var(--display); margin: 0 0 12px; cursor: pointer; } .gh .book .margin.dim { opacity: .6; }
+.gh .book .fact { font: 400 19px/1.3 var(--text); color: var(--olive-dk); margin: 0 0 8px; } .gh .book .letter p { font: italic 400 26px/1.25 var(--display); margin: 0 0 8px; } .gh .book .letter p.sal { color: var(--madder); }
+.gh .book .card1 { font: 400 32px/1.1 var(--display); color: var(--madder); margin: 18px 0 4px; } .gh .book .card2 { font: 400 40px/1.1 var(--display); margin: 0; }
+.gh .book .found { margin: 0 0 8px; padding-left: 22px; font: 700 19px/1.5 var(--text); } .gh .book .stub { background: #cfc7b0; position: relative; } .gh .book .torn { position: absolute; right: 0; top: 0; bottom: 0; width: 16px; background: var(--cream); clip-path: polygon(100% 0, 0 6%, 70% 14%, 10% 24%, 80% 34%, 0 46%, 60% 58%, 10% 70%, 90% 82%, 20% 92%, 100% 100%); }
+.gh .book .endpapers { margin-top: 6px; font: 700 15px/1 var(--text); color: var(--olive-dk); display: flex; align-items: flex-end; gap: 4px; flex-wrap: wrap; } .gh .book .endpapers span { width: 100%; } .gh .book .endpapers svg { width: 44px; height: 50px; }
+.gh .book .visitslot { margin-top: auto; position: relative; height: 100px; } .gh .plaque.inpage { position: relative !important; left: 0 !important; top: 0 !important; }
+.gh .pagecount { position: absolute; z-index: 20; text-align: center; font: 700 18px/30px var(--text); color: var(--cream); }
+.gh .gu-page { position: absolute; z-index: 5; background: var(--cream); background-image: var(--grain); color: var(--indigo); padding: 26px 32px; border: 5px solid var(--iron); box-shadow: 8px 9px 0 rgba(10, 18, 34, .5); overflow: hidden; }
+.gh .gu-page h2 { font: 400 40px/1.1 var(--display); margin: 0 0 14px; color: var(--madder); } .gh .gu-page p { font: 400 20px/1.4 var(--text); margin: 0 0 12px; } .gh .gu-page p.small { font-size: 16px; color: var(--olive-dk); }
+
+/* pattern table and wall */
+.gh .cloth { position: absolute; z-index: 6; border: 6px solid var(--iron); box-shadow: 0 0 0 3px var(--gold), 8px 9px 0 rgba(10, 18, 34, .5); overflow: hidden; } .gh .cloth svg { display: block; }
+.gh .cloth-layer { position: absolute; inset: 0; z-index: 7; pointer-events: none; } .gh .motif { position: absolute; pointer-events: auto; border-radius: 50%; } .gh .motif.sel { outline: 3px dashed var(--gold-pale); }
+.gh .motif-tab { position: absolute; display: flex; pointer-events: auto; } .gh .rtool.tabbtn { position: absolute; top: 0; }
+.gh .piece.block { background: transparent; } .gh .swatch { position: absolute; z-index: 20; border: 4px solid var(--iron); box-shadow: 0 0 0 2px var(--cream), 3px 4px 0 rgba(10, 18, 34, .5); } .gh .swatch.on { outline: 4px solid var(--gold-pale); outline-offset: 3px; }
+.gh .wall-grid, .gh .wall-bar { position: absolute; inset: 0; z-index: 8; pointer-events: none; } .gh .wall-grid > *, .gh .wall-bar > * { pointer-events: auto; }
+.gh .strip { position: absolute; background: rgba(14, 26, 48, .5); border: 4px solid var(--iron); } .gh .strip.has { background: var(--cream); } .gh .strip svg { display: block; } .gh .strip.sel { outline: 4px solid var(--gold-pale); outline-offset: 3px; } .gh .strip.hung { box-shadow: 0 0 0 3px var(--gold); }
+
+/* ending and choices */
+.gh .end-stage, .gh .end-actors, .gh .end-gate, .gh .choice-art, .gh .choice-bar { position: absolute; inset: 0; } .gh .end-stage .room, .gh .choice-art svg { position: absolute; inset: 0; }
+.gh .end-gate .guest { z-index: 12; } .gh .end-gate .packet { z-index: 30; } .gh .end-actors .actor { z-index: 10; } .gh .actor.wave { animation: gh-bob 1.2s ease-in-out infinite; }
+.gh .end-card { position: absolute; inset: 0; z-index: 80; background: rgba(14, 26, 48, .86); display: flex; align-items: center; justify-content: center; animation: gh-fade-in 900ms both; }
+.gh .end-in { background: var(--cream); background-image: var(--grain); color: var(--indigo); border: 6px solid var(--iron); box-shadow: 0 0 0 3px var(--gold), 9px 10px 0 rgba(10, 18, 34, .5); padding: 36px 56px; text-align: center; margin-bottom: 120px; }
+.gh .end-in .c1 { font: 400 34px/1.1 var(--display); color: var(--madder); margin: 0 0 8px; } .gh .end-in .c2 { font: 400 64px/1.1 var(--display); margin: 0; }

@@ -20,7 +20,7 @@
 .gh .plaque { position: absolute; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: var(--cream); font: 700 16px/1 var(--text); letter-spacing: .01em; padding: 0 0 7px; transition: transform 100ms; }
 .gh .plaque .pl-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gh .plaque .ic { position: relative; width: 36px; height: 36px; margin-bottom: 4px; flex: none; }
-.gh .plaque .pl-sub { position: relative; font: 700 15px/1 var(--text); color: var(--gold-pale); margin-top: 3px; white-space: nowrap; }
+.gh .plaque .pl-sub { position: relative; font: 700 16px/1 var(--text); color: var(--gold-pale); margin-top: 3px; white-space: nowrap; }
 .gh .plaque .pl-word { position: relative; white-space: nowrap; text-align: center; line-height: 1.05; }
 .gh .plaque:active, .gh .plaque.is-down { transform: translate(3px, 3px); }
 .gh .plaque[disabled], .gh .plaque.is-off { opacity: .55; pointer-events: none; }
@@ -208,3 +208,4 @@
 @keyframes gh-shift { 0%, 100% { translate: -2px 0; } 50% { translate: 3px 0; } }
 @keyframes gh-hop { 0% { translate: 0 0; } 35% { translate: 0 -18px; } 70% { translate: 0 0; } 82% { translate: 0 -5px; } 100% { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .gh .actor.audrey .head, .gh .actor.audrey .fig-idle, .gh .actor.hop { animation: none; } }
+.gh .choice-pic { position: absolute; inset: 0; pointer-events: none; } .gh .choice-pic svg { position: absolute; inset: 0; }

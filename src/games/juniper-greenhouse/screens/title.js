@@ -15,8 +15,6 @@ export function mount(ctx) {
   const S = ctx.session; const { w, h } = ctx.size(); const ins = ctx.insets();
   const lay = layout(w, h, ins, { slots: 0 });
   const el = document.createElement('div'); el.className = 'screen title'; ctx.stage.appendChild(el);
-  const scene = titleScene(w, h, { print: S.hung >= 0 ? S.prints[S.hung] : null });
-  el.insertAdjacentHTML('beforeend', scene.svg);
 
   // the buttons: the main door plaque with where she was written on it, the small ones in rows under it
   const items = [];
@@ -30,12 +28,12 @@ export function mount(ctx) {
   small.push({ id: 'freePlay', label: UI.freePlay, ic: 'ink', act: () => ctx.go('pattern', {}) });
   const main = { id: started ? 'continue' : 'begin', label: started ? UI.cont : UI.begin, sub: started ? whereLine(S) : null, ic: 'door', primary: true, act: () => (started ? doContinue() : doBegin()) };
   const gap = 12; const maxW = lay.safe.x1 - lay.safe.x0;
-  const placed = []; let y = lay.safe.y1;
-  const rowTotal = (started ? 200 : 168) + 128 * small.length + gap * small.length;
+  const placed = []; let y = lay.safe.y1 - 14; // the row stands a little off the frame, on a calm strip of tile
+  const rowTotal = (started ? 252 : 168) + 128 * small.length + gap * small.length;
   if (rowTotal <= maxW) {
     // one row: small, main, small (the main one in the middle), wrapping to two rows when the screen is narrow
     const order = [...small.slice(0, Math.ceil(small.length / 2)), main, ...small.slice(Math.ceil(small.length / 2))];
-    const mw = started ? 200 : 168; const mh = started ? 118 : 108;
+    const mw = started ? 252 : 168; const mh = started ? 118 : 108;
     const row = order.map((it) => ({ it, w: it.primary ? mw : 128, h: it.primary ? mh : 84 }));
     const tot = row.reduce((a2, r) => a2 + r.w, 0) + gap * (row.length - 1);
     let x = (w - tot) / 2; const top = y - mh;
@@ -54,6 +52,8 @@ export function mount(ctx) {
     }
   }
   const rowTop = y + gap;
+  const scene = titleScene(w, h, { print: S.hung >= 0 ? S.prints[S.hung] : null, band: Math.round(h - rowTop + 16) });
+  el.insertAdjacentHTML('afterbegin', scene.svg);
   void items;
   for (const { it, rect } of placed) {
     const b = plaque({ id: it.id, label: it.label, sub: it.sub, aria: it.aria || it.label, ic: it.ic, rect, cls: it.primary ? 'big primary' : 'wide' });
@@ -62,7 +62,7 @@ export function mount(ctx) {
 
   // Audrey with the key, and Sorrel. On a wide screen they stand on the lawn at the side; on a phone they stand
   // in front of the doors, so that neither of them touches the sign.
-  const feet = narrow ? scene.lawnY + h * 0.07 : Math.min(rowTop + 6, h - lay.safe.y0 * 0.2);
+  const feet = narrow ? scene.lawnY + h * 0.07 : rowTop - 24;
   const ah = Math.round(h * (landscape ? 0.36 : narrow ? 0.19 : 0.3)); const aw = ah * 0.625;
   const ax = landscape ? scene.cx - w * 0.3 - aw / 2 : narrow ? scene.cx - aw - 4 : lay.safe.x0 + 8;
   const s = ah / 320;

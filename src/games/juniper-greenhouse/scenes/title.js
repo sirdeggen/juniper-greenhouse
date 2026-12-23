@@ -61,7 +61,7 @@ ${[[x + 14, y + 14], [x + w - 14, y + 14], [x + 14, y + h - 14], [x + w - 14, y 
 <text x="${f(cx)}" y="${f(y + h * 0.84)}" text-anchor="middle" font-family="IM Fell English, Georgia, serif" font-size="${f(fs)}" fill="${P.cream}">${line2}</text></g>`;
 }
 
-export function titleScene(w, h, { print = null } = {}) {
+export function titleScene(w, h, { print = null, band = 0 } = {}) {
   const landscape = w > h; const narrow = !landscape; const rnd = rng(5); // any portrait screen: the house sits higher and the buttons take the lawn
   const cx = w / 2;
   const baseY = landscape ? h * 0.82 : narrow ? h * 0.5 : h * 0.76;
@@ -90,7 +90,7 @@ ${doors(cx, baseY - doorH, landscape ? w * 0.13 : w * 0.2, doorH - 4)}
 <path d="M ${f(cx - hallW * 0.2)} ${f(baseY - 4)} H ${f(cx + hallW * 0.2)} V ${f(baseY + 8)} H ${f(cx - hallW * 0.2)} Z" fill="${P.cream}" stroke="${K}" stroke-width="2.4"/>`;
 
   const lawnY = baseY;
-  const lawn = morrisGround(w, h, lawnY, { print, path: { cx, topW: w * 0.14, botW: w * (narrow ? 0.5 : 0.44) }, seed: 7 });
+  const lawn = morrisGround(w, h, lawnY, { print, path: { cx, topW: w * 0.14, botW: w * (narrow ? 0.5 : 0.44) }, seed: 7, band });
   const corners = `${acanthusSpray(-10, h + 10, w * 0.26, -62, 'oliveDk')}${acanthusSpray(w + 10, h + 10, w * 0.26, 242, 'oliveDk', true)}${acanthus(-6, h * 0.1, w * 0.18, 40, 'oliveDk')}${acanthus(w + 6, h * 0.1, w * 0.18, 140, 'oliveDk', { flip: true })}`;
   const signSvg = sign(cx, signY, sw, sh, 'Juniper’s', 'Greenhouse');
   const thrush = bird(cx + sw * 0.34, signY - 12, 0.9, false);

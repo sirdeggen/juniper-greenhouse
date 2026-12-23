@@ -25,9 +25,9 @@ export const PHONE_VIEW = [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }]
 /** A phone on its side: too short for the full frame, so the frame is rebuilt rather than cut. */
 export const COMPACT_H = 520;
 export const isCompact = (w, h) => w > h && h < COMPACT_H;
-export const C_PLAQUE = 56; export const C_GAP = 8;
+export const C_PLAQUE = 56; export const C_GAP = 6;
 /** The ribbon of a phone on its side: two lines of 24 px when the window is wide enough, else three. */
-export const ribbonHeight = (w) => (w >= 800 ? 68 : 90);
+export const ribbonHeight = (w) => (w >= 800 ? 58 : 90);
 /** The ten window shapes every screen is checked at (the studio's list). */
 export const SHAPES = [[1024, 768], [768, 1024], [1180, 820], [1440, 900], [1920, 1080], [2560, 1080], [600, 1400], [390, 844], [844, 390], [667, 375]];
 
@@ -133,7 +133,9 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
  * board takes the middle at full height. Audrey's portrait stands under the tray when there is room for it.
  */
 function compactLayout(out, S, slots) {
-  const { x0, y0, x1, y1 } = out.safe; const G = C_GAP; const P = C_PLAQUE; const w = out.w;
+  const G = C_GAP; const P = C_PLAQUE; const w = out.w;
+  // a short window has no room for margins: 6 px all round
+  const x0 = S.left + G; const y0 = S.top + G; const x1 = w - S.right - G; const y1 = out.h - S.bottom - G; out.safe = { x0, y0, x1, y1 };
   out.compact = true;
   out.home = r(x0, y0, P, P); out.diary = r(x1 - P, y0, P, P); out.sound = r(x1 - 2 * P - G, y0, P, P); out.voice = r(x1 - 3 * P - 2 * G, y0, P, P);
   const rx0 = x0 + P + G; const RH = ribbonHeight(w); out.ribbon = r(rx0, y0, x1 - 3 * P - 2 * G - G - rx0, RH);
@@ -158,7 +160,7 @@ function compactLayout(out, S, slots) {
   out.sorrel = r(x0, y1 - 8, 8, 8);
   const bx0 = x0 + Math.max(trayW, out.hideAudrey ? 0 : ab + 6) + (tray || !out.hideAudrey ? G : 0);
   out.board = r(bx0, top, colX1 - bx0, y1 - top);
-  out.frame = 12;
+  out.frame = 6; // the iron frame is thin on a short window: the board needs every pixel
   return out;
 }
 

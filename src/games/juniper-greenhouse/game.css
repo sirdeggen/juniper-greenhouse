@@ -219,7 +219,7 @@
 .gh.compact .plaque .ic, .gh.compact .plaque.big .ic { width: 26px; height: 26px; margin-bottom: 2px; }
 .gh.compact .plaque .pl-word, .gh.compact .plaque.wide .pl-word, .gh.compact .plaque .pl-sub { font-size: 15px; }
 .gh.compact .plaque.primary { font-size: 17px; } .gh.compact .plaque.primary .pl-word { font-size: 17px; }
-.gh.compact .ribbon .rb-in { font-size: 24px; line-height: 1.1; padding: 1px 34px; }
+.gh.compact .ribbon .rb-in { font-size: 24px; line-height: 1.02; padding: 0 34px; margin: 2px 3px; }
 .gh.slim .ribbon .rb-in { font-size: 24px; line-height: 1.1; padding: 1px 26px; }
 
 /* the diary of a phone on its side: a slimmer book, the page's plaque stands in the bar */

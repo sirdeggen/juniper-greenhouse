@@ -11,11 +11,12 @@ import { centre } from '../screens/puzzle.js';
 export function tongues(kc) {
   const { p, lay, L } = kc;
   const B = lay.board; const F = lay.frame; const narrow = B.w < 520;
-  const rowH = (B.h - 2 * F - 24) / 4; const tok = Math.max(64, Math.min(rowH - (narrow ? 26 : 12), 98, B.w * 0.16));
+  const cmp = lay.compact; const top0 = cmp ? 4 : 12; // a phone on its side has no height to spare
+  const rowH = (B.h - 2 * F - 2 * top0) / 4; const tok = Math.max(cmp ? 56 : 64, Math.min(rowH - (narrow ? 26 : 12), 98, B.w * 0.16));
   // the two columns stand close, with room between them for a visitor to sit beside its flower
   const lx = F + Math.round(B.w * 0.06); const rx = Math.round(B.w * (narrow ? 0.56 : 0.54));
-  const home = (i) => ({ x: lx, y: F + 12 + i * rowH + (rowH - tok - (narrow ? 20 : 0)) / 2, w: tok, h: tok });
-  const fl = (j) => ({ x: rx, y: F + 12 + j * rowH + (rowH - tok) / 2, w: tok * 1.2, h: tok });
+  const home = (i) => ({ x: lx, y: F + top0 + i * rowH + (rowH - tok - (narrow ? 20 : 0)) / 2, w: tok, h: tok });
+  const fl = (j) => ({ x: rx, y: F + top0 + j * rowH + (rowH - tok) / 2, w: tok * 1.2, h: tok });
   const beside = (j) => ({ x: fl(j).x - tok * 1.3, y: fl(j).y, w: tok, h: tok });
   const pxmm = Math.max(1.4, Math.min(2.2, (rowH - ((rowH - tok) / 2 + tok * 0.42) - 8) / 30));
   const lab = (x, y, t, anchor = 'start') => `<text x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" font-family="Andika" font-weight="700" font-size="20" fill="${P.indigo}" stroke="${P.cream}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${t}</text>`;

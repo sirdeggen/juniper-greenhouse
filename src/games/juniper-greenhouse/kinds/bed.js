@@ -24,13 +24,15 @@ export function bed(kc) {
   const hours = p.hours || []; const barrels = p.barrels || [];
   const beams = hours.flat();
   const hasL = beams.some((b) => b.dir === 1); const hasT = beams.some((b) => b.dir === 2); const hasE = beams.some((b) => b.dir === 3);
-  const extraL = (hasL || barrels.length) ? 1.1 : 0.25; const extraR = hasE ? 0.9 : 0.25; const extraT = hasT ? 0.8 : 0.1;
-  const tool = (hours.length > 1 || p.joint) ? 64 + 8 : 0;
+  // a phone on its side: thin margins, and the tools stand in a column beside the grid, not in a row above it
+  const cmp = lay.compact;
+  const extraL = (hasL || barrels.length) ? (cmp ? 0.6 : 1.1) : (cmp ? 0.15 : 0.25); const extraR = hasE ? (cmp ? 0.5 : 0.9) : (cmp ? 0.15 : 0.25); const extraT = hasT ? (cmp ? 0.25 : 0.8) : (cmp ? 0.05 : 0.1);
+  const hasTools = hours.length > 1 || p.joint; const tool = hasTools && !cmp ? 64 + 8 : 0; const toolW = hasTools && cmp ? 64 : 0; const PAD = cmp ? 2 : 6;
   const F = lay.frame; const B = lay.board;
-  const aw = B.w - 2 * F - 12; const ah = B.h - 2 * F - 12 - tool;
+  const aw = B.w - 2 * F - 2 * PAD - toolW; const ah = B.h - 2 * F - 2 * PAD - tool;
   const cell = Math.floor(Math.min(aw / (g.cols + extraL + extraR), ah / (g.rows + extraT), 112));
-  const gx = Math.round(F + 6 + (aw - cell * (g.cols + extraL + extraR)) / 2 + cell * extraL);
-  const gy = Math.round(F + 6 + tool + (ah - cell * (g.rows + extraT)) / 2 + cell * extraT);
+  const gx = Math.round(F + PAD + toolW + (aw - cell * (g.cols + extraL + extraR)) / 2 + cell * extraL);
+  const gy = Math.round(F + PAD + tool + (ah - cell * (g.rows + extraT)) / 2 + cell * extraT);
   const cellRect = (c, r) => ({ x: gx + c * cell, y: gy + r * cell, w: cell, h: cell });
   const cx = (c) => gx + (c + 0.5) * cell; const cy = (r) => gy + (r + 0.5) * cell;
   let focus = 'all'; let layerOnly = null; let dayDone = false;
@@ -138,7 +140,7 @@ export function bed(kc) {
         const pc = kc.placed[k];
         if (pc) {
           const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`;
-          place(e, { x: R.x + 3, y: R.y + 3, w: R.w - 6, h: R.h - 6 }); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${pc.kind} ${pc.o || ''}`);
+          place(e, cmp ? { x: R.x, y: R.y, w: R.w, h: R.h } : { x: R.x + 3, y: R.y + 3, w: R.w - 6, h: R.h - 6 }); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${pc.kind} ${pc.o || ''}`);
           e.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${bedPiece(pc.kind, pc.o)}</svg>`; layer.appendChild(e);
         }
       }
@@ -180,7 +182,7 @@ export function bed(kc) {
   const tools = document.createElement('div'); tools.className = 'bed-tools'; kc.host.appendChild(tools);
   function toolbar() {
     tools.replaceChildren();
-    const mk = (id, ic, label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = `rtool${on ? ' on' : ''}`; b.dataset.r = id; b.setAttribute('aria-label', label); b.innerHTML = `${icon(ic)}`; b.style.left = `${tools.children.length * 72 + F + 6}px`; b.style.top = `${F + 4}px`; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); fn(); }); tools.appendChild(b); };
+    const mk = (id, ic, label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = `rtool${on ? ' on' : ''}`; b.dataset.r = id; b.setAttribute('aria-label', label); b.innerHTML = `${icon(ic)}`; if (cmp) { b.style.width = '56px'; b.style.height = '56px'; b.style.left = `${F + 4}px`; b.style.top = `${F + 4 + tools.children.length * 64}px`; } else { b.style.left = `${tools.children.length * 72 + F + 6}px`; b.style.top = `${F + 4}px`; } b.addEventListener('pointerdown', (e) => { e.stopPropagation(); fn(); }); tools.appendChild(b); };
     if (hours.length > 1) {
       ['morning', 'noon', 'evening'].forEach((n, i) => mk(`hour-${i}`, ['hourA', 'hourB', 'hourC'][i], n, focus === i, () => { focus = focus === i ? 'all' : i; kc.say(L.place.hour, undefined); render(); kc.cue('mirrorBeam'); }));
       mk('hour-all', 'sunAll', 'all three hours', focus === 'all', () => { focus = 'all'; render(); });

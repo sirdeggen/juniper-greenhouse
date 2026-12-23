@@ -20,10 +20,12 @@ export function bloom(kc) {
   const g = p.g || (p.g = parseGrid(p.grid)); const m = meadowFor(p);
   const beams = p.hours.flat();
   const hasT = beams.some((b) => b.dir === 2);
-  const F = lay.frame; const B = lay.board; const tool = 64 + 10;
-  const aw = B.w - 2 * F - 12; const ah = B.h - 2 * F - 12 - tool;
-  const cell = Math.floor(Math.min(aw / (g.cols + 0.9), ah / (g.rows + (hasT ? 0.8 : 0.1)), 108));
-  const gx = Math.round(F + 6 + (aw - cell * (g.cols + 0.9)) / 2 + cell * 0.9); const gy = Math.round(F + 6 + tool + (ah - cell * (g.rows + (hasT ? 0.8 : 0.1))) / 2 + (hasT ? cell * 0.8 : 0));
+  // a phone on its side: thin margins, and the visitors' chooser stands in a column beside the grid
+  const cmp = lay.compact; const F = lay.frame; const B = lay.board; const tool = cmp ? 0 : 64 + 10; const toolW = cmp ? 64 : 0; const PAD = cmp ? 2 : 6;
+  const eL = cmp ? 0.55 : 0.9; const eT = hasT ? (cmp ? 0.25 : 0.8) : (cmp ? 0.05 : 0.1);
+  const aw = B.w - 2 * F - 2 * PAD - toolW; const ah = B.h - 2 * F - 2 * PAD - tool;
+  const cell = Math.floor(Math.min(aw / (g.cols + eL), ah / (g.rows + eT), 108));
+  const gx = Math.round(F + PAD + toolW + (aw - cell * (g.cols + eL)) / 2 + cell * eL); const gy = Math.round(F + PAD + tool + (ah - cell * (g.rows + eT)) / 2 + cell * eT);
   const cellRect = (c, r) => ({ x: gx + c * cell, y: gy + r * cell, w: cell, h: cell });
   const cx = (c) => gx + (c + 0.5) * cell; const cy = (r) => gy + (r + 0.5) * cell;
   let who = 'bee'; let flyer = null;
@@ -71,7 +73,7 @@ export function bloom(kc) {
       if (ch === '.') {
         const t = document.createElement('div'); t.className = 'target'; t.dataset.target = k; place(t, q); layer.appendChild(t);
         const pc = kc.placed.pieces[k];
-        if (pc) { const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`; place(e, { x: q.x + 3, y: q.y + 3, w: q.w - 6, h: q.h - 6 }); e.innerHTML = `<svg viewBox="0 0 100 100">${bedPiece(pc.kind, pc.o)}</svg>`; layer.appendChild(e); }
+        if (pc) { const e = document.createElement('div'); e.className = 'piece placed'; e.dataset.piece = k; e.dataset.from = k; e.dataset.r = `cell-${k}`; place(e, cmp ? q : { x: q.x + 3, y: q.y + 3, w: q.w - 6, h: q.h - 6 }); e.innerHTML = `<svg viewBox="0 0 100 100">${bedPiece(pc.kind, pc.o)}</svg>`; layer.appendChild(e); }
       } else if (m.flowers[k]) { const t = document.createElement('div'); t.className = 'target'; t.dataset.target = k; t.dataset.r = `flower-${k}`; place(t, q); layer.appendChild(t); }
     }
     if (flyer) { const e = document.createElement('div'); e.className = 'piece bee-fly'; place(e, flyer.rect); e.innerHTML = medallion(flyer.v); layer.appendChild(e); }
@@ -80,7 +82,7 @@ export function bloom(kc) {
     tl.replaceChildren();
     p.offered.forEach((v, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = `rtool medalbtn${who === v ? ' on' : ''}`; b.dataset.r = `who-${v}`; b.setAttribute('aria-label', `route for the ${v}`);
-      b.style.left = `${F + 6 + i * 76}px`; b.style.top = `${F + 4}px`; b.innerHTML = medallion(v);
+      if (cmp) { b.style.width = '56px'; b.style.height = '56px'; b.style.left = `${F + 4}px`; b.style.top = `${F + 4 + i * 64}px`; } else { b.style.left = `${F + 6 + i * 76}px`; b.style.top = `${F + 4}px`; } b.innerHTML = medallion(v);
       b.addEventListener('pointerdown', (e) => { e.stopPropagation(); who = v; render(); kc.cue('note'); });
       tl.appendChild(b);
     });

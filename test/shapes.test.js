@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layout, traySlots, isCompact, SHAPES } from '../src/games/juniper-greenhouse/layout.js';
-import { patternLayout, wallLayout, overlaps } from '../src/games/juniper-greenhouse/screenlayout.js';
+import { patternLayout, wallLayout, diaryLayout, chapterLayout, CARD, packHits, overlaps } from '../src/games/juniper-greenhouse/screenlayout.js';
 
 // The studio's ten window shapes, with the safe areas a home-screen iPad or phone has.
 const SAFE = (w, h) => (h > w ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 44, bottom: 21, left: 44 });
@@ -60,5 +60,39 @@ test('the Pattern Wall: twelve strips of at least 60 px (56 on a phone on its si
     const names = Object.keys(items);
     for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!overlaps(items[names[i]], items[names[j]]), `${tag}: ${names[i]} covers ${names[j]}`);
     assert.equal(W.strips.length, 12);
+  }
+});
+
+test('a chapter card: the sign never reaches the Go plaque, Home or the ribbon', () => {
+  for (const [w, h, ins] of WITH) for (let ch = 1; ch <= 5; ch++) {
+    const lay = layout(w, h, ins, { slots: 0 }); const C = chapterLayout(lay, CARD[ch - 1], ch); const tag = `${w}x${h} chapter ${ch}`;
+    const items = { home: lay.home, sign: C.sign, go: C.go, ribbon: C.ribbon };
+    for (const [n, r] of Object.entries(items)) assert.ok(whole(r, w, h - (ins.bottom || 0)), `${tag}: ${n} leaves the window ${JSON.stringify(r)}`);
+    assert.ok(C.go.w >= min(lay) && C.go.h >= min(lay), `${tag}: Go is too small`);
+    const names = Object.keys(items);
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!overlaps(items[names[i]], items[names[j]]), `${tag}: ${names[i]} covers ${names[j]}`);
+  }
+});
+
+test('the seed diary: the book, the arrows and the page plaque are whole and clear of each other', () => {
+  for (const [w, h, ins] of WITH) {
+    const lay = layout(w, h, ins, { slots: 0 }); const D = diaryLayout(lay); const tag = `${w}x${h}`;
+    const items = { home: lay.home, bk: D.bk, book: D.book, prev: D.prev, next: D.next };
+    if (D.page) items.page = D.page;
+    for (const [n, r] of Object.entries(items)) { assert.ok(whole(r, w, h - (ins.bottom || 0)), `${tag}: ${n} leaves the window ${JSON.stringify(r)}`); if (n !== 'book') assert.ok(r.w >= min(lay) && r.h >= min(lay), `${tag}: ${n} too small`); }
+    const names = Object.keys(items);
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!overlaps(items[names[i]], items[names[j]]), `${tag}: ${names[i]} covers ${names[j]}`);
+    assert.ok(D.book.w >= 300 && D.book.h >= 200, `${tag}: the book is too small`);
+  }
+});
+
+test('hits for the things in a picture are big enough, whole and never cover each other', () => {
+  for (const [bw, bh, n] of [[367, 183, 9], [339, 169, 9], [220, 360, 9], [150, 300, 6], [560, 90, 8]]) for (const min of [56, 60]) {
+    const items = Array.from({ length: n }, (_, i) => ({ x: 100 + i * 18, y: 120 + (i % 3) * 20, w: 40, h: 90 }));
+    const out = packHits(items, { x: 100, y: 100, w: bw, h: bh }, min);
+    out.forEach((a, i) => {
+      assert.ok(a.w >= min && a.h >= min && a.x >= 100 && a.y >= 100 && a.x + a.w <= 100 + bw && a.y + a.h <= 100 + bh, `${bw}x${bh} n ${n}: hit ${i} ${JSON.stringify(a)}`);
+      out.forEach((b, j) => { if (j > i) assert.ok(!overlaps(a, b), `${bw}x${bh} n ${n}: hit ${i} covers hit ${j}`); });
+    });
   }
 });

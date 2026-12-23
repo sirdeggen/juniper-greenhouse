@@ -138,3 +138,37 @@ export function packHits(items, bounds, min = 60) {
   }
   return out;
 }
+
+// Five cards, five compositions: where the sign hangs, which side Audrey stands, and what she is doing.
+export const CARD = [
+  { sx: 0.5, sy: 0.17, side: 'left', pose: 'wave', prop: null },
+  { sx: 0.64, sy: 0.27, side: 'left', pose: 'point', prop: null },
+  { sx: 0.5, sy: 0.36, side: 'right', pose: 'hold', prop: 'can' },
+  { sx: 0.4, sy: 0.2, side: 'right', pose: 'reach', prop: null },
+  { sx: 0.5, sy: 0.14, side: 'left', pose: 'thinking', prop: null },
+];
+
+/**
+ * A chapter card: the hanging sign, Audrey's side, the ribbon along the foot and the Go plaque above it. The sign never reaches
+ * the Go plaque; on a phone on its side it is a low plate across the top between Home and the corner.
+ */
+export function chapterLayout(lay, cfg, chapter) {
+  const { w, h, safe } = lay; const { x0, x1, y1 } = safe; const land = w > h; const right = cfg.side === 'right';
+  const rh = 76; const out = { right, rh, cap: { y: 52, fs: 22 }, nameMax: 66, nameY: 0.72 };
+  if (lay.compact) {
+    const ah = Math.round(h * 0.38); const ribY = y1 - rh; const pw = Math.min(440, w - 2 * (lay.home.x + lay.home.w + 16)); const ph = 124;
+    out.ah = ah; out.ribY = ribY; out.sign = r((w - pw) / 2, safe.y0, pw, ph); out.cap = { y: 34, fs: 18 }; out.nameMax = 50; out.nameY = 0.8;
+    out.go = r(right ? x0 + 8 : x1 - 128, ribY - 64 - 10, 120, 64);
+    out.ribbon = r(x0 + (land && !right ? ah * 1.05 : 0), ribY, x1 - x0 - (land ? ah * 1.05 : 0), rh);
+    return out;
+  }
+  const ah = Math.round(h * (land ? 0.38 : 0.26)); const ribY = y1 - rh - (land ? 0 : ah + 20);
+  const pw = Math.min(w - 48, land ? 560 : 620); const ph = w < 600 ? 150 : land ? 180 : 200;
+  const px = Math.max(16, Math.min(w - pw - 16, (land ? cfg.sx : 0.5) * w - pw / 2));
+  let py = Math.max(lay.home.y + lay.home.h + 30, h * (land ? cfg.sy : [0.2, 0.3, 0.36, 0.24, 0.17][chapter - 1]));
+  const go = r(right ? x0 + 8 : x1 - 128, ribY - 108, 120, 96);
+  py = Math.max(lay.home.y + lay.home.h + 8, Math.min(py, go.y - 12 - ph)); // the sign never reaches the Go plaque
+  out.ah = ah; out.ribY = ribY; out.sign = r(px, py, pw, ph); out.go = go; if (w < 600) { out.cap = { y: 44, fs: 20 }; out.nameMax = 56; }
+  out.ribbon = r(x0 + (land && !right ? ah * 1.05 : 0), ribY, x1 - x0 - (land ? ah * 1.05 : 0), rh);
+  return out;
+}

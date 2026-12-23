@@ -97,3 +97,20 @@ export function wallLayout(lay) {
   for (let i = 0; i < SLOTS; i++) out.strips.push(r(gx + (i % cols) * (cell + gap), gy + Math.floor(i / cols) * (cell + gap), cell, cell));
   return out;
 }
+
+/**
+ * The seed diary: Home, Back to the greenhouse, the book, Back and Turn, the page count, and the page's own plaque (Visit or
+ * Mend). On a phone on its side the arrows stand at the two edges of the book and the page's plaque stands in the bar.
+ */
+export function diaryLayout(lay) {
+  const { w, h, safe } = lay; const { x0, x1, y1 } = safe; const landscape = w > h;
+  if (lay.compact) {
+    const G = C_GAP; const P = C_PLAQUE; const by = lay.home.y + P + G; const arrow = 64;
+    const book = r(x0 + arrow + G, by, x1 - x0 - 2 * (arrow + G), y1 - by); const ay = book.y + (book.h - arrow) / 2;
+    return { book, bk: r(lay.home.x + P + G, lay.home.y, 180, P), prev: r(x0, ay, arrow, arrow), next: r(x1 - arrow, ay, arrow, arrow), count: r(Math.round(w / 2 + 40), lay.home.y + 12, 100, 30), page: r(x1 - 150, lay.home.y, 150, P), pageInBar: true };
+  }
+  const bookW = Math.min(w - 40, landscape ? 940 : 700); const by = Math.round(lay.home.y + lay.home.h + 20);
+  const bookH = Math.min(w < 600 && !landscape ? y1 - by - 110 : h - (landscape ? 210 : 330), landscape ? 520 : 760); // an upright phone gives the book all the height it has
+  const bx = Math.round((w - bookW) / 2); const arrowY = by + bookH + 14;
+  return { book: r(bx, by, bookW, bookH), bk: r(lay.home.x + 84, lay.home.y, 180, 72), prev: r(bx, arrowY, 96, 96), next: r(bx + bookW - 96, arrowY, 96, 96), count: r(w / 2 - 60, arrowY + 30, 120, 30), page: null, pageInBar: false };
+}

@@ -2,6 +2,7 @@
 // page. Each mended page holds her pressed plant and Grandmother Rue's line; any page can be visited again.
 import { UI, LETTER, PUZZLE_LINES, END_CARD, FACTS } from '../lines.js';
 import { layout } from '../layout.js';
+import { diaryLayout } from '../screenlayout.js';
 import { PUZZLE_IDS, byId } from '../judge.js';
 import { pressedPanel, PRESSED } from '../art/page.js';
 import { PEOPLE } from '../art/characters.js';
@@ -21,14 +22,14 @@ export function mount(ctx, { page = null, back = null } = {}) {
   const lastDone = doneIds.length ? doneIds[doneIds.length - 1] : 'title';
   let i = page && pages.includes(page) ? pages.indexOf(page) : pages.indexOf(lastDone);
   el.insertAdjacentHTML('beforeend', `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${defs()}<defs>${repeatDef('deskrep', 'wall', 200, 250)}</defs><rect width="${w}" height="${h}" fill="${P.indigo}"/><rect width="${w}" height="${h}" fill="url(#deskrep)" opacity=".7"/><rect width="${w}" height="${h}" fill="${P.ink}" opacity=".35"/></svg>`);
-  const bookW = Math.min(w - 40, landscape ? 940 : 700); const bookH = Math.min(h - (landscape ? 210 : 330), landscape ? 520 : 760);
-  const bx = Math.round((w - bookW) / 2); const by = Math.round(lay.home.y + lay.home.h + 20);
-  const book = html('<div class="book"></div>'); place(book, { x: bx, y: by, w: bookW, h: bookH }); el.appendChild(book);
+  const DL = diaryLayout(lay); const bookW = DL.book.w; const bookH = DL.book.h;
+  const book = html('<div class="book"></div>'); place(book, DL.book); el.appendChild(book);
   const plant8 = (sp) => `<svg viewBox="-70 -140 140 160" aria-hidden="true"><g>${plant(sp, { stage: 4 })}</g></svg>`;
   function paint() {
+    if (DL.pageInBar) el.querySelectorAll('[data-r=mend],[data-r=visit]').forEach((q) => q.remove());
     const id = pages[i]; const half = landscape ? Math.round(bookW / 2) - 30 : bookW - 50;
     const left = html('<div class="pg left"></div>'); const right = html('<div class="pg right"></div>');
-    const ph = landscape ? bookH - 50 : Math.round(bookH * 0.5) - 20;
+    const ph = landscape ? bookH - 50 : Math.round(bookH * (w < 600 ? 0.36 : 0.5)) - 20;
     if (id === 'title') {
       left.innerHTML = `<div class="portrait" style="height:${ph}px"><svg viewBox="-20 -10 240 330" aria-hidden="true">${PEOPLE.rue('glad', 0)}</svg></div>`;
       right.innerHTML = `<div class="letter">${LETTER.map((l, k) => `<p class="${k === 0 || k === LETTER.length - 1 ? 'sal' : ''}">${esc(l)}</p>`).join('')}</div>`;
@@ -54,21 +55,22 @@ export function mount(ctx, { page = null, back = null } = {}) {
     const slot = book.querySelector('.visitslot');
     if (slot) {
       const mend = !S.done[id];
-      const b = plaque({ id: mend ? 'mend' : 'visit', label: (mend ? UI.mendPage : UI.visitPage).replace(' this', '\nthis'), aria: mend ? UI.mendPage : UI.visitPage, ic: mend ? 'hint' : 'eye', rect: { x: 0, y: 0, w: 150, h: 96 }, cls: 'big wide inpage' });
-      b.dataset.r = mend ? 'mend' : 'visit'; slot.appendChild(b);
+      const b = plaque({ id: mend ? 'mend' : 'visit', label: (mend ? UI.mendPage : UI.visitPage).replace(' this', '\nthis'), aria: mend ? UI.mendPage : UI.visitPage, ic: mend ? 'hint' : 'eye', rect: DL.pageInBar ? DL.page : { x: 0, y: 0, w: 150, h: 96 }, cls: DL.pageInBar ? 'big wide' : 'big wide inpage' });
+      b.dataset.r = mend ? 'mend' : 'visit'; if (DL.pageInBar) { el.appendChild(b); } else slot.appendChild(b);
       onPress(b, () => ctx.go('puzzle', { id, replay: !mend }));
     }
+    // the words of a page always fit their page: the type shrinks a little, never the page
+    for (const pg of book.querySelectorAll('.pg')) for (let k = 1; k >= 0.62 && pg.scrollHeight > pg.clientHeight + 1; k -= 0.04) pg.style.setProperty('--k', k.toFixed(2));
     book.querySelector('.margin')?.addEventListener('pointerup', (e) => { const t = e.currentTarget.dataset.say; if (t) ctx.line(t, { ribbon: false }); });
     prev.classList.toggle('is-off', i === 0); nextB.classList.toggle('is-off', i === pages.length - 1);
     dots.textContent = `${i + 1} / ${pages.length}`;
     if (id !== 'title' && id !== 'last' && S.done[id]) ctx.line(PUZZLE_LINES[id].diary, { ribbon: false });
   }
-  const arrowY = by + bookH + 14;
-  const prev = plaque({ id: 'prev', label: 'Back', ic: 'back', rect: { x: bx, y: arrowY, w: 96, h: 96 }, cls: 'big' }); prev.dataset.r = 'prev';
-  const nextB = plaque({ id: 'nextpage', label: 'Turn', ic: 'skip', rect: { x: bx + bookW - 96, y: arrowY, w: 96, h: 96 }, cls: 'big' }); nextB.dataset.r = 'nextpage';
-  const dots = html('<div class="pagecount"></div>'); place(dots, { x: w / 2 - 60, y: arrowY + 30, w: 120, h: 30 });
+    const prev = plaque({ id: 'prev', label: 'Back', ic: 'back', rect: DL.prev, cls: 'big' }); prev.dataset.r = 'prev';
+  const nextB = plaque({ id: 'nextpage', label: 'Turn', ic: 'skip', rect: DL.next, cls: 'big' }); nextB.dataset.r = 'nextpage';
+  const dots = html('<div class="pagecount"></div>'); place(dots, DL.count);
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home';
-  const bk = plaque({ id: 'back', label: UI.backToBay.replace(' to the', ' to\nthe'), aria: UI.backToBay, ic: 'door', rect: { x: lay.home.x + 84, y: lay.home.y, w: 180, h: 72 }, cls: 'wide' }); bk.dataset.r = 'close';
+  const bk = plaque({ id: 'back', label: UI.backToBay.replace(' to the', ' to\nthe'), aria: UI.backToBay, ic: 'door', rect: DL.bk, cls: 'wide' }); bk.dataset.r = 'close';
   el.append(prev, nextB, dots, home, bk);
   onPress(prev, () => { if (i > 0) { i -= 1; ctx.cue('page'); paint(); } }, { repeat: true });
   onPress(nextB, () => { if (i < pages.length - 1) { i += 1; ctx.cue('page'); paint(); } }, { repeat: true });

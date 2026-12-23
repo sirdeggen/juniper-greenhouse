@@ -101,7 +101,7 @@
 .gh .mend-stub { position: absolute; left: -14px; top: 10px; bottom: 10px; width: 14px; background: #bfb7a2; clip-path: polygon(100% 0, 40% 8%, 80% 16%, 30% 26%, 70% 36%, 20% 48%, 60% 58%, 30% 70%, 80% 82%, 40% 92%, 100% 100%); animation: gh-stub 900ms 300ms both ease-in; }
 .gh .mend-art { flex: none; } .gh .mend-art svg { width: 100%; height: 100%; }
 .gh .mend-text { flex: 1; text-align: left; min-width: 0; }
-.gh .mend-num { font: 400 22px/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
+.gh .mend-num { font: 400 calc(22px * var(--k, 1))/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
 .gh .mend-line { margin: 0 0 18px; font: italic 400 30px/1.2 var(--display); text-wrap: balance; }
 .gh .mend-mended { display: inline-block; font: 700 19px/1 var(--text); color: var(--cream); background: var(--olive); border: 3px solid var(--ink); padding: 8px 14px; letter-spacing: .02em; transform: rotate(-3deg); box-shadow: 2px 3px 0 rgba(10, 18, 34, .4); }
 .gh .mend .plaque { transition: opacity 500ms; }
@@ -159,12 +159,12 @@
 .gh .book .pg { flex: 1; background: var(--cream); background-image: var(--grain); color: var(--indigo); padding: 18px 22px; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .gh .book.single { flex-direction: column; } .gh .book.single .pg.right { flex: 1; padding-top: 6px; } .gh .book.single .pg.left { flex: none; padding-bottom: 0; }
 .gh .book .pressed svg, .gh .book .portrait svg { width: 100%; height: 100%; display: block; } .gh .book .portrait { display: flex; justify-content: center; border: 4px solid var(--iron); background: var(--sage); }
-.gh .book .num { font: 400 22px/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
-.gh .book .margin { font: italic 400 30px/1.2 var(--display); margin: 0 0 12px; cursor: pointer; } .gh .book .margin.dim { opacity: .6; }
+.gh .book .num { font: 400 calc(22px * var(--k, 1))/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
+.gh .book .margin { font: italic 400 calc(30px * var(--k, 1))/1.2 var(--display); margin: 0 0 12px; cursor: pointer; } .gh .book .margin.dim { opacity: .6; }
 .gh .book .sprig { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin-top: 4px; } .gh .book .sprig svg { height: 100%; max-height: 170px; width: auto; max-width: 100%; }
-.gh .book .fact { font: 400 22px/1.3 var(--text); color: var(--olive-dk); margin: 0 0 8px; } .gh .book .letter p { font: italic 400 26px/1.25 var(--display); margin: 0 0 8px; } .gh .book .letter p.sal { color: var(--madder); }
-.gh .book .card1 { font: 400 32px/1.1 var(--display); color: var(--madder); margin: 18px 0 4px; } .gh .book .card2 { font: 400 40px/1.1 var(--display); margin: 0; }
-.gh .book .found { margin: 0 0 8px; padding-left: 22px; font: 700 19px/1.5 var(--text); } .gh .book .stub { background: #cfc7b0; position: relative; } .gh .book .torn { position: absolute; right: 0; top: 0; bottom: 0; width: 16px; background: var(--cream); clip-path: polygon(100% 0, 0 6%, 70% 14%, 10% 24%, 80% 34%, 0 46%, 60% 58%, 10% 70%, 90% 82%, 20% 92%, 100% 100%); }
+.gh .book .fact { font: 400 calc(22px * var(--k, 1))/1.3 var(--text); color: var(--olive-dk); margin: 0 0 8px; } .gh .book .letter p { font: italic 400 calc(26px * var(--k, 1))/1.25 var(--display); margin: 0 0 8px; } .gh .book .letter p.sal { color: var(--madder); }
+.gh .book .card1 { font: 400 calc(32px * var(--k, 1))/1.1 var(--display); color: var(--madder); margin: 18px 0 4px; } .gh .book .card2 { font: 400 calc(40px * var(--k, 1))/1.1 var(--display); margin: 0; }
+.gh .book .found { margin: 0 0 8px; padding-left: 22px; font: 700 calc(19px * var(--k, 1))/1.5 var(--text); } .gh .book .stub { background: #cfc7b0; position: relative; } .gh .book .torn { position: absolute; right: 0; top: 0; bottom: 0; width: 16px; background: var(--cream); clip-path: polygon(100% 0, 0 6%, 70% 14%, 10% 24%, 80% 34%, 0 46%, 60% 58%, 10% 70%, 90% 82%, 20% 92%, 100% 100%); }
 .gh .book .endpapers { margin-top: 6px; font: 700 15px/1 var(--text); color: var(--olive-dk); display: flex; align-items: flex-end; gap: 4px; flex-wrap: wrap; } .gh .book .endpapers span { width: 100%; } .gh .book .endpapers svg { width: 44px; height: 50px; }
 .gh .book .visitslot { margin-top: auto; position: relative; height: 100px; } .gh .plaque.inpage { position: relative !important; left: 0 !important; top: 0 !important; }
 .gh .pagecount { position: absolute; z-index: 20; text-align: center; font: 700 18px/30px var(--text); color: var(--cream); }
@@ -221,3 +221,7 @@
 .gh.compact .plaque.primary { font-size: 17px; } .gh.compact .plaque.primary .pl-word { font-size: 17px; }
 .gh.compact .ribbon .rb-in { font-size: 24px; line-height: 1.1; padding: 1px 34px; }
 .gh.slim .ribbon .rb-in { font-size: 24px; line-height: 1.1; padding: 1px 26px; }
+
+/* the diary of a phone on its side: a slimmer book, the page's plaque stands in the bar */
+.gh.compact .book { padding: 8px; border-width: 5px; } .gh.compact .book .pg { padding: 10px 16px; } .gh.compact .book .visitslot { display: none; }
+.gh.compact .book .num { margin-bottom: 4px; } .gh.compact .book .margin { margin-bottom: 6px; }

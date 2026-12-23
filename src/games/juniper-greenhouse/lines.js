@@ -158,6 +158,13 @@ export const ENDING = [ // chapter five rest scene, dawn, and the seed-share mor
   { who: 'narrator', text: 'Audrey gave away every packet. The greenhouse was still full.' },
   { who: 'narrator', text: 'That is the secret of a seed. Give it away, and it multiplies.' },
 ];
+// What each neighbour says when Audrey first touches them, and what they say when they get a packet that is not theirs.
+export const GATE_ASK = {
+  mia: 'Please may I have the foxglove?', hugh: 'I would like the sunflower. It is the tallest.', olivia: 'Mine is the fern, for the shady corner.',
+  luke: 'Can I take the dandelion seeds?', bella: 'May I have the beans, for our fence?', tristan: 'Could we have the lavender? The bees love it.',
+  mommy: 'May I have the hollyhock? It grows so tall.', daddy: 'And a daisy, for the little ones?',
+};
+export const GATE_ANY = 'Thank you! I will find it a good place.';
 export const END_CARD = ['The Keeper of the Greenhouse', 'Audrey'];
 export const GROWNUPS = {
   teaches: 'Plant parts and life cycle; light, water and soil; the sun moving across the day; how flowers and visitors fit; how seeds travel; and how to run a fair test.',

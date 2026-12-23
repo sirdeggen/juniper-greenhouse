@@ -51,8 +51,12 @@ export function mount(ctx, { back = null, edit = null } = {}) {
     draft();
   }
   const draft = () => { S.draft = pr; ctx.saveSoon(); };
+  // Back takes back the last thing she did, whatever it was (a stamp, a turn, a colour, a lifted motif)
+  let history = [];
+  const snap = () => { history = [...history.slice(-60), structuredClone(pr)]; };
   function tabAct(id) {
     if (sel < 0) return;
+    snap();
     if (id === 'turn') pr = change(pr, sel, (m) => [m[0], m[1], m[2], (m[3] + 1) % 8, m[4], m[5]]);
     else if (id === 'flip') pr = change(pr, sel, (m) => [m[0], m[1], m[2], m[3], 1 - m[4], m[5]]);
     else { pr = lift(pr, sel); sel = -1; ctx.line(PATTERN.lift, { speak: false }); }
@@ -61,6 +65,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   const dnd = createDnd(el, {
     accept: (pid, tid) => tid === 'cloth' && (pid.startsWith('b') || pid.startsWith('m')),
     onDrop: (pid, from, tid, how) => {
+      snap();
       const x = wrap(((how.x ?? cloth.x + side / 2) - ox) / scale); const y = wrap(((how.y ?? cloth.y + side / 2) - oy) / scale);
       if (pid.startsWith('b')) {
         if (pr.m.length >= MAX_MOTIFS) { ctx.line(PATTERN.full.replace('wall', 'cloth'), { speak: false }); return false; }
@@ -80,8 +85,8 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   });
   const sw = (id, col, i, rect, onClick, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = `swatch${onClick.on ? ' on' : ''}`; b.dataset.r = id; b.setAttribute('aria-label', label); place(b, rect); b.style.background = col; b.addEventListener('pointerdown', (e) => { e.stopPropagation(); onClick(i); }); el.appendChild(b); };
   const ix = landscape ? lay.safe.x1 - swW : Math.round((w - (8 * 72 + 7 * 8)) / 2); const iy = landscape ? top + 10 : ry + 100;
-  INK_COL.forEach((c, i) => sw(`ink-${i}`, c, i, landscape ? { x: ix, y: iy + i * 80, w: 72, h: 72 } : { x: ix + i * 80, y: iy, w: 72, h: 72 }, (k) => { ink = k; if (sel >= 0) pr = change(pr, sel, (m) => [m[0], m[1], m[2], m[3], m[4], k]); ctx.cue('note'); redo(); }, `ink ${i + 1}`));
-  GROUND_COL.forEach((c, i) => sw(`ground-${i}`, c, i, landscape ? { x: ix + 86, y: iy + i * 80, w: 72, h: 72 } : { x: ix + (i + 4) * 80, y: iy, w: 72, h: 72 }, (k) => { pr = { ...pr, g: k }; ctx.cue('note'); redo(); }, `cloth ${i + 1}`));
+  INK_COL.forEach((c, i) => sw(`ink-${i}`, c, i, landscape ? { x: ix, y: iy + i * 80, w: 72, h: 72 } : { x: ix + i * 80, y: iy, w: 72, h: 72 }, (k) => { ink = k; if (sel >= 0) { snap(); pr = change(pr, sel, (m) => [m[0], m[1], m[2], m[3], m[4], k]); } ctx.cue('note'); redo(); }, `ink ${i + 1}`));
+  GROUND_COL.forEach((c, i) => sw(`ground-${i}`, c, i, landscape ? { x: ix + 86, y: iy + i * 80, w: 72, h: 72 } : { x: ix + (i + 4) * 80, y: iy, w: 72, h: 72 }, (k) => { snap(); pr = { ...pr, g: k }; ctx.cue('note'); redo(); }, `cloth ${i + 1}`));
   function redo() { rack.forEach((pc, i) => { pc.querySelector('g').innerHTML = blockArt(i, ink, pr.g); }); paint(); }
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home';
   const undoB = plaque({ id: 'back', label: UI.undo, ic: 'back', rect: { x: lay.back.x, y: lay.safe.y1 - 84, w: 96, h: 84 }, cls: 'wide' }); undoB.dataset.r = 'back';
@@ -91,13 +96,12 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   el.append(home, exit, undoB, keep, wall);
   onPress(home, () => ctx.home());
   onPress(exit, () => { const b = back || { screen: 'title', params: {} }; ctx.go(b.screen, b.params || {}); });
-  let history = [];
-  onPress(undoB, () => { if (pr.m.length) { history = [...history]; pr = lift(pr, pr.m.length - 1); sel = -1; ctx.cue('tuck'); paint(); } }, { repeat: true });
+  onPress(undoB, () => { if (!history.length) return; pr = history[history.length - 1]; history = history.slice(0, -1); sel = -1; ctx.cue('tuck'); redo(); }, { repeat: true });
   onPress(keep, () => {
     if (!pr.m.length) return;
     if (S.prints.length >= MAX_PRINTS && edit == null) { ctx.line(PATTERN.full); return; }
     if (edit != null) S.prints[edit] = structuredClone(pr); else S.prints.push(structuredClone(pr));
-    S.draft = null; S.started = S.started; ctx.save(); ctx.cue('bell'); ctx.line(PATTERN.saved); pr = freshPrint(pr.g); sel = -1; edit = null; paint();
+    S.draft = null; S.started = S.started; ctx.save(); ctx.cue('bell'); ctx.line(PATTERN.saved); pr = freshPrint(pr.g); history = []; sel = -1; edit = null; paint();
   });
   onPress(wall, () => { ctx.save(); ctx.go('wall', { back }); });
   ctx.line(PATTERN.prompt); ctx.bed(1);

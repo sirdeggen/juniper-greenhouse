@@ -1,4 +1,4 @@
-// A chapter card: the place at its hour, the name lettered on a hanging plaque, two lines. Four seconds, or a tap.
+// A chapter card: the place at its hour, the name lettered on a hanging plaque, two lines. It waits for her: a Go plaque after the second line, or a tap.
 import { CHAPTERS } from '../lines.js';
 import { layout } from '../layout.js';
 import { roomScene } from '../scenes/room.js';
@@ -36,22 +36,24 @@ export function mount(ctx, { chapter }) {
   sor.innerHTML = `<svg viewBox="-110 -60 260 140">${sorrel('idle')}</svg>`;
   el.append(aud, sor);
   const rh = 76; const rx0 = lay.safe.x0 + (w > h && !right ? ah * 1.05 : 0); const rx1 = lay.safe.x1 - (w > h && right ? ah * 1.05 : 0);
-  const rib = ribbon({ x: rx0, y: lay.safe.y1 - rh - (w > h ? 0 : ah + 20), w: rx1 - rx0, h: rh });
+  const ribY = lay.safe.y1 - rh - (w > h ? 0 : ah + 20); const rib = ribbon({ x: rx0, y: ribY, w: rx1 - rx0, h: rh });
   el.appendChild(rib.el);
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home'; el.appendChild(home);
   onPress(home, () => ctx.home());
   ctx.cue('chapter'); ctx.bed(chapter);
   ctx.line(C.intro[0]);
-  let timer = setTimeout(() => ctx.line(C.intro[1]), 2300);
+  const goBtn = plaque({ id: 'go', label: UI.go, ic: 'play', rect: { x: right ? lay.safe.x0 + 8 : lay.safe.x1 - 128, y: ribY - 108, w: 120, h: 96 }, cls: 'big wide' }); goBtn.dataset.r = 'go'; goBtn.style.visibility = 'hidden';
+  el.appendChild(goBtn);
+  let timer = setTimeout(() => { ctx.line(C.intro[1]); goBtn.style.visibility = ''; }, 2300);
   let gone = false;
   const next = () => {
-    if (gone) return; gone = true; clearTimeout(timer); clearTimeout(auto);
+    if (gone) return; gone = true; clearTimeout(timer);
     S.phase = 'play'; S.chapter = chapter; ctx.save();
     if (chapter === 3 && !S.choices.tonic) ctx.go('choice', { which: 'tonic' });
     else ctx.go('puzzle', { id: S.puzzle || (chapter === 1 ? 'p00' : 'p04') });
   };
-  const auto = setTimeout(next, 5200);
+  onPress(goBtn, next);
   el.addEventListener('pointerup', (e) => { if (!e.target.closest('.plaque')) next(); });
   ctx.prepare([C.intro[1], PUZZLE_LINES[S.puzzle || 'p00']?.prompt, ...(C.rest || [])]);
-  return { el, ribbon: rib, info: () => ({}), next: () => ({ type: 'tap', label: 'card', from: { x: Math.round(w / 2), y: Math.round(h * 0.5) } }), unmount() { gone = true; clearTimeout(timer); clearTimeout(auto); } };
+  return { el, ribbon: rib, info: () => ({}), next: () => ({ type: 'tap', label: 'card', from: { x: Math.round(w / 2), y: Math.round(h * 0.5) } }), unmount() { gone = true; clearTimeout(timer); } };
 }

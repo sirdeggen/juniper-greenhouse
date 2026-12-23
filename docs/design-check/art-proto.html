@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><title>art recipe prototype</title>
+<style>html,body{margin:0;background:#0E1A30}svg{display:block;width:100vw;height:100vh}</style>
+<body><script>
+// Prototype of the recipes in DESIGN.md section 6. Not shipped.
+const P={ink:'#0E1A30',indigo:'#1B2A4A',indigo2:'#2F4E7C',indigoPale:'#7E97B8',madder:'#A63A2B',madderDk:'#6E241D',olive:'#6B7A3A',oliveLt:'#8E9A55',oliveDk:'#3F4A24',gold:'#C9A24A',goldPale:'#E0C97A',cream:'#EFE3C6',rust:'#B5683A'};
+let seed=5;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+// acanthus leaf along a spine: lobes with pointed curling tips
+function acanthus(x,y,len,ang,fill,line,hatch){const n=5;let d='',h='';const pts=[];
+ for(let i=0;i<=n;i++){const t=i/n;pts.push([t*len,Math.sin(t*2.2)*len*.12]);}
+ const W=len*.30;
+ let upper=[],lower=[];
+ pts.forEach(([px,py],i)=>{const t=i/n;const w=W*Math.pow(Math.sin(Math.PI*(.12+.8*t)),.8)*(1-.25*t);
+  upper.push([px+len*.03,py-w]);lower.push([px+len*.03,py+w]);});
+ d=`M0 0`;upper.forEach(([px,py],i)=>{if(i==0)return;const [qx,qy]=upper[i-1];d+=` Q${(qx+px)/2+len*.02} ${qy-len*.05} ${px+len*.06} ${py-len*.02} L${px} ${py+len*.02}`;});
+ d+=` L${len} 0`;
+ for(let i=lower.length-1;i>0;i--){const [px,py]=lower[i];const [qx,qy]=lower[i-1];d+=` Q${(qx+px)/2-len*.02} ${py+len*.05} ${qx-len*.06} ${qy+len*.02} L${qx} ${qy-len*.02}`;}
+ d+=' Z';
+ for(let i=1;i<n;i++){const [ux,uy]=upper[i],[lx,ly]=lower[i];h+=`M${i/n*len*.9} 0 L${ux} ${uy*.8} M${i/n*len*.9} 0 L${lx} ${ly*.8}`;}
+ const dx=1.6,dy=1.0;
+ return `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="${d}" fill="${fill}"/><path d="${h}" stroke="${hatch}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="${d}" transform="translate(${dx} ${dy})" fill="none" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/></g>`;}
+function flower(x,y,r,c1,c2){let s='';for(let i=0;i<8;i++){const a=i*45;s+=`<ellipse cx="${r*.62}" cy="0" rx="${r*.42}" ry="${r*.2}" transform="rotate(${a})" fill="${c1}"/>`;}
+ s+=`<circle r="${r*.28}" fill="${c2}"/>`;let o='';for(let i=0;i<8;i++)o+=`<ellipse cx="${r*.62}" cy="0" rx="${r*.42}" ry="${r*.2}" transform="rotate(${i*45}) translate(1.4 .9)" fill="none" stroke="${P.ink}" stroke-width="2"/>`;
+ return `<g transform="translate(${x} ${y})">${s}${o}<circle r="${r*.28}" transform="translate(1.4 .9)" fill="none" stroke="${P.ink}" stroke-width="2"/></g>`;}
+function bird(x,y,s,flip){return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})"><path d="M-40 0 C-30-26 0-34 24-22 C40-30 52-22 50-12 L66-8 L50-4 C44 18 10 30-26 18 L-58 26 L-44 6 Z" fill="${P.madder}"/><path d="M-22 -4 C0-20 24-8 22 8 C4 16-14 10-22-4Z" fill="${P.gold}"/><circle cx="38" cy="-16" r="3" fill="${P.cream}"/><path d="M50-12 L66-8 L50-4" fill="${P.goldPale}"/><path d="M-40 0 C-30-26 0-34 24-22 C40-30 52-22 50-12 L66-8 L50-4 C44 18 10 30-26 18 L-58 26 L-44 6 Z" transform="translate(1.4 .9)" fill="none" stroke="${P.ink}" stroke-width="2.4"/><path d="M-18 -2 q10 -8 20 0 M-14 4 q10 -8 22 0" stroke="${P.madderDk}" stroke-width="2" fill="none"/></g>`;}
+let g='';
+// ground: indigo with a repeat of leaves in indigo2 (tone on tone), plus flowers and birds
+for(let r=0;r<4;r++)for(let c=0;c<6;c++){const x=c*190+(r%2)*95-40,y=r*190+30;g+=acanthus(x,y+60,150,-30+(c%2)*60,P.indigo2,P.ink,P.indigo);g+=acanthus(x+10,y+150,130,200,P.olive,P.ink,P.oliveLt);}
+for(let r=0;r<4;r++)for(let c=0;c<6;c++){g+=flower(c*190+(r%2)*95+40,r*190+110,34,P.madder,P.gold);}
+g+=bird(300,380,1.3,false)+bird(780,260,1.1,true);
+// iron frame: arch with quatrefoils
+const frame=`<path d="M60 760 V300 Q60 60 512 60 Q964 60 964 300 V760" fill="none" stroke="${P.ink}" stroke-width="34"/><path d="M60 760 V300 Q60 60 512 60 Q964 60 964 300 V760" fill="none" stroke="${P.gold}" stroke-width="8" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+document.body.innerHTML=`<svg viewBox="0 0 1024 768"><defs><filter id="wobble" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.4"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .94  0 0 0 0 .89  0 0 0 0 .78  0 0 0 -1.2 .62"/></filter><clipPath id="arch"><path d="M60 760 V300 Q60 60 512 60 Q964 60 964 300 V760Z"/></clipPath></defs>
+<rect width="1024" height="768" fill="${P.ink}"/><g clip-path="url(#arch)"><rect x="60" y="60" width="904" height="700" fill="${P.indigo}"/><g filter="url(#wobble)">${g}</g></g><g filter="url(#wobble)">${frame}</g><rect width="1024" height="768" filter="url(#grain)" opacity=".5"/></svg>`;
+</script>

@@ -23,7 +23,7 @@
 .gh .plaque .pl-sub { position: relative; font: 700 15px/1 var(--text); color: var(--gold-pale); margin-top: 3px; white-space: nowrap; }
 .gh .plaque .pl-word { position: relative; white-space: nowrap; text-align: center; line-height: 1.05; }
 .gh .plaque:active, .gh .plaque.is-down { transform: translate(3px, 3px); }
-.gh .plaque[disabled], .gh .plaque.is-off { opacity: .4; pointer-events: none; }
+.gh .plaque[disabled], .gh .plaque.is-off { opacity: .55; pointer-events: none; }
 .gh .plaque.big .ic { width: 44px; height: 44px; }
 .gh .plaque.key { color: var(--cream); }
 .gh .plaque.key.is-ready { animation: gh-pulse 1.6s ease-in-out infinite; }
@@ -64,7 +64,7 @@
 .gh .target.is-over { outline: 3px solid var(--gold-pale); outline-offset: 2px; }
 .gh .target.shake { animation: gh-shake 300ms; }
 .gh .glow { position: absolute; pointer-events: none; z-index: 40; border-radius: 50%; border: 4px solid var(--gold-pale); animation: gh-halo 2s ease-in-out infinite; }
-.gh .ghost { position: absolute; pointer-events: none; z-index: 35; opacity: .5; filter: grayscale(.4); }
+.gh .ghost { position: absolute; pointer-events: none; z-index: 35; opacity: .62; outline: 4px solid var(--gold-pale); outline-offset: 3px; border-radius: 6px; animation: gh-halo 1.8s ease-in-out infinite; }
 
 @keyframes gh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes gh-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
@@ -187,3 +187,5 @@
 
 .gh .sframe { position: absolute; inset: 0; z-index: 16; pointer-events: none; }
 .gh .haze { animation: gh-haze 5s ease-in-out infinite; } @keyframes gh-haze { 0%, 100% { transform: translateY(0); opacity: .25; } 50% { transform: translateY(-8px); opacity: .5; } }
+.gh .pincap { position: absolute; z-index: 40; font: 700 15px/18px var(--text); color: var(--indigo); text-align: center; pointer-events: none; }
+.gh .plaque.is-on { outline: 3px solid var(--gold-pale); outline-offset: 2px; }

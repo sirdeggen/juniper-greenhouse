@@ -183,9 +183,9 @@ ${mist ? `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="$
 export function tileDef(id, s = 48, a = P.madderDk, b = P.cream, c = P.indigo, d = P.gold) {
   const h = s / 2;
   return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}">
-<rect width="${s}" height="${s}" fill="${c}"/><path d="M ${h} 2 L ${s - 2} ${h} L ${h} ${s - 2} L 2 ${h} Z" fill="${a}"/>
-<path d="M ${h} ${s * 0.24} L ${s * 0.76} ${h} L ${h} ${s * 0.76} L ${s * 0.24} ${h} Z" fill="${b}"/><circle cx="${h}" cy="${h}" r="${s * 0.09}" fill="${d}"/>
-<path d="M 0 0 H ${s} V ${s} H 0 Z" fill="none" stroke="${P.ink}" stroke-width="1.6"/></svg></pattern>`.replace('</svg></pattern>', '</pattern>');
+<rect width="${s}" height="${s}" fill="${c}"/><path d="M ${h} 3 L ${s - 3} ${h} L ${h} ${s - 3} L 3 ${h} Z" fill="${a}"/>
+<path d="M ${h} ${s * 0.3} L ${s * 0.7} ${h} L ${h} ${s * 0.7} L ${s * 0.3} ${h} Z" fill="${b}" opacity=".55"/><circle cx="${h}" cy="${h}" r="${s * 0.07}" fill="${d}"/>
+<path d="M 0 0 L ${s} 0 L ${s} ${s} L 0 ${s} Z" fill="none" stroke="${P.ink}" stroke-width="1.6" opacity=".7"/></pattern>`;
 }
 
 /** Slow drifting motes of dust, as a set of dots (css animates the group). */

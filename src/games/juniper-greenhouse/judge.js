@@ -283,3 +283,30 @@ export const chapterOf = (id) => byId(id)?.ch || 1;
 export const PUZZLE_IDS = PUZZLES.map((p) => p.id);
 export const nextId = (id) => PUZZLE_IDS[PUZZLE_IDS.indexOf(id) + 1] || null;
 export { truth };
+
+/** Put one flat id/value (see flatten) into a placement; the inverse of flatten for one entry. */
+export function setFlat(p, placed, id, value) {
+  const n = structuredClone(placed);
+  switch (p.kind) {
+    case 'tutorial': n.steps = n.steps.slice(0, Number(id)); n.steps[Number(id)] = value; break;
+    case 'bed': { const [kind, o] = value.split('|'); n[id] = { kind, o }; break; }
+    case 'meadow': { const i = Number(id.split(':')[1]); n.route = n.route.slice(0, i); n.route[i] = value; break; }
+    case 'bloom': {
+      if (id.startsWith('m:')) { const [kind, o] = value.split('|'); n.pieces[id.slice(2)] = { kind, o }; break; }
+      const [v, i] = id.split(':'); n.routes[v] = n.routes[v].slice(0, Number(i)); n.routes[v][Number(i)] = value; break;
+    }
+    case 'seeds': n[id] = /^\d+$/.test(value) ? Number(value) : value; break;
+    default: n[id] = value;
+  }
+  return n;
+}
+/** Take one flat id out of a placement. */
+export function unsetFlat(p, placed, id) {
+  const n = structuredClone(placed);
+  if (p.kind === 'bed') delete n[id];
+  else if (p.kind === 'bloom' && id.startsWith('m:')) delete n.pieces[id.slice(2)];
+  else if (p.kind === 'bloom' || p.kind === 'meadow') {
+    const [v, i] = id.split(':'); if (p.kind === 'meadow') n.route = n.route.slice(0, Number(i)); else n.routes[v] = n.routes[v].slice(0, Number(i));
+  } else delete n[id];
+  return n;
+}

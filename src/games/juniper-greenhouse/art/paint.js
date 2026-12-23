@@ -60,14 +60,15 @@ export const SKIES = {
   dusk: [P.indigo, P.indigo2, '#6B3A4E', P.gold],
   night: [P.ink, P.indigo, P.indigo],
 };
-export function skyBands(name, x, y, w, h, steps = 0) {
-  const c = SKIES[name] || SKIES.noon;
-  const n = steps || c.length;
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const col = c[Math.min(c.length - 1, Math.floor((i * c.length) / n))];
-    out.push(`<rect x="${f(x)}" y="${f(y + (h * i) / n)}" width="${f(w)}" height="${f(h / n + 1)}" fill="${col}"/>`);
-  }
+const WEIGHTS = { dawn: [0.42, 0.2, 0.2, 0.18], noon: [0.45, 0.3, 0.25], storm: [0.4, 0.35, 0.25], gold: [0.38, 0.26, 0.2, 0.16], dusk: [0.3, 0.28, 0.24, 0.18], night: [0.6, 0.4, 0] };
+export function skyBands(name, x, y, w, h) {
+  const c = SKIES[name] || SKIES.noon; const wt = WEIGHTS[name] || c.map(() => 1 / c.length);
+  const out = []; let at = 0;
+  c.forEach((col, i) => {
+    if (!wt[i]) return;
+    out.push(`<rect x="${f(x)}" y="${f(y + h * at)}" width="${f(w)}" height="${f(h * wt[i] + 1)}" fill="${col}"/>`);
+    at += wt[i];
+  });
   return out.join('');
 }
 

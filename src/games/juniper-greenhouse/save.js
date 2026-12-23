@@ -92,8 +92,9 @@ export function parseSave(text) {
     if (s) out.sols[id] = s;
   }
   out.puzzle = IDS.includes(data.puzzle) ? data.puzzle : null;
-  out.chapter = out.puzzle ? chapterOf(out.puzzle) : whole(data.chapter, 1, 5, 1);
   out.phase = PHASES.includes(data.phase) ? data.phase : 'play';
+  // the chapter of the puzzle wins; in a rest scene it is the chapter just finished
+  out.chapter = out.puzzle ? chapterOf(out.puzzle) - (out.phase === 'rest' && chapterOf(out.puzzle) > 1 && byId(out.puzzle) && IDS.indexOf(out.puzzle) > 0 && PUZZLES[IDS.indexOf(out.puzzle) - 1].ch !== chapterOf(out.puzzle) ? 1 : 0) : whole(data.chapter, 1, 5, 1);
   out.cur = cleanCur(data.cur, out.puzzle);
   if (!out.started) {
     // Nothing she did counts until she pressed Begin.
@@ -115,7 +116,7 @@ export function parseSave(text) {
 
 /** What the Continue button says: where she was. */
 export function whereLine(s) {
-  if (!s.puzzle) return CHAPTERS[(s.chapter || 1) - 1].name;
+  if (s.phase === 'rest' || s.phase === 'ending' || s.phase === 'done' || !s.puzzle) return `${CHAPTERS[(s.chapter || 1) - 1].name.replace(/^The /, '')}, resting`;
   const n = IDS.indexOf(s.puzzle);
   const name = CHAPTERS[chapterOf(s.puzzle) - 1].name.replace(/^The /, '');
   return n > 0 ? `${name}, page ${n}` : `${name}, the first bean`;

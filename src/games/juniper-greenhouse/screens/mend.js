@@ -1,0 +1,34 @@
+// A torn page of the diary is mended with the plant she just grew: the stub slides, the pressed plant
+// lowers with a soft thud, paper corners fold on. Then one quiet button.
+import { PUZZLE_LINES, UI } from '../lines.js';
+import { pressedPanel } from '../art/page.js';
+import { PUZZLE_IDS } from '../judge.js';
+import { plaque, onPress, place, html } from '../ui.js';
+import { P } from '../art/paint.js';
+
+export function mendPage(ctx, el, p, { replay = false, onDone } = {}) {
+  const { w, h } = ctx.size(); const L = PUZZLE_LINES[p.id];
+  const pw = Math.min(w - 40, 700); const ph = Math.min(h - 200, 430);
+  const wide = pw > 520;
+  const box = html('<div class="mend" role="dialog" aria-label="Diary page"></div>');
+  const panelW = wide ? Math.round(pw * 0.46) : Math.round(pw * 0.9); const panelH = wide ? ph - 40 : Math.round(ph * 0.52);
+  const n = PUZZLE_IDS.indexOf(p.id);
+  box.innerHTML = `<div class="mend-page${wide ? ' wide' : ''}" style="width:${pw}px;height:${ph}px">
+<div class="mend-stub"></div>
+<div class="mend-art" style="width:${panelW}px;height:${panelH}px">${pressedPanel(p.id, panelW, panelH, { corners: 0, plantDrop: 40 })}</div>
+<div class="mend-text"><div class="mend-num">${n === 0 ? 'The first page' : `Page ${n}`}</div><p class="mend-line">${L.diary}</p><div class="mend-mended">${UI.mended}</div></div></div>`;
+  el.appendChild(box);
+  ctx.cue('page');
+  let k = 0; const steps = [0, 1, 2, 3, 4];
+  const art = box.querySelector('.mend-art');
+  const corners = () => { art.innerHTML = pressedPanel(p.id, panelW, panelH, { corners: k, plantDrop: 0 }); };
+  setTimeout(corners, 150);
+  for (const s of steps.slice(1)) setTimeout(() => { k = s; corners(); }, 900 + s * 160);
+  const go = plaque({ id: 'go', label: UI.go, ic: 'play', rect: { x: Math.round(w / 2 - 48), y: Math.round(Math.min(h - 108, h / 2 + ph / 2 + 18)), w: 96, h: 96 }, cls: 'big' });
+  go.dataset.r = 'go'; go.style.opacity = '0'; go.style.zIndex = '82';
+  box.appendChild(go);
+  setTimeout(() => { go.style.opacity = '1'; ctx.say(L.diary); }, 1500);
+  onPress(go, () => { if (go.style.opacity === '1') onDone?.(); });
+  void [place, P];
+  return box;
+}

@@ -1,11 +1,6 @@
 import './game.css';
-import { mountGame } from './play.js';
+import { createApp } from './flow.js';
 
 export function mount(root, api) {
-  let dev = null;
-  if (import.meta.env.DEV) {
-    const params = new URLSearchParams(location.search);
-    dev = params.get('greenhouse') || params.get('plants');
-  }
-  return mountGame(root, { ...api, dev });
+  return createApp(root, api);
 }

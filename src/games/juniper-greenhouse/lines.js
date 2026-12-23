@@ -32,7 +32,7 @@ export const UI = {
   title: "Juniper's Greenhouse",
   begin: 'Begin', cont: 'Continue', newGame: 'New game', freePlay: 'Free play', visit: 'Visit the greenhouse', diary: 'Diary',
   home: 'Home', hint: 'Hint', undo: 'Back', day: 'Turn the day', again: 'Hear it again', grownups: 'Grown-ups',
-  stay: 'Stay and look', next: 'Next chapter', play: 'Free play', skip: 'Skip', yes: 'Yes, start again', no: 'No, keep my garden',
+  stay: 'Stay and look', go: 'Go on', mended: 'Page mended', next: 'Next chapter', play: 'Free play', skip: 'Skip', yes: 'Yes, start again', no: 'No, keep my garden',
   newAsk: 'Start a new game? The old garden will be put away.', voiceOn: 'Voice on', voiceOff: 'Voice off', soundOn: 'Sound on', soundOff: 'Sound off',
   saved: 'Kept in the diary.', mendPage: 'Mend this page', visitPage: 'Visit this page', hang: 'Hang here', week: 'A week passes', endpapers: 'From the first spring',
   pinMatters: 'This matters', pinNot: 'This does not matter', pinAsk: 'What did we find?', light: 'Light', water: 'Water', soil: 'Soil', backToBay: 'Back to the greenhouse', quiet: 'The greenhouse is quiet. Take your time.',

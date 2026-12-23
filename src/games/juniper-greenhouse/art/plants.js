@@ -120,6 +120,7 @@ const SPECIES = {
   honeysuckle: { gen: 'climber', flower: 'gold' }, dandelion: { gen: 'rosette', flower: 'gold', tall: 50 },
   iris: { gen: 'sword', flower: 'indigo', leaf: 'olive' }, burdock: { gen: 'bush', flower: 'madder', leaf: 'oliveDk' },
   sweetpea: { gen: 'climber', flower: 'madder', pods: true }, maple: { gen: 'bush', flower: 'madder', leaf: 'olive' },
+  buddleia: { gen: 'spire', flower: P.indigo2, tall: 96 },
   hollyhock: { gen: 'spire', flower: P.madder, tall: 116 }, lettuce: { gen: 'rosette', leaf: 'oliveLt', t: 'olive', flower: 'cream', tall: 56 },
   mint: { gen: 'bush', flower: 'cream', leaf: 'olive' }, marigold: { gen: 'bush', flower: 'gold' }, nasturtium: { gen: 'bush', flower: 'madder', leaf: 'oliveLt' },
   pelargonium: { gen: 'bush', flower: 'madder' }, heartsease: { gen: 'bush', flower: 'indigo' },

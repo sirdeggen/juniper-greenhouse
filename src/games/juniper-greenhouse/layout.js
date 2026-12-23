@@ -73,7 +73,7 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
   }
   const aw = Math.round(ah * 0.62);
   out.audrey = r(x0 + 4, y1 - ah, aw, ah);
-  out.sorrel = r(out.audrey.x + aw - 14, y1 - Math.round(ah * 0.24), Math.round(ah * 0.44), Math.round(ah * 0.24));
+  out.sorrel = r(out.audrey.x + Math.round(aw * 0.34), y1 - Math.round(ah * 0.24), Math.round(ah * 0.44), Math.round(ah * 0.24));
 
   // The tray: as large as the pieces need, never larger than 84 px a slot.
   let trayRect = null; let slot = 0; let perRow = 0; let rows = 0;

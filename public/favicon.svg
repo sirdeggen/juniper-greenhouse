@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#E6D5B8"/>
-  <circle cx="46" cy="18" r="7" fill="#D4A857"/>
-  <ellipse cx="32" cy="50" rx="24" ry="10" fill="#9DB08F"/>
-  <rect x="20" y="34" width="24" height="18" fill="#F5EFE4"/>
-  <polygon points="16,36 32,20 48,36" fill="#C9A77C"/>
-  <rect x="29" y="42" width="6" height="10" fill="#5E4632"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1B2A4A"/><path d="M 12 58 V 30 C 12 16 24 10 32 6 C 40 10 52 16 52 30 V 58" fill="none" stroke="#0A1222" stroke-width="5"/><path d="M 12 58 V 30 C 12 16 24 10 32 6 C 40 10 52 16 52 30 V 58" fill="none" stroke="#C9A24A" stroke-width="1.4" stroke-dasharray="1 4" transform="translate(2 2) scale(.94)"/><path d="M 32 52 C 22 44 20 34 24 28 C 30 32 33 40 32 52 Z M 32 52 C 42 44 44 34 40 28 C 34 32 31 40 32 52 Z" fill="#6B7A3A" stroke="#0E1A30" stroke-width="1.5"/><circle cx="32" cy="24" r="8" fill="#A63A2B" stroke="#0E1A30" stroke-width="1.5"/><circle cx="32" cy="24" r="3" fill="#C9A24A"/></svg>

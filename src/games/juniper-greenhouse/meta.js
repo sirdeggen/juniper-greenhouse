@@ -1,18 +1,19 @@
 export const meta = {
   id: 'juniper-greenhouse',
-  name: 'Plants',
-  tone: 'sage',
+  name: 'Greenhouse',
+  tone: 'indigo',
   icon: `
     <svg viewBox="0 0 160 150" aria-hidden="true">
-      <ellipse cx="80" cy="136" rx="58" ry="8" fill="#9DB08F"/>
-      <path d="M28 78 L80 28 L132 78 V122 H28 Z" fill="#93AAB7" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M80 34 V122 M28 78 H132 M54 62 V122 M106 62 V122" fill="none" stroke="#5E4632" stroke-width="3"/>
-      <rect x="66" y="86" width="28" height="36" rx="2" fill="#E6D5B8" stroke="#5E4632" stroke-width="3"/>
-      <circle cx="86" cy="104" r="2.2" fill="#5E4632"/>
-      <path d="M46 104 V86" stroke="#9DB08F" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="46" cy="78" r="12" fill="#D4A857" stroke="#5E4632" stroke-width="3"/>
-      <circle cx="46" cy="78" r="5" fill="#C9A77C" stroke="#5E4632" stroke-width="2"/>
-      <ellipse cx="34" cy="100" rx="8" ry="4" fill="#9DB08F" transform="rotate(-30 34 100)"/>
+      <rect x="4" y="4" width="152" height="142" rx="18" fill="#1B2A4A"/>
+      <path d="M 34 136 V 72 C 34 44 62 30 80 18 C 98 30 126 44 126 72 V 136" fill="#A9B58A" opacity=".4"/>
+      <path d="M 34 136 V 72 C 34 44 62 30 80 18 C 98 30 126 44 126 72 V 136" fill="none" stroke="#0A1222" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M 34 136 V 72 C 34 44 62 30 80 18 C 98 30 126 44 126 72 V 136" transform="translate(3 2) scale(.96)" fill="none" stroke="#C9A24A" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path d="M 80 20 V 136" stroke="#0A1222" stroke-width="3"/>
+      <path d="M 80 122 C 56 112 50 88 60 74 C 76 82 82 100 80 122 Z M 80 122 C 104 112 110 88 100 74 C 84 82 78 100 80 122 Z" fill="#6B7A3A" stroke="#0E1A30" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M 62 120 L 66 138 H 94 L 98 120 Z" fill="#B5683A" stroke="#0E1A30" stroke-width="2.4"/>
+      <rect x="58" y="112" width="44" height="10" fill="#B5683A" stroke="#0E1A30" stroke-width="2.4"/>
+      <circle cx="80" cy="56" r="17" fill="#A63A2B" stroke="#0E1A30" stroke-width="2.4"/>
+      <circle cx="80" cy="56" r="7" fill="#C9A24A" stroke="#0E1A30" stroke-width="2"/>
     </svg>
   `,
 };

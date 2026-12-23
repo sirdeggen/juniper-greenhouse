@@ -62,7 +62,7 @@ export function mount(ctx, { id, replay = false }) {
   const setAudrey = (state) => { aud.querySelector('svg').innerHTML = PEOPLE.audrey(state, 1); };
   const setSorrel = (state, aim = 0) => { sor.querySelector('svg').innerHTML = sorrel(state, aim); };
   let moodTimer = null;
-  const mood = (state, ms = 1600) => { setAudrey(state); clearTimeout(moodTimer); moodTimer = later(() => { setAudrey('idle'); }, ms); };
+  const mood = (state, ms = 1600) => { setAudrey(state); if (state === 'glad' || state === 'reach') { aud.classList.remove('hop'); void aud.offsetWidth; aud.classList.add('hop'); } clearTimeout(moodTimer); moodTimer = later(() => { setAudrey('idle'); }, ms); };
 
   const host = html('<div class="boardhost"></div>'); place(host, lay.board);
   host.innerHTML = `<svg class="bframe" viewBox="0 0 ${lay.board.w} ${lay.board.h}" aria-hidden="true">${ironFrame(0, 0, lay.board.w, lay.board.h, lay.frame)}</svg><div class="bpieces"></div>`;
@@ -93,7 +93,7 @@ export function mount(ctx, { id, replay = false }) {
     onDrop: (pid, from, tid, how) => { if (busy || solved) return false; clearHints(); return kind.drop(pid, from, tid, how); },
     onTap: (pid, from) => (busy || solved ? true : kind.tap?.(pid, from) ?? false),
     onTapTarget: (tid, near, pt) => kind.tapTarget?.(tid, near, pt),
-    onLift: (pid, from, long) => { clearHints(); kind.lift?.(pid, from, long); ctx.cue('lift'); },
+    onLift: (pid, from, long) => { clearHints(); kind.lift?.(pid, from, long); ctx.cue('lift'); if (!long) mood('hold', 2400); },
   });
 
   const kc = {

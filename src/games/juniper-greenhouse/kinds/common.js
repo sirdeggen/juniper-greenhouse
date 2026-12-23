@@ -3,6 +3,7 @@ import { P, OFF, f } from '../art/paint.js';
 import { place, html } from '../ui.js';
 import { centre } from '../screens/puzzle.js';
 import { repeatDef } from '../art/motifs.js';
+import { icon } from '../art/pieces.js';
 
 export function innerSvg(kc) {
   let s = kc.host.querySelector('.binner');
@@ -55,4 +56,14 @@ export function plate(x, y, w, h, { rep = true } = {}) {
 <rect x="${f(x + 6)}" y="${f(y + 6)}" width="${f(w - 12)}" height="${f(h - 12)}" fill="none" stroke="${P.olive}" stroke-width="2"/>
 <rect x="${f(x + 11)}" y="${f(y + 11)}" width="${f(w - 22)}" height="${f(h - 22)}" fill="none" stroke="${P.gold}" stroke-width="2" stroke-dasharray="1.5 7" stroke-linecap="round"/>
 <rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" transform="${OFF}" fill="none" stroke="${P.ink}" stroke-width="2.4"/>`;
+}
+
+/** A curved arrow on a piece that can be turned: it shows for a moment after the piece lands (a tap turns it). */
+export function turnBadge(kc, rect, ms = 2600) {
+  const b = html(`<div class="turn-badge hint-mark" aria-hidden="true">${icon('turn')}</div>`);
+  const s = Math.max(40, Math.min(52, rect.w * 0.46));
+  place(b, { x: rect.x + rect.w - s * 0.8, y: rect.y - s * 0.2, w: s, h: s });
+  kc.stagePieces.appendChild(b);
+  kc.later(() => b.remove(), ms);
+  return b;
 }

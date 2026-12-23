@@ -111,7 +111,7 @@ export const PUZZLE_LINES = {
     place: { cactus: 'Cactus: sunny and dry.', tomato: 'Tomato: sunny and damp.', fern: 'Fern: shady and damp.', snake: 'Snake plant: shady and dry.' },
     solved: 'Four plants, four happy places.', diary: 'Light and water, together. Ask both questions.' },
   p04: { prompt: 'Turn the sunbeam to the sunflower.', h1: 'Where does the beam go next?',
-    place: { mirror: 'A mirror turns light a quarter turn.' }, solved: 'The sunflower faces the sun.', diary: 'A mirror turns the light. The light still goes straight.' },
+    place: { mirror: 'A mirror turns light. Tap it to turn it.' }, solved: 'The sunflower faces the sun.', diary: 'A mirror turns the light. The light still goes straight.' },
   p05: { prompt: 'Cactus wants sun. Fern wants dim. Rhubarb wants dark.', h1: 'Muslin makes dim light. A blind makes dark.',
     place: { mirror: 'Bright light for the cactus.', muslin: 'Muslin makes soft, dim light.', blind: 'A blind keeps the light out.' }, solved: 'Sun, shade and dark, each in its place.', diary: 'Ferns like dappled light. Rhubarb grows pale and sweet in the dark.' },
   p06: { prompt: 'The sun walks. Morning, noon and evening.', h1: 'Tap the hours. Watch where each beam falls.',

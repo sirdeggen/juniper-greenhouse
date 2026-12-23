@@ -15,10 +15,21 @@ function blob(d, fill, key = KEY, kw = 2.6) {
   return `<path d="${d}" fill="${fill}"/><path d="${d}" transform="${OFF}" fill="none" stroke="${key}" stroke-width="${kw}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 const hatch = (d, color, w = 2) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-export function mitten(x, y, rot, skin, s = 1, finger = false) {
-  const idx = finger ? blob('M -3 -8 C -2 -26 6 -30 8 -24 C 8 -18 5 -12 4 -6 Z', skin, KEY, 2.2) : '';
-  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})">${idx}${blob('M -9 -2 C -9 -13 9 -13 9 -2 C 9 9 4 13 0 13 C -5 13 -9 9 -9 -2 Z', skin)}${blob('M 7 0 C 14 -2 16 5 10 8', skin, KEY, 2.2)}<path d="M -3 4 L -3 11 M 2 4 L 2 11" stroke="${P.madderDk}" stroke-width="1.2" opacity=".5" fill="none"/></g>`;
+/**
+ * A real child's hand, wrist at (x, y), fingers pointing along `ang` degrees (0 = right, 90 = down): a palm,
+ * four fingers about 5 px wide with a keyline between them, and a thumb. point = the index finger out.
+ */
+export function hand(x, y, ang, skin, s = 1, point = false) {
+  const stroke = (d, w, c = skin) => `<path d="${d}" transform="${OFF}" fill="none" stroke="${KEY}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fingers = point
+    ? [['M 12 -7 C 17 -7 19 -6 19 -4', 5.2], ['M 13 -2 C 18 -2 20 -1 20 1', 5.2], ['M 13 3 C 18 3 20 4 19 6', 5.2], ['M 12 0 C 22 -3 30 -4 38 -5', 5.4]]
+    : [['M 12 -7.5 C 18 -8 22 -7.5 25 -6', 5.2], ['M 13 -2.6 C 20 -3 25 -2.8 29 -2', 5.4], ['M 13 2.6 C 19 2.6 24 3 27 4', 5.3], ['M 12 7.4 C 17 8 20 9 22 11', 4.8]];
+  const thumb = point ? 'M 4 8 C 8 11 11 11 13 9' : 'M 3 8 C 6 13 10 17 14 18';
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)}) scale(${s})">${stroke(thumb, 6)}<path d="M -4 -9 C 4 -11 10 -10 14 -9 L 14 9 C 8 11 0 11 -4 9 Z" fill="${skin}"/><path d="M -4 -9 C 4 -11 10 -10 14 -9 M -4 9 C 0 11 8 11 14 9" transform="${OFF}" fill="none" stroke="${KEY}" stroke-width="2.2" stroke-linecap="round"/>${fingers.map(([d, w]) => stroke(d, w)).join('')}<path d="M 6 -3 C 8 0 8 3 6 5" fill="none" stroke="${P.madderDk}" stroke-width="1.2" opacity=".35" stroke-linecap="round"/></g>`;
 }
+/** The old name: a hand that points up and is turned by rot (kept for the opening pictures). */
+export const mitten = (x, y, rot, skin, s = 1, finger = false) => hand(x, y, rot - 90, skin, s, finger);
+const endAngle = (d) => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number); const L = n.length; return (Math.atan2(n[L - 1] - n[L - 3], n[L - 2] - n[L - 4]) * 180) / Math.PI; };
 
 /* ------------------------------------------------------------------ hair */
 const HAIR_BACK = {
@@ -59,16 +70,17 @@ export function figure(o = {}) {
   const { hair = P.hair, style = 'ponytail', hat = 'none', top = 'smock', colors = {}, state = 'idle', look = 1, aged = false, skin = P.skin } = o;
   const main = colors.main || P.madder; const apron = colors.apron || P.olive; const trim = colors.trim || P.cream; const boots = colors.boots || P.indigo;
   const hd = darker(hair);
-  const tilt = state === 'thinking' ? 8 : state === 'point' ? -4 : state === 'idle' ? 3 : state === 'hold' ? -3 : 0;
+  const tilt = state === 'thinking' ? 8 : state === 'point' ? -4 : state === 'idle' ? 3 : state === 'hold' ? -7 : state === 'reach' ? -3 : 0;
+  const lean = { idle: 1.6, hold: -2.4, thinking: 2.4, reach: -3, point: -1.6, wave: 1, carry: -1.5 }[state] || 0;
   const ex = look * 5;
 
   // arms: [shoulder] -> hand, per state
   const arms = {
-    idle: { l: 'M 72 142 C 58 164 54 190 70 206', r: 'M 128 142 C 146 160 146 184 128 200', lh: [72, 216, 14], rh: [126, 210, -20] },
+    idle: { l: 'M 72 142 C 58 168 52 192 56 212', r: 'M 128 142 C 142 168 148 192 144 210', lh: [56, 218, 14], rh: [145, 216, -14] },
     point: { l: 'M 72 142 C 62 168 62 194 68 214', r: 'M 128 142 C 150 134 172 126 192 112', lh: [68, 224, 6], rh: [198, 106, -62], finger: true },
     hold: { l: 'M 72 142 C 62 168 70 196 94 210', r: 'M 128 142 C 150 160 150 184 128 198', lh: [98, 214, 0], rh: [128, 204, -10] },
     glad: { l: 'M 72 140 C 46 126 34 96 40 64', r: 'M 128 140 C 154 126 166 96 160 64', lh: [40, 54, -10], rh: [160, 54, 10] },
-    thinking: { l: 'M 72 142 C 62 170 66 196 82 208', r: 'M 128 144 C 150 164 140 126 112 112', lh: [84, 214, 20], rh: [110, 106, -150] },
+    thinking: { l: 'M 72 142 C 62 170 66 196 82 208', r: 'M 128 144 C 156 164 162 146 150 134', lh: [84, 214, 20], rh: [150, 134, -150] },
     reach: { l: 'M 72 142 C 62 168 62 194 68 214', r: 'M 128 142 C 156 150 176 158 194 168', lh: [68, 224, 6], rh: [198, 170, -80] },
     carry: { l: 'M 72 142 C 60 174 76 198 104 206', r: 'M 128 142 C 142 174 126 198 100 206', lh: [106, 208, 0], rh: [98, 208, 0] },
     pour: { l: 'M 72 142 C 62 172 86 196 120 190', r: 'M 128 142 C 154 150 170 168 176 190', lh: [122, 192, -90], rh: [176, 196, -20] },
@@ -81,40 +93,50 @@ export function figure(o = {}) {
     + `<path d="${d}" pathLength="100" fill="none" stroke="${main}" stroke-width="24" stroke-dasharray="36 100" stroke-linecap="round"/>`;
 
   let bodyShape = '';
+  // a block-printed sprig, repeated in staggered rows over the skirt
+  const sprig = (x, y, c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M 0 5 V -5 M 0 1 C -5 0 -6 -3 -5 -5 C -2 -4 0 -2 0 1 M 0 -1 C 5 -2 6 -5 5 -7 C 2 -6 0 -4 0 -1" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-7" r="1.8" fill="${c}"/></g>`;
+  const sprigs = (c) => { let o = ''; for (let row = 0; row < 6; row++) { const y = 150 + row * 17; for (let col = -3; col <= 3; col++) { const x = 100 + col * 22 + (row % 2 ? 11 : 0); if (Math.abs(x - 100) < 20 + (y - 130) * 0.27) o += sprig(x, y, c, (col + row) % 2 ? -8 : 8); } } return o; };
   if (top === 'smock' || top === 'dress') {
     const hem = top === 'dress' ? 262 : 240;
     bodyShape += blob(`M 70 130 C 84 124 116 124 130 130 L 160 ${hem} C 120 ${hem + 10} 80 ${hem + 10} 40 ${hem} Z`, main);
     if (top === 'smock') {
-      bodyShape += blob('M 82 134 L 118 134 L 122 160 L 128 242 C 110 248 90 248 72 242 L 78 160 Z', apron, KEY, 2.2);
-      bodyShape += `<g fill="${P.gold}"><circle cx="92" cy="176" r="2.6"/><circle cx="108" cy="194" r="2.6"/><circle cx="94" cy="212" r="2.6"/><circle cx="106" cy="230" r="2.6"/></g>${hatch('M 92 176 q 4 -9 9 -6 M 108 194 q -4 -9 -9 -6 M 94 212 q 4 -9 9 -6 M 106 230 q -4 -9 -9 -6', P.oliveLt, 1.6)}`;
-      bodyShape += `<path d="M 72 241 C 90 250 110 250 128 241" fill="none" stroke="${P.gold}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+      bodyShape += sprigs(P.gold);
+      bodyShape += `<path d="M 44 232 C 80 244 120 244 156 232" fill="none" stroke="${P.gold}" stroke-width="3" stroke-dasharray="1.5 6" stroke-linecap="round"/>`;
+      // the pinafore: olive, edged in madder and gold, with a bib and a pocket
+      bodyShape += blob('M 86 134 L 114 134 L 117 160 L 128 240 C 110 246 90 246 72 240 L 83 160 Z', apron, KEY, 2.2);
+      bodyShape += `<path d="M 83 160 L 72 240 M 117 160 L 128 240" fill="none" stroke="${P.madderDk}" stroke-width="3.4" stroke-linecap="round"/><path d="M 83 160 L 72 240 M 117 160 L 128 240" fill="none" stroke="${P.goldPale}" stroke-width="1.6" stroke-dasharray="1.5 5" stroke-linecap="round"/>`;
+      bodyShape += `<path d="M 87 190 H 113 V 214 H 87 Z" fill="${P.oliveDk}" opacity=".55"/>${sprig(100, 203, P.goldPale)}<path d="M 87 190 H 113 V 214 H 87 Z" fill="none" stroke="${P.goldPale}" stroke-width="1.4" stroke-dasharray="2 4"/>`;
+      bodyShape += `<g fill="${P.gold}"><circle cx="92" cy="174" r="2.2"/><circle cx="108" cy="174" r="2.2"/></g>`;
+      bodyShape += `<path d="M 74 241 C 90 249 110 249 126 241" fill="none" stroke="${P.gold}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M 86 136 C 90 126 94 126 96 134 M 114 136 C 110 126 106 126 104 134" fill="none" stroke="${P.madderDk}" stroke-width="3" stroke-linecap="round"/>`;
     } else bodyShape += hatch('M 74 160 C 70 200 62 230 52 254 M 126 160 C 130 200 138 230 148 254', P.madderDk, 2);
   } else if (top === 'dungarees') {
-    bodyShape += blob('M 72 128 L 128 128 L 134 250 L 66 250 Z', colors.main || P.indigo2);
+    bodyShape += blob('M 72 128 L 128 128 L 136 286 L 98 286 L 100 214 L 102 286 L 64 286 Z', colors.main || P.indigo2);
     bodyShape += blob('M 74 150 L 126 150 L 128 176 L 72 176 Z', colors.apron || P.indigo2, KEY, 2);
-    bodyShape += `<circle cx="80" cy="134" r="4" fill="${P.gold}"/><circle cx="120" cy="134" r="4" fill="${P.gold}"/>`;
+    bodyShape += `<path d="M 64 276 H 98 M 102 276 H 136" stroke="${P.indigoPale}" stroke-width="5" opacity=".7"/><circle cx="80" cy="134" r="4" fill="${P.gold}"/><circle cx="120" cy="134" r="4" fill="${P.gold}"/>`;
   } else {
     bodyShape += blob('M 70 128 L 130 128 L 138 214 L 62 214 Z', main);
     bodyShape += blob('M 70 214 L 130 214 L 128 290 L 72 290 Z', colors.apron || P.indigo2, KEY, 2.4);
   }
-  const legs = top === 'dress' ? '' : `${limb('M 86 238 L 86 296', 17, skin)}${limb('M 114 238 L 114 296', 17, skin)}<path d="M 77 280 H 95 M 105 280 H 123" stroke="${P.cream}" stroke-width="7" stroke-linecap="round"/>`;
-  const shoes = `${blob('M 70 296 C 70 288 98 288 100 296 L 106 312 L 66 312 Z', boots)}${blob('M 100 296 C 100 288 128 288 130 296 L 138 312 L 98 312 Z', boots)}`;
+  const leg = colors.leggings || P.indigo2;
+  const legs = (top === 'dress' || top === 'dungarees') ? '' : `${limb('M 86 238 L 86 296', 19, top === 'smock' ? leg : skin)}${limb('M 114 238 L 114 296', 19, top === 'smock' ? leg : skin)}${top === 'smock' ? '' : `<path d="M 77 280 H 95 M 105 280 H 123" stroke="${P.cream}" stroke-width="7" stroke-linecap="round"/>`}`;
+  const shoe = (x, toe) => `${blob(`M ${x} 296 C ${x} 287 ${x + 30} 287 ${x + 31} 296 L ${x + 38 + toe} 313 L ${x - 4} 313 Z`, boots)}<rect x="${x - 4}" y="305" width="10" height="9" fill="${P.ink}" opacity=".6"/><path d="M ${x - 2} 313 H ${x + 36 + toe}" stroke="${P.ink}" stroke-width="3.4" stroke-linecap="round"/><path d="M ${x + 6} 294 L ${x + 24} 300" stroke="${P.cream}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
+  const shoes = `${shoe(70, 0)}${shoe(100, 4)}`;
   const gown = top === 'dress' ? shoes : `${legs}${shoes}`;
 
   // neck + collar
   const neck = blob('M 90 116 L 110 116 L 112 134 L 88 134 Z', skin, KEY, 2.2) + `<path d="M 80 130 Q 100 148 120 130 Q 100 138 80 130" fill="${trim}" stroke="${KEY}" stroke-width="2" stroke-linejoin="round"/>`;
 
   // head
-  const eyes = `<ellipse cx="${84 + ex}" cy="83" rx="6" ry="7.2" fill="${KEY}"/><ellipse cx="${116 + ex}" cy="83" rx="6" ry="7.2" fill="${KEY}"/><circle cx="${86 + ex}" cy="80.4" r="2.2" fill="${P.cream}"/><circle cx="${118 + ex}" cy="80.4" r="2.2" fill="${P.cream}"/><circle cx="${82.4 + ex}" cy="86" r="1" fill="${P.cream}"/><circle cx="${114.4 + ex}" cy="86" r="1" fill="${P.cream}"/><path d="M ${77 + ex} 78 q -3 -3 -5 -7 M ${123 + ex} 78 q 3 -3 5 -7" stroke="${KEY}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const eyes = `<ellipse cx="${84 + ex}" cy="83" rx="6" ry="7.2" fill="${KEY}"/><ellipse cx="${116 + ex}" cy="83" rx="6" ry="7.2" fill="${KEY}"/><circle cx="${86 + ex}" cy="80.4" r="2.2" fill="${P.cream}"/><circle cx="${118 + ex}" cy="80.4" r="2.2" fill="${P.cream}"/><circle cx="${82.4 + ex}" cy="86" r="1" fill="${P.cream}"/><circle cx="${114.4 + ex}" cy="86" r="1" fill="${P.cream}"/>`;
   const brows = `<path d="M ${76 + ex} 70 q 8 -5 16 0 M ${108 + ex} 70 q 8 -5 16 0" fill="none" stroke="${hd}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const cheeks = `<ellipse cx="${70 + ex * 0.5}" cy="98" rx="10" ry="6.5" fill="${P.madder}" opacity=".34"/><ellipse cx="${130 + ex * 0.5}" cy="98" rx="10" ry="6.5" fill="${P.madder}" opacity=".34"/><g fill="${P.madderDk}" opacity=".45"><circle cx="${76 + ex * 0.5}" cy="95" r="1.2"/><circle cx="${81 + ex * 0.5}" cy="97" r="1.2"/><circle cx="${124 + ex * 0.5}" cy="97" r="1.2"/><circle cx="${119 + ex * 0.5}" cy="95" r="1.2"/></g>`;
+  const cheeks = `<ellipse cx="${68 + ex * 0.5}" cy="99" rx="12" ry="8" fill="${P.madder}" opacity=".14"/><ellipse cx="${132 + ex * 0.5}" cy="99" rx="12" ry="8" fill="${P.madder}" opacity=".14"/><ellipse cx="${68 + ex * 0.5}" cy="99" rx="7" ry="4.6" fill="${P.madder}" opacity=".16"/><ellipse cx="${132 + ex * 0.5}" cy="99" rx="7" ry="4.6" fill="${P.madder}" opacity=".16"/><g fill="${P.madderDk}" opacity=".3"><circle cx="${72 + ex * 0.5}" cy="96" r="1"/><circle cx="${77 + ex * 0.5}" cy="98" r="1"/><circle cx="${128 + ex * 0.5}" cy="98" r="1"/><circle cx="${123 + ex * 0.5}" cy="96" r="1"/></g>`;
   const mouth = state === 'glad' || state === 'wave'
-    ? `<path d="M ${88 + ex} 100 Q ${100 + ex} 118 ${112 + ex} 100 Z" fill="${P.madderDk}" stroke="${KEY}" stroke-width="1.8" stroke-linejoin="round"/>`
-    : `<path d="M ${88 + ex} 101 Q ${100 + ex} ${109 + (state === 'thinking' ? -3 : 5)} ${112 + ex} 101" fill="none" stroke="${P.madderDk}" stroke-width="3.2" stroke-linecap="round"/>${state === 'thinking' ? '' : `<path d="M ${87 + ex} 100 l -3 -3 M ${113 + ex} 100 l 3 -3" stroke="${P.madderDk}" stroke-width="2" stroke-linecap="round"/>`}`;
+    ? `<path d="M ${91 + ex} 101 Q ${100 + ex} 113 ${109 + ex} 101 Z" fill="${P.madderDk}" stroke="${KEY}" stroke-width="1.6" stroke-linejoin="round"/><path d="M ${95 + ex} 107 Q ${100 + ex} 110 ${105 + ex} 107" fill="none" stroke="${P.madder}" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<path d="M ${92 + ex} 102 Q ${100 + ex} ${state === 'thinking' ? 102 : 107} ${108 + ex} 102" fill="none" stroke="${P.madderDk}" stroke-width="2.6" stroke-linecap="round"/>`;
   const nose = `<path d="M ${100 + ex} 90 q 3 5 -1 7" fill="none" stroke="${P.madderDk}" stroke-width="2" opacity=".5" stroke-linecap="round"/>`;
   const lines = aged ? `<path d="M 70 76 q 4 3 8 0 M 122 76 q 4 3 8 0" stroke="${P.madderDk}" stroke-width="1.6" fill="none" opacity=".5"/>` : '';
-  const face = blob('M 56 78 C 56 40 144 40 144 78 C 146 112 124 128 100 128 C 76 128 54 112 56 78 Z', skin);
-  const ears = `<circle cx="55" cy="86" r="7.5" fill="${skin}"/><circle cx="145" cy="86" r="7.5" fill="${skin}"/>`;
+  const face = blob('M 49 80 C 48 38 152 38 151 80 C 153 116 128 130 100 130 C 72 130 47 116 49 80 Z', skin);
+  const ears = `<circle cx="48.5" cy="88" r="7.5" fill="${skin}"/><circle cx="151.5" cy="88" r="7.5" fill="${skin}"/>`;
   const hairBack = (HAIR_BACK[style] || HAIR_BACK.short)(hair, hd);
   const hairFront = (HAIR_FRONT[style] || HAIR_FRONT.short)(hair, hd);
   let hatArt = '';
@@ -125,13 +147,14 @@ export function figure(o = {}) {
   const stoop = aged ? ' rotate(3 100 250)' : '';
   return `<g class="fig fig-${state}" transform="${stoop.trim()}">
 <ellipse cx="100" cy="313" rx="64" ry="8" fill="${KEY}" opacity=".18"/>
+<g transform="rotate(${lean} 100 312)">
 ${gown}${bodyShape}
 ${arm(a.l)}
 ${neck}
 ${head}
 ${arm(a.r)}
-${mitten(...a.lh, skin)}${mitten(...a.rh, skin, 1, !!a.finger)}${propArt(o.prop, state, a)}
-</g>`;
+${hand(a.lh[0], a.lh[1], endAngle(a.l), skin, 1)}${hand(a.rh[0], a.rh[1], endAngle(a.r), skin, 1, !!a.finger)}${propArt(o.prop, state, a)}
+</g></g>`;
 }
 
 /** The sleeves and hands overpaint the arm strokes; the arm skin is painted just beyond the sleeve. */

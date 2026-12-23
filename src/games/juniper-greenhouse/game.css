@@ -194,3 +194,17 @@
 .gh .pincap { position: absolute; z-index: 40; font: 700 15px/18px var(--text); color: var(--indigo); text-align: center; pointer-events: none; }
 .gh .plaque.is-on { outline: 3px solid var(--gold-pale); outline-offset: 2px; }
 .gh .cue-ring { position: absolute; z-index: 38; border: 4px solid var(--gold-pale); border-radius: 50%; pointer-events: none; animation: gh-halo 2.4s ease-in-out infinite; } .gh .cue-ring.sq { border-radius: 8px; }
+
+.gh .piece.holding::after { content: ''; position: absolute; inset: -4px; border: 4px solid var(--gold-pale); border-radius: 12px; pointer-events: none; animation: gh-holdring 850ms linear forwards; }
+@keyframes gh-holdring { from { transform: scale(1.35); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+.gh .turn-badge { position: absolute; z-index: 40; pointer-events: none; border-radius: 50%; background: var(--ink); border: 3px solid var(--gold-pale); padding: 5px; animation: gh-halo 1.6s ease-in-out infinite; }
+.gh .turn-badge svg { width: 100%; height: 100%; display: block; }
+
+/* Audrey reacts: a slow weight shift, a head that drifts, a glad hop when something lands */
+.gh .actor.audrey .head { animation: gh-headdrift 7s ease-in-out infinite; }
+.gh .actor.audrey .fig-idle { animation: gh-breathe 3.2s ease-in-out infinite, gh-shift 9s ease-in-out infinite; }
+.gh .actor.hop { animation: gh-hop 620ms cubic-bezier(.3, .8, .4, 1); }
+@keyframes gh-headdrift { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 2deg; } }
+@keyframes gh-shift { 0%, 100% { translate: -2px 0; } 50% { translate: 3px 0; } }
+@keyframes gh-hop { 0% { translate: 0 0; } 35% { translate: 0 -18px; } 70% { translate: 0 0; } 82% { translate: 0 -5px; } 100% { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .gh .actor.audrey .head, .gh .actor.audrey .fig-idle, .gh .actor.hop { animation: none; } }

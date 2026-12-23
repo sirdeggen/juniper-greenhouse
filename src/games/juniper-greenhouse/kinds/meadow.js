@@ -33,6 +33,8 @@ export function meadow(kc) {
       if (fl.seed) s += `<g transform="translate(${f(q.x + q.w * 0.84)} ${f(q.y + q.h * 0.18)})"><circle r="${f(q.w * 0.12)}" fill="${pollinated.has(k) ? P.gold : P.cream}" stroke="${P.ink}" stroke-width="2.2"/><path d="M -3 2 q 3 -8 6 0" stroke="${P.ink}" stroke-width="1.8" fill="none"/>${pollinated.has(k) ? `<circle r="${f(q.w * 0.2)}" fill="none" stroke="${P.gold}" stroke-width="2.4" stroke-dasharray="2 5"/>` : ''}</g>`;
       if (deep) s += `<path d="M ${f(q.x + q.w * 0.2)} ${f(q.y + q.h * 0.2)} l ${f(q.w * 0.6)} ${f(q.h * 0.6)}" stroke="${P.ink}" stroke-width="2" opacity=".35"/>`;
     }
+    // the cells the bee can reach from its last stop wear a faint dotted ring
+    if (rt.length && !kc.solved) for (const k of Object.keys(m.flowers)) if (valid(k)) { const [c, r] = k.split(',').map(Number); const q = R(c, r); s += `<circle cx="${f(q.x + q.w / 2)}" cy="${f(q.y + q.h * 0.4)}" r="${f(q.w * 0.47)}" fill="none" stroke="${P.goldPale}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85"/>`; }
     // the route
     if (rt.length) {
       const pts = rt.map((k) => { const [c, r] = k.split(',').map(Number); const q = R(c, r); return [q.x + q.w / 2, q.y + q.h / 2]; });
@@ -48,7 +50,9 @@ export function meadow(kc) {
     innerSvg(kc); live(kc).innerHTML = board();
     const layer = kc.stagePieces; layer.replaceChildren();
     for (const k of Object.keys(m.flowers)) { const [c, r] = k.split(',').map(Number); const t = document.createElement('div'); t.className = 'target'; t.dataset.target = k; t.dataset.r = `flower-${k}`; place(t, R(c, r)); layer.appendChild(t); }
-    const b = document.createElement('div'); b.className = 'piece placed bee-home'; b.dataset.locked = '1'; place(b, narrow ? { x: g.x + 2, y: g.y + 2, w: g.cell - 4, h: g.cell - 4 } : { x: g.x + 2, y: g.y + g.h / 2 - g.cell * 0.5, w: g.cell, h: g.cell }); b.innerHTML = medallion('bee'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', 'the bee'); layer.appendChild(b);
+    const b = document.createElement('div'); b.className = 'piece placed bee-home'; b.dataset.piece = 'bee'; b.dataset.from = 'tray'; b.dataset.r = 'bee'; place(b, narrow ? { x: g.x + 2, y: g.y + 2, w: g.cell - 4, h: g.cell - 4 } : { x: g.x + 2, y: g.y + g.h / 2 - g.cell * 0.5, w: g.cell, h: g.cell }); b.innerHTML = medallion('bee'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', 'the bee: drag it to a flower'); layer.appendChild(b);
+    // before her first stop one reachable flower breathes a ring
+    if (!route().length && !kc.solved) { const first = Object.keys(m.flowers).find(valid); if (first) { const [c, r] = first.split(',').map(Number); const q = R(c, r); const ring = document.createElement('div'); ring.className = 'cue-ring'; place(ring, { x: q.x + 4, y: q.y + 4, w: q.w - 8, h: q.h - 8 }); layer.appendChild(ring); } }
     if (flying) { const e = document.createElement('div'); e.className = 'piece bee-fly'; place(e, flying); e.innerHTML = medallion('bee'); layer.appendChild(e); }
     kc.renderTray([]);
   }
@@ -62,7 +66,8 @@ export function meadow(kc) {
     render,
     accept: (pid, tid) => (typeof tid === 'string' && valid(tid)),
     drop(pid, from, tid) { return this.tapTarget(tid); },
-    tapTarget(tid) {
+    tapTarget(tid, near) {
+      if (!tid && typeof near === 'string') tid = near;
       if (!tid || kc.busy || kc.solved) return;
       if (!valid(tid)) { shake(kc, tid); kc.cue('tuck'); return; }
       const prev = route().length ? m.flowers[route()[route().length - 1]].species : null;

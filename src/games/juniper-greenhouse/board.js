@@ -4,7 +4,7 @@
 // selects it, and the next tap on a place puts it there. Rejected pieces glide home. Nothing here
 // knows a puzzle: the kind says what is accepted.
 const SLOP = 8;
-const HOLD_MS = 500;
+const HOLD_MS = 900; // a slow deliberate press is not a lift: only a real hold takes a piece back, and a ring shows it coming
 
 export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, onSelect, snap = 0.7, lift = 10 } = {}) {
   let active = null; let selected = null; let hold = null;
@@ -48,6 +48,7 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
     }
     if (piece.dataset.locked === '1') return;
     active = { kind: 'piece', el: piece, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, pid: piece.dataset.piece, from: piece.dataset.from };
+    if (active.from !== 'tray') { piece.classList.add('holding'); }
     if (active.from !== 'tray') hold = setTimeout(() => { if (active && !active.moved) { active.long = true; onLift?.(active.pid, active.from, true); } }, HOLD_MS);
   }
   function move(e) {
@@ -55,7 +56,7 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
     const dx = e.clientX - active.x; const dy = e.clientY - active.y;
     if (!active.moved && Math.hypot(dx, dy) < SLOP) return;
     if (!active.moved) {
-      active.moved = true; clearTimeout(hold);
+      active.moved = true; clearTimeout(hold); active.el.classList.remove('holding');
       active.el.classList.add('is-lifted'); active.el.style.zIndex = '70'; active.el.style.transition = 'none';
       try { active.el.setPointerCapture?.(e.pointerId); } catch { /* a mouse has nothing to capture */ }
       onLift?.(active.pid, active.from, false);
@@ -66,7 +67,7 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
     if (near && accept?.(active.pid, near.id, active.from, true)) near.el.classList.add('is-over');
   }
   function up(e) {
-    clearTimeout(hold);
+    clearTimeout(hold); root.querySelectorAll('.holding').forEach((n) => n.classList.remove('holding'));
     if (!active || e.pointerId !== active.id) return;
     const a = active; active = null; clearOver();
     if (a.kind === 'target') {
@@ -108,7 +109,7 @@ export function createDnd(root, { accept, onDrop, onTap, onTapTarget, onLift, on
   }
   function cancel(e) {
     if (e && active && e.pointerId !== undefined && e.pointerId !== active.id) return;
-    clearTimeout(hold);
+    clearTimeout(hold); root.querySelectorAll('.holding').forEach((n) => n.classList.remove('holding'));
     if (active?.el && active.moved) glide(active.el);
     active = null; clearOver();
   }

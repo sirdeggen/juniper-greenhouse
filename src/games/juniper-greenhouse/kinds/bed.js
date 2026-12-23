@@ -10,7 +10,7 @@ import { plant, pot } from '../art/plants.js';
 import { postureOf } from './match.js';
 import { P, OFF, f } from '../art/paint.js';
 import { place } from '../ui.js';
-import { innerSvg, live, glowAt, ghostAt, clearMarks, pageCentre, trayCentre } from './common.js';
+import { innerSvg, live, glowAt, ghostAt, clearMarks, pageCentre, trayCentre, turnBadge } from './common.js';
 import { centre } from '../screens/puzzle.js';
 import { icon } from '../art/pieces.js';
 import { PLANTS } from '../puzzles.js';
@@ -192,6 +192,18 @@ export function bed(kc) {
   }
   function tallyLine() { /* the plants already show it; the ribbon keeps the prompt */ }
   function smartOrient(kind, k) {
+    if (kind === 'mirror') {
+      // the turn that gives the pots the most light, else the one that sends the beam furthest
+      let bestO = ORIENT.mirror[0]; let bestScore = -1;
+      for (const o of ORIENT.mirror) {
+        const probe = { ...kc.placed, [k]: { kind, o } };
+        const ev = evaluate(p, probe);
+        let sc = Object.values(ev.plants).reduce((a, t) => a + t.tally.bright + t.tally.dim * 0.5, 0);
+        for (const hr of hours) { const { segs } = beamSegments(g, probe, Array.isArray(hr) ? hr : [hr]); sc += segs.reduce((a, q) => a + Math.abs(q.x1 - q.x0) + Math.abs(q.y1 - q.y0), 0) * 0.01; }
+        if (sc > bestScore + 1e-9) { bestScore = sc; bestO = o; }
+      }
+      return bestO;
+    }
     if (!WATER.includes(kind)) return ORIENT[kind][0];
     let best = ORIENT[kind][0];
     for (const o of ORIENT[kind]) {
@@ -220,6 +232,7 @@ export function bed(kc) {
       const kind = n[tid].kind;
       kc.commit(n, { cue: LIGHT.includes(kind) ? (kind === 'mirror' ? 'mirrorBeam' : kind) : kind === 'tee' ? 'tee' : 'drop', line: lineFor(kind) });
       kc.mood('reach', 900);
+      if (ORIENT[kind].length > 1 && tid !== 'tray') turnBadge(kc, cellRect(...tid.split(',').map(Number)));
       return true;
     },
     tap(pid, from) {

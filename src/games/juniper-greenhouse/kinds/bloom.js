@@ -9,7 +9,7 @@ import { fitGrid } from '../layout.js';
 import { bedPiece, medallion, flowerHead } from '../art/pieces.js';
 import { P, OFF, f } from '../art/paint.js';
 import { place } from '../ui.js';
-import { innerSvg, live, glowAt, ghostAt, clearMarks, pageCentre, trayCentre, shake } from './common.js';
+import { innerSvg, live, glowAt, ghostAt, clearMarks, pageCentre, trayCentre, shake, turnBadge } from './common.js';
 import { centre } from '../screens/puzzle.js';
 
 const cheb = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
@@ -102,7 +102,8 @@ export function bloom(kc) {
       if (tid === 'tray') { delete n.pieces[from]; kc.commit(n, { cue: 'tuck' }); return true; }
       if (from === 'tray') n.pieces[tid] = { kind: pid, o: ORIENT[pid][0] }; else { n.pieces[tid] = n.pieces[from]; delete n.pieces[from]; }
       kc.commit(n, { cue: n.pieces[tid].kind === 'mirror' ? 'mirrorBeam' : 'blind', line: null }); kc.mood('reach', 800);
-      const was = lit().size; void was; return true;
+      if (ORIENT[n.pieces[tid].kind].length > 1) turnBadge(kc, cellRect(...tid.split(',').map(Number)));
+      return true;
     },
     tap(pid, from) {
       const pc = kc.placed.pieces[from]; if (!pc) return false; const list = ORIENT[pc.kind]; if (list.length < 2) return true;

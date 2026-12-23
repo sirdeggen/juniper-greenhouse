@@ -86,10 +86,11 @@ export function bed(kc) {
   function boardSvg(ev) {
     let s = '';
     // the glass-covered bed: dark cells with a pale line, under a sheen
-    s += `<rect x="${gx - 6}" y="${gy - 6}" width="${cell * g.cols + 12}" height="${cell * g.rows + 12}" fill="${P.ink}" opacity=".7"/>`;
+    s += `<rect x="${gx - 8}" y="${gy - 8}" width="${cell * g.cols + 16}" height="${cell * g.rows + 16}" fill="${P.ink}" opacity=".85"/><rect x="${gx - 5}" y="${gy - 5}" width="${cell * g.cols + 10}" height="${cell * g.rows + 10}" fill="none" stroke="${P.gold}" stroke-width="2" stroke-dasharray="1.5 7" stroke-linecap="round"/>`;
     for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
       const ch = g.cells[ck(c, r)]; const R = cellRect(c, r);
-      s += `<rect x="${R.x + 1}" y="${R.y + 1}" width="${R.w - 2}" height="${R.h - 2}" fill="${ch === '#' ? P.iron : (c + r) % 2 ? P.indigo : '#20335A'}"/>`;
+      s += `<rect x="${R.x + 1}" y="${R.y + 1}" width="${R.w - 2}" height="${R.h - 2}" fill="${ch === '#' ? P.iron : (c + r) % 2 ? '#4A6FA3' : '#3F6397'}"/>`;
+      if (ch !== '#') s += `<path d="M ${f(R.x + R.w / 2)} ${f(R.y + R.h * 0.12)} L ${f(R.x + R.w * 0.88)} ${f(R.y + R.h / 2)} L ${f(R.x + R.w / 2)} ${f(R.y + R.h * 0.88)} L ${f(R.x + R.w * 0.12)} ${f(R.y + R.h / 2)} Z" fill="none" stroke="${P.cream}" stroke-width="1.6" opacity=".16"/><rect x="${R.x + 1}" y="${R.y + 1}" width="${R.w - 2}" height="${R.h - 2}" fill="none" stroke="${P.gold}" stroke-width="2" opacity=".6"/>`;
       if (ch === '#') s += `<circle cx="${f(R.x + R.w / 2)}" cy="${f(R.y + R.h / 2)}" r="${f(cell * 0.32)}" fill="${P.indigo2}" stroke="${P.ink}" stroke-width="3"/><circle cx="${f(R.x + R.w / 2)}" cy="${f(R.y + R.h / 2)}" r="${f(cell * 0.12)}" fill="${P.gold}" stroke="${P.ink}" stroke-width="2"/><path d="M ${R.x + 4} ${R.y + R.h - 4} L ${R.x + R.w - 4} ${R.y + 4}" stroke="${P.cream}" stroke-width="1.6" opacity=".25"/>`;
     }
     s += `<rect x="${gx}" y="${gy}" width="${cell * g.cols}" height="${cell * g.rows}" fill="none" stroke="${P.indigoPale}" stroke-width="2" opacity=".6"/>`;
@@ -112,8 +113,8 @@ export function bed(kc) {
     if (!potDef) return '';
     const t = ev.plants[k]; const post = t ? postureOf2(potDef, t) : 'happy';
     const stage = dayDone && t?.ok ? 4 : 3;
-    const sc = cell / 112;
-    return `<g class="potted ${post}" transform="translate(${f(R.x + R.w / 2)} ${f(R.y + R.h * 0.7)}) scale(${f(sc)})">${plant(potDef.plant, { stage, posture: post })}${pot(54)}</g>`;
+    const sc = cell / 112 * 1.4;
+    return `<g class="potted ${post}" transform="translate(${f(R.x + R.w * 0.64)} ${f(R.y + R.h - 37 * sc)}) scale(${f(sc)})">${plant(potDef.plant, { stage, posture: post })}${pot(54)}</g>`;
   }
   const postureOf2 = (potDef, t) => { void PLANTS; const ail = t.ailments; return ['pale', 'scorched', 'droop', 'soggy'].find((x) => ail.includes(x)) || 'happy'; };
   const need = (potDef, t) => {
@@ -150,15 +151,22 @@ export function bed(kc) {
       const t = ev.plants[ck(c, r)]; const pd = p.pots[ch];
       if (t && pd) {
         const parts = need(pd, t);
+        const rowH = Math.max(18, Math.min(cell * 0.27, (cell - 4) / Math.max(1, parts.length) - 2)); const cw = Math.max(50, cell * 0.5);
         parts.forEach(([kind, txt], i) => {
-          const bx = R.x + 2 + i * (cell * 0.34); const by = R.y + R.h - cell * 0.27;
+          const bx = R.x + 2; const by = R.y + 2 + i * (rowH + 2);
           const col = kind === 'sun' ? P.goldPale : kind === 'drop' ? P.indigoPale : kind === 'dim' ? P.cream : kind === 'dark' ? P.ink : P.rust;
-          potSvg += `<g transform="translate(${f(bx)} ${f(by)})"><rect width="${f(cell * 0.33)}" height="${f(cell * 0.25)}" fill="${P.ink}" opacity=".8"/><circle cx="${f(cell * 0.085)}" cy="${f(cell * 0.125)}" r="${f(cell * 0.06)}" fill="${col}" stroke="${kind === 'dark' ? P.cream : P.ink}" stroke-width="1.4"/>${kind === 'dim' ? `<path d="M ${f(cell * 0.04)} ${f(cell * 0.125)} h ${f(cell * 0.09)}" stroke="${P.ink}" stroke-width="1.6"/>` : ''}<text x="${f(cell * 0.17)}" y="${f(cell * 0.18)}" font-family="Andika" font-weight="700" font-size="${f(Math.max(11, cell * 0.16))}" fill="${P.cream}">${txt}</text></g>`;
+          const ic = rowH * 0.3; const label = kind === 'dark' ? '0' : kind === 'dry' ? '0' : txt;
+          let glyph = `<circle cx="${f(rowH * 0.5)}" cy="${f(rowH * 0.5)}" r="${f(ic)}" fill="${col}" stroke="${kind === 'dark' ? P.cream : P.ink}" stroke-width="1.8"/>`;
+          if (kind === 'sun') glyph += [...Array(8)].map((_, k) => `<path d="M ${f(rowH * 0.5)} ${f(rowH * 0.5 - ic - 1)} v -3.6" stroke="${P.gold}" stroke-width="2.2" stroke-linecap="round" transform="rotate(${k * 45} ${f(rowH * 0.5)} ${f(rowH * 0.5)})"/>`).join('');
+          if (kind === 'drop') glyph = `<path d="M ${f(rowH * 0.5)} ${f(rowH * 0.12)} C ${f(rowH * 0.78)} ${f(rowH * 0.45)} ${f(rowH * 0.8)} ${f(rowH * 0.62)} ${f(rowH * 0.5)} ${f(rowH * 0.84)} C ${f(rowH * 0.2)} ${f(rowH * 0.62)} ${f(rowH * 0.22)} ${f(rowH * 0.45)} ${f(rowH * 0.5)} ${f(rowH * 0.12)} Z" fill="${P.indigoPale}" stroke="${P.ink}" stroke-width="1.8"/>`;
+          if (kind === 'dim') glyph += `<path d="M ${f(rowH * 0.5 - ic * 0.7)} ${f(rowH * 0.5)} h ${f(ic * 1.4)}" stroke="${P.ink}" stroke-width="2"/>`;
+          if (kind === 'dry') glyph = `<path d="M ${f(rowH * 0.5)} ${f(rowH * 0.12)} C ${f(rowH * 0.78)} ${f(rowH * 0.45)} ${f(rowH * 0.8)} ${f(rowH * 0.62)} ${f(rowH * 0.5)} ${f(rowH * 0.84)} C ${f(rowH * 0.2)} ${f(rowH * 0.62)} ${f(rowH * 0.22)} ${f(rowH * 0.45)} ${f(rowH * 0.5)} ${f(rowH * 0.12)} Z" fill="${P.cream}" opacity=".5" stroke="${P.ink}" stroke-width="1.8"/><path d="M ${f(rowH * 0.14)} ${f(rowH * 0.86)} L ${f(rowH * 0.86)} ${f(rowH * 0.14)}" stroke="${P.rust}" stroke-width="3.4" stroke-linecap="round"/>`;
+          potSvg += `<g transform="translate(${f(bx)} ${f(by)})"><rect width="${f(cw)}" height="${f(rowH)}" rx="3" fill="${P.ink}" opacity=".86"/><rect width="${f(cw)}" height="${f(rowH)}" rx="3" fill="none" stroke="${P.gold}" stroke-width="1.4" opacity=".8"/>${glyph}<text x="${f(rowH * 1.02)}" y="${f(rowH * 0.5 + rowH * 0.3)}" font-family="Andika" font-weight="700" font-size="${f(Math.max(18, rowH * 0.74))}" fill="${P.cream}">${label}</text></g>`;
         });
         // what the day has given so far
-        const given = [...Array(Math.min(4, Math.round(t.tally.bright)))].map((_, i) => `<circle cx="${f(R.x + cell * (0.12 + i * 0.12))}" cy="${f(R.y + 8)}" r="${f(Math.max(3.4, cell * 0.04))}" fill="${P.gold}" stroke="${P.ink}" stroke-width="1.2"/>`).join('')
-          + [...Array(Math.min(4, Math.round(t.tally.dim)))].map((_, i) => `<circle cx="${f(R.x + cell * (0.12 + (i + Math.round(t.tally.bright)) * 0.12))}" cy="${f(R.y + 8)}" r="${f(Math.max(3.4, cell * 0.04))}" fill="${P.cream}" stroke="${P.ink}" stroke-width="1.2"/>`).join('')
-          + [...Array(Math.min(4, Math.round(t.tally.drops)))].map((_, i) => `<path d="M ${f(R.x + R.w - cell * (0.12 + i * 0.12))} ${f(R.y + 3)} q 4 6 0 9 q -4 -3 0 -9" fill="${P.indigoPale}" stroke="${P.ink}" stroke-width="1.1"/>`).join('');
+        const given = [...Array(Math.min(4, Math.round(t.tally.bright)))].map((_, i) => `<circle cx="${f(R.x + cell * (0.56 + i * 0.13))}" cy="${f(R.y + 9)}" r="${f(Math.max(5, cell * 0.055))}" fill="${P.gold}" stroke="${P.ink}" stroke-width="1.2"/>`).join('')
+          + [...Array(Math.min(4, Math.round(t.tally.dim)))].map((_, i) => `<circle cx="${f(R.x + cell * (0.56 + (i + Math.round(t.tally.bright)) * 0.13))}" cy="${f(R.y + 9)}" r="${f(Math.max(5, cell * 0.055))}" fill="${P.cream}" stroke="${P.ink}" stroke-width="1.2"/>`).join('')
+          + [...Array(Math.min(4, Math.round(t.tally.drops)))].map((_, i) => `<path d="M ${f(R.x + cell * (0.56 + i * 0.13))} ${f(R.y + 20)} q 7 10 0 15 q -7 -5 0 -15" fill="${P.indigoPale}" stroke="${P.ink}" stroke-width="1.4"/>`).join('');
         potSvg += given;
       }
     }

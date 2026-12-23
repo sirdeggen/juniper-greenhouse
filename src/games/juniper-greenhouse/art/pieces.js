@@ -106,15 +106,17 @@ export function toolArt(name) {
 const gutterArms = (sides) => {
   const mid = { 0: [50, 0], 1: [100, 50], 2: [50, 100], 3: [0, 50] };
   const d = sides.map((s) => `M 50 50 L ${mid[s][0]} ${mid[s][1]}`).join(' ');
-  return `<path d="${d}" fill="none" stroke="${K}" stroke-width="31" stroke-linecap="butt" transform="${OFF}"/><circle cx="50" cy="50" r="15.5" fill="${K}" transform="${OFF}"/>`
-    + `<path d="${d}" fill="none" stroke="${P.oliveDk}" stroke-width="27" stroke-linecap="butt"/><circle cx="50" cy="50" r="13.5" fill="${P.oliveDk}"/>`
+  return `<path d="${d}" fill="none" stroke="${K}" stroke-width="35" stroke-linecap="butt" transform="${OFF}"/><circle cx="50" cy="50" r="17.5" fill="${K}" transform="${OFF}"/>`
+    + `<path d="${d}" fill="none" stroke="#8A6424" stroke-width="31" stroke-linecap="butt"/><circle cx="50" cy="50" r="15.5" fill="#8A6424"/>`
+    + `<path d="${d}" fill="none" stroke="${P.gold}" stroke-width="27" stroke-linecap="butt"/><circle cx="50" cy="50" r="13.5" fill="${P.gold}"/>`
     + `<path d="${d}" fill="none" stroke="${P.indigo}" stroke-width="15" stroke-linecap="butt"/><circle cx="50" cy="50" r="7.5" fill="${P.indigo}"/>`
-    + `<path d="${d}" fill="none" stroke="${P.oliveLt}" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" transform="translate(0 -11)"/>`;
+    + `<path d="${d}" fill="none" stroke="${P.cream}" stroke-width="3" stroke-linecap="round" transform="translate(-9 -9)" opacity=".85"/>`
+    + `<path d="${d}" fill="none" stroke="${P.indigoPale}" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>`;
 };
 export function bedPiece(kind, o = '') {
   if (kind === 'mirror') {
     const rot = o === '\\' ? 45 : -45;
-    return `<g><path d="M 38 84 H 62 M 50 84 V 70" stroke="${K}" stroke-width="6" stroke-linecap="round"/><g transform="rotate(${rot} 50 46)"><ellipse cx="50" cy="46" rx="22" ry="36" fill="${P.gold}"/><ellipse cx="50" cy="46" rx="16" ry="30" fill="${P.indigoPale}"/><path d="M 40 30 L 44 20 M 38 42 L 46 24" stroke="${P.cream}" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="22" ry="36" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.6"/></g></g>`;
+    return `<g><path d="M 38 84 H 62 M 50 84 V 70" stroke="${K}" stroke-width="6" stroke-linecap="round"/><g transform="rotate(${rot} 50 46)"><ellipse cx="50" cy="46" rx="28" ry="44" fill="${P.gold}"/><ellipse cx="50" cy="46" rx="21" ry="37" fill="${P.cream}"/><ellipse cx="50" cy="46" rx="21" ry="37" fill="${P.indigoPale}" opacity=".7"/><path d="M 38 28 L 44 14 M 35 42 L 46 20" stroke="${P.cream}" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="28" ry="44" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.6"/></g></g>`;
   }
   if (kind === 'blind') {
     return `<g><rect x="14" y="14" width="72" height="68" fill="${P.indigo2}"/><path d="M 22 24 V 74 M 36 24 V 74 M 50 24 V 74 M 64 24 V 74 M 78 24 V 74" stroke="${P.indigo}" stroke-width="2"/>${print('M 8 10 H 92 V 24 H 8 Z', 'indigoDeep')}<path d="M 50 24 V 72" stroke="${P.madder}" stroke-width="3"/><circle cx="50" cy="76" r="6" fill="${P.madder}" stroke="${K}" stroke-width="1.6"/><rect x="14" y="14" width="72" height="68" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.4"/></g>`;

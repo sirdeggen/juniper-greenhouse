@@ -5,6 +5,7 @@ import { P, OFF, f, skyBands, defs, rng } from '../art/paint.js';
 import { repeatDef, tileDef, ironFrame, glassPane, acanthus, flower8, bird } from '../art/motifs.js';
 import { plant, pot, potted } from '../art/plants.js';
 import { sorrel } from '../art/characters.js';
+import { celestial, setPiece } from './hero.js';
 
 const K = P.ink;
 export const THEMES = {
@@ -17,21 +18,19 @@ export const THEMES = {
 export const REST_SKY = { 4: 'dusk', 5: 'night' };
 
 /** One arch bay of glass with iron: x,y,w,h is the whole bay; the sky shows through. */
-function bay(x, y, w, h, theme, sky, i, rnd) {
+function bay(x, y, w, h, theme, sky, i, rnd, cel = '') {
   const archH = Math.min(h * 0.45, w * 0.8);
   const bodyY = y + archH; const hh = h - archH;
   const shape = `M ${x} ${y + h} V ${bodyY} C ${x} ${y + archH * 0.35} ${x + w * 0.38} ${y + archH * 0.28} ${x + w / 2} ${y} C ${x + w * 0.62} ${y + archH * 0.28} ${x + w} ${y + archH * 0.35} ${x + w} ${bodyY} V ${y + h} Z`;
   const id = `bayclip${i}`;
   const garden = `<path d="M ${x} ${y + h * 0.78} C ${x + w * 0.2} ${y + h * 0.66} ${x + w * 0.5} ${y + h * 0.8} ${x + w} ${y + h * 0.7} V ${y + h} H ${x} Z" fill="${K}" opacity=".16"/>`
     + `<path d="M ${x} ${y + h * 0.86} C ${x + w * 0.3} ${y + h * 0.78} ${x + w * 0.6} ${y + h * 0.9} ${x + w} ${y + h * 0.82} V ${y + h} H ${x} Z" fill="${K}" opacity=".12"/>`
-    + (sky === 'dawn' || sky === 'gold' || sky === 'noon' ? `<circle cx="${f(x + w * (sky === 'noon' ? 0.7 : 0.25))}" cy="${f(y + h * (sky === 'noon' ? 0.22 : 0.58))}" r="${f(Math.min(w * 0.17, 34))}" fill="${P.goldPale}" stroke="${P.gold}" stroke-width="3"/>` : '')
-    + (sky === 'night' ? `<circle cx="${f(x + w * 0.68)}" cy="${f(y + h * 0.3)}" r="${f(Math.min(w * 0.14, 28))}" fill="${P.cream}"/>` : '')
     + [0.2, 0.55, 0.8].map((t) => `<ellipse cx="${f(x + w * t)}" cy="${f(y + h * (0.7 + rnd() * 0.05))}" rx="${f(w * 0.12)}" ry="${f(h * 0.07)}" fill="${K}" opacity=".13"/>`).join('');
   const bars = `<path d="M ${x + w / 2} ${y} V ${y + h}" stroke="${P.iron}" stroke-width="7"/><path d="M ${x + 3} ${bodyY} H ${x + w - 3} M ${x + 3} ${bodyY + hh * 0.5} H ${x + w - 3}" stroke="${P.iron}" stroke-width="6"/>`
     + `<path d="M ${x + w * 0.08} ${bodyY} C ${x + w * 0.12} ${y + archH * 0.5} ${x + w * 0.36} ${y + archH * 0.4} ${x + w / 2} ${y + 6} C ${x + w * 0.64} ${y + archH * 0.4} ${x + w * 0.88} ${y + archH * 0.5} ${x + w * 0.92} ${bodyY}" fill="none" stroke="${P.iron}" stroke-width="5"/>`
     + `<circle cx="${x + w * 0.5}" cy="${f(y + archH * 0.52)}" r="${f(Math.min(w * 0.1, 16))}" fill="none" stroke="${P.iron}" stroke-width="5"/><circle cx="${x + w * 0.5}" cy="${f(y + archH * 0.52)}" r="${f(Math.min(w * 0.04, 6))}" fill="${P.gold}"/>`;
   return `<clipPath id="${id}"><path d="${shape}"/></clipPath>
-<g clip-path="url(#${id})">${skyBands(sky, x, y, w, h)}${garden}${glassPane(x, y, w, h, { wash: 0.16 })}</g>
+<g clip-path="url(#${id})">${skyBands(sky, x, y, w, h)}${cel}${garden}${glassPane(x, y, w, h, { wash: 0.16 })}</g>
 ${bars}<path d="${shape}" fill="none" stroke="${P.iron}" stroke-width="12"/><path d="${shape}" transform="translate(-3 0)" fill="none" stroke="${P.cream}" stroke-width="1.8" opacity=".7"/>`;
 }
 
@@ -45,7 +44,8 @@ export function roomScene(chapter, w, h, { sky = null, extra = '' } = {}) {
   const bayW = landscape ? Math.max(150, w / 6.4) : Math.max(150, w / 3);
   const nb = Math.ceil(w / bayW); const bw = w / nb;
   let bays = '';
-  for (let i = 0; i < nb; i++) bays += bay(i * bw + 6, 6, bw - 12, wallY - 6, T, skyName, i, rnd);
+  const cel = celestial(sky === 'dusk' ? 4 : chapter, w, h, wallY);
+  for (let i = 0; i < nb; i++) bays += bay(i * bw + 6, 6, bw - 12, wallY - 6, T, skyName, i, rnd, cel);
 
   const dado = `<rect x="0" y="${f(wallY)}" width="${w}" height="${f(floorY - wallY)}" fill="url(#wallrep)"/>
 <rect x="0" y="${f(wallY - 8)}" width="${w}" height="16" fill="${P.iron}"/><rect x="0" y="${f(wallY - 8)}" width="${w}" height="3" fill="${P.cream}" opacity=".65"/>
@@ -80,8 +80,8 @@ export function roomScene(chapter, w, h, { sky = null, extra = '' } = {}) {
   return `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" preserveAspectRatio="none">
 ${defs()}<defs>${repeatDef('wallrep', T.wall, 200, 250)}${tileDef('floortile', 56, ...T.floor)}</defs>
 <rect width="${w}" height="${h}" fill="${P.indigo}"/>
-${skyBands(skyName, 0, 0, w, wallY)}${moon}${hang}
-${dado}${bench}<g filter="url(#wob2)">${pots}</g>${floor}${light}${mist}${rain}${extra}
+${skyBands(skyName, 0, 0, w, wallY)}${hang}
+${dado}${setPiece(chapter, w, h, floorY)}${bench}<g filter="url(#wob2)">${pots}</g>${floor}${light}${mist}${rain}${extra}
 </svg>`;
 }
 void [acanthus, flower8, bird, plant, pot, sorrel, ironFrame];

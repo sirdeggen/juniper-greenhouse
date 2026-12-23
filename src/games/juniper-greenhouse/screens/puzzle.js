@@ -15,7 +15,8 @@ import { icon } from '../art/pieces.js';
 import { KINDS } from '../kinds/index.js';
 import { mendPage } from './mend.js';
 
-const figureBox = (r) => { const s = r.h / 320; return { x: r.x - 30 * s, y: r.y - 10 * s, w: 260 * s, h: 330 * s }; };
+const figureBox = (r, bust) => { if (bust) return { x: r.x, y: r.y, w: r.w, h: r.h }; const s = r.h / 320; return { x: r.x - 30 * s, y: r.y - 10 * s, w: 260 * s, h: 330 * s }; };
+const FIG_VB = '-30 -10 260 330'; const BUST_VB = '36 8 128 132';
 const sorrelBox = (r) => { const s = r.w / 190; return { x: r.x + r.w / 2 - 110 * s, y: r.y + r.h - 122 * s, w: 260 * s, h: 140 * s }; };
 
 export function trayBg(rect) {
@@ -52,8 +53,9 @@ export function mount(ctx, { id, replay = false }) {
 
   // the room, characters, board, tray
   el.insertAdjacentHTML('beforeend', roomScene(p.ch, w, h));
-  const aud = html('<div class="actor audrey"></div>'); place(aud, figureBox(lay.audrey));
-  aud.innerHTML = `<svg viewBox="-30 -10 260 330" aria-hidden="true">${PEOPLE.audrey('idle', 1)}</svg>`;
+  const aud = html('<div class="actor audrey"></div>'); place(aud, figureBox(lay.audrey, lay.bust));
+  const audVb = lay.bust ? BUST_VB : FIG_VB;
+  aud.innerHTML = `<svg viewBox="${audVb}" aria-hidden="true">${PEOPLE.audrey('idle', 1)}</svg>`;
   const sor = html('<div class="actor sorrel"></div>'); place(sor, sorrelBox(lay.sorrel));
   sor.innerHTML = `<svg viewBox="-110 -60 260 140" aria-hidden="true">${sorrel('idle')}</svg>`;
   el.append(aud, sor);

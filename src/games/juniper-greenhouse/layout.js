@@ -65,15 +65,17 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
     ah = Math.round(Math.min(0.42 * h, 0.4 * w));
     areaX0 = x0 + Math.round(0.3 * w);
   } else if (narrow) {
-    ah = Math.round(0.11 * h);
+    ah = 100; // a head-and-shoulders bust beside the corner controls
     areaX0 = x0;
   } else {
     ah = Math.round(0.25 * h);
     areaX0 = x0;
   }
-  const aw = Math.round(ah * 0.62);
+  const aw = narrow ? 84 : Math.round(ah * 0.62);
   out.audrey = r(x0 + 4, y1 - ah, aw, ah);
-  out.sorrel = r(out.audrey.x + Math.round(aw * 0.34), y1 - Math.round(ah * 0.24), Math.round(ah * 0.44), Math.round(ah * 0.24));
+  out.bust = narrow;
+  // Sorrel stands beside her feet, never across them
+  out.sorrel = narrow ? r(x0 + 44, y1 - 32, 56, 32) : r(out.audrey.x + Math.round(aw * 0.7), y1 - Math.round(ah * 0.24), Math.round(ah * 0.44), Math.round(ah * 0.24));
 
   // The tray: as large as the pieces need, never larger than 84 px a slot. In portrait it sits beside
   // Audrey, above the corner controls, when it fits there; otherwise it stands between board and band.

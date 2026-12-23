@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layout, traySlots, isCompact, SHAPES } from '../src/games/juniper-greenhouse/layout.js';
-import { patternLayout, overlaps } from '../src/games/juniper-greenhouse/screenlayout.js';
+import { patternLayout, wallLayout, overlaps } from '../src/games/juniper-greenhouse/screenlayout.js';
 
 // The studio's ten window shapes, with the safe areas a home-screen iPad or phone has.
 const SAFE = (w, h) => (h > w ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 44, bottom: 21, left: 44 });
@@ -45,5 +45,20 @@ test('the Pattern Table: every control whole, big enough and clear of the others
     assert.ok(P.cloth.w >= 200, `${tag}: the cloth is too small (${P.cloth.w})`);
     // the three tools of a stamped motif fit the cloth side by side
     assert.ok(3 * (P.tool + P.toolGap) <= P.cloth.w, `${tag}: the motif tools do not fit the cloth`);
+  }
+});
+
+test('the Pattern Wall: twelve strips of at least 60 px (56 on a phone on its side), whole and clear of the plaques', () => {
+  for (const [w, h, ins] of WITH) {
+    const lay = layout(w, h, ins, { slots: 0 }); const W = wallLayout(lay); const tag = `${w}x${h} safe ${ins.bottom || 0}`;
+    const items = { home: lay.home, ribbon: lay.ribbon, close: W.close, hang: W.hang, edit: W.edit };
+    W.strips.forEach((r, i) => { items[`strip${i}`] = r; });
+    for (const [n, r] of Object.entries(items)) {
+      assert.ok(whole(r, w, h - (ins.bottom || 0)), `${tag}: ${n} leaves the window ${JSON.stringify(r)}`);
+      if (n !== 'ribbon') assert.ok(r.w >= min(lay) && r.h >= min(lay), `${tag}: ${n} is too small ${r.w}x${r.h}`);
+    }
+    const names = Object.keys(items);
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) assert.ok(!overlaps(items[names[i]], items[names[j]]), `${tag}: ${names[i]} covers ${names[j]}`);
+    assert.equal(W.strips.length, 12);
   }
 });

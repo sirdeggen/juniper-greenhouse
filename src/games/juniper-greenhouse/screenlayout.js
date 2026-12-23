@@ -64,3 +64,36 @@ export function patternLayout(lay) {
   }
   return out;
 }
+
+/**
+ * The Pattern Wall: twelve strips on brass rails and the plaques (Pattern table, Hang, Press more). The strips are always at
+ * least 60 px (56 on a phone on its side): the grid takes the shape (columns x rows) in which they come largest.
+ */
+export function wallLayout(lay) {
+  const { w, h, safe } = lay; const { x0, x1, y1 } = safe; const compact = !!lay.compact; const landscape = w > h; const SLOTS = 12; const gap = 14;
+  const top = lay.ribbon.y + lay.ribbon.h + 14;
+  let aw = x1 - x0; let ah = y1 - top - 110; let colX = null;
+  const out = { gap };
+  if (compact) {
+    const colW = 132; colX = x1 - colW; aw = colX - 12 - x0; ah = y1 - top;
+    out.close = r(colX, top, colW, C_PLAQUE); out.hang = r(colX, top + C_PLAQUE + C_GAP, colW, C_PLAQUE); out.edit = r(colX, top + 2 * (C_PLAQUE + C_GAP), colW, C_PLAQUE);
+  } else {
+    if (w / 2 - 190 >= x0 + 132 + 12) { out.close = r(x0, y1 - 96, 132, 96); out.hang = r(Math.round(w / 2 - 190), y1 - 96, 120, 96); out.edit = r(Math.round(w / 2 - 190 + 132), y1 - 96, 120, 96); } else {
+      // a narrow window: the three plaques share the foot
+      const bw = Math.min(132, Math.floor((x1 - x0 - 24) / 3)); const sx = Math.round((w - (3 * bw + 24)) / 2);
+      out.close = r(sx, y1 - 96, bw, 96); out.hang = r(sx + bw + 12, y1 - 96, bw, 96); out.edit = r(sx + 2 * (bw + 12), y1 - 96, bw, 96);
+    }
+  }
+  // the usual shape first (4 x 3 across, 3 x 4 upright); a short or narrow window picks the shape with the largest strips
+  const shapes = compact ? [[6, 2], [4, 3], [3, 4]] : [landscape ? [4, 3] : [3, 4], [6, 2], [2, 6]];
+  const cords = compact ? 22 : 0;
+  const cellOf = ([c, q]) => Math.floor(Math.min(aw / c, (ah - cords * q) / q)) - gap;
+  const biggest = shapes.reduce((a, b) => (cellOf(b) > cellOf(a) ? b : a));
+  const [cols, rows] = !compact && cellOf(shapes[0]) >= 60 ? shapes[0] : biggest;
+  const cell = Math.min(cellOf([cols, rows]), 220);
+  const gx = Math.round(x0 + (aw - ((cell + gap) * cols - gap)) / 2);
+  const used = rows * (cell + gap) - gap + cords; const gy = compact ? Math.round(top + cords + Math.max(0, (ah - used) / 2)) : top;
+  Object.assign(out, { cols, rows, cell, top: gy, gx, step: cell + gap, strips: [] });
+  for (let i = 0; i < SLOTS; i++) out.strips.push(r(gx + (i % cols) * (cell + gap), gy + Math.floor(i / cols) * (cell + gap), cell, cell));
+  return out;
+}

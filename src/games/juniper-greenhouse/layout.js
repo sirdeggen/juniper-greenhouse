@@ -65,7 +65,7 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
     ah = Math.round(Math.min(0.42 * h, 0.4 * w));
     areaX0 = x0 + Math.round(0.3 * w);
   } else if (narrow) {
-    ah = 100; // a head-and-shoulders bust beside the corner controls
+    ah = 106; // a framed head-and-shoulders portrait in the corner, clear of the buttons and of Sorrel
     areaX0 = x0;
   } else {
     ah = Math.round(0.25 * h);

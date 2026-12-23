@@ -59,6 +59,7 @@ export function mount(ctx, { id, replay = false }) {
   const sor = html('<div class="actor sorrel"></div>'); place(sor, sorrelBox(lay.sorrel));
   sor.innerHTML = `<svg viewBox="-110 -60 260 140" aria-hidden="true">${sorrel('idle')}</svg>`;
   el.append(aud, sor);
+  if (lay.bust) { aud.classList.add('bust'); sor.style.display = 'none'; } // on a phone only her portrait fits; Sorrel's wiggle is hers
   const setAudrey = (state) => { aud.querySelector('svg').innerHTML = PEOPLE.audrey(state, 1); };
   const setSorrel = (state, aim = 0) => { sor.querySelector('svg').innerHTML = sorrel(state, aim); };
   let moodTimer = null;
@@ -154,8 +155,8 @@ export function mount(ctx, { id, replay = false }) {
     if (destroyed || document.hidden || solved) return;
     if (performance.now() - lastNudge < 60000) { resetNudge(); return; }
     lastNudge = performance.now();
-    sor.classList.add('wiggle'); setSorrel('thinking');
-    later(() => { sor.classList.remove('wiggle'); setSorrel('idle'); }, 2600);
+    sor.classList.add('wiggle'); setSorrel('thinking'); if (lay.bust) setAudrey('thinking');
+    later(() => { sor.classList.remove('wiggle'); setSorrel('idle'); if (lay.bust) setAudrey('idle'); }, 2600);
   }
 
   onPress(home, () => ctx.home());

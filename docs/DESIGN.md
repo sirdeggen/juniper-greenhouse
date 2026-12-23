@@ -575,10 +575,10 @@ All data is in `docs/design-check/puzzles.mjs` (copy it as `puzzles.js`, plus `b
 | p08 | 3 | 6 | bed | 35 | 6 | without tee: 0 | ok |
 | p09 | 3 | 7 | bed | 9 | 7 | light alone 7, water alone 9, product 63, joint 9 (cells collide: light passes over gutters, a cell holds one piece) | ok |
 | p10 | 4 | 4 | tongues | 1 | 4 | if tongues did not matter: 24; with tongues: 1 | ok |
-| p11 | 4 | 5 | meadow | 56 | 4 | species rule: routes must chain same kinds | ok |
+| p11 | 4 | 5 | meadow | 6 | 4 | species rule: routes must chain same kinds | ok |
 | p12 | 4 | 8 | bloom | 5 | 3 | without mirrors: 0 | ok |
-| p13 | 5 | 6 | seeds | 2 | 4 | targets 4, parents 5 | ok |
-| p14 | 5 | 9 | fairtest | 2 | 3 | no single change thrives (0); trials 9, 4, 5 cm ; fair-test gaps {"light":5,"water":0,"soil":1} | ok |
+| p13 | 5 | 6 | seeds | 1 | 5 | targets 5, parents 5 | ok |
+| p14 | 5 | 9 | fairtest | 2 | 3 | no single change thrives (0); trials 9, 4, 7 cm ; fair-test gaps {"light":5,"water":0,"soil":3} | ok |
 | p15 | 5 | 10 | plan | 56 | 8 | 1056 ms to enumerate | ok |
 
 ALL PUZZLES VERIFIED
@@ -756,7 +756,7 @@ Layout (d daisy, D daisy wanting seed, f lavender, b phlox):
 . b . . f
 ```
 
-Visitor: bee (tongue 9, range 2 cells in any direction, at most 6 landings). Rule: pollen goes only to a flower of the same kind as the one just visited; a flower the tongue cannot reach (phlox) cannot be visited. Stored route: 2,0 > 1,2 > 2,1 > 3,0.
+Visitor: bee (tongue 9, range 2 cells in any direction, at most 4 landings: she tires, so there are 6 routes, not 56). Rule: pollen goes only to a flower of the same kind as the one just visited; a flower the tongue cannot reach (phlox) cannot be visited. Stored route: 2,0 > 1,2 > 2,1 > 3,0.
 
 #### p12  (chapter 4, difficulty 8, kind `bloom`)
 
@@ -785,19 +785,19 @@ Garden (`>` stream flowing east, `T` bare patch, `#` post):
 
 ```
 . . . # . . T
-. . . . . . .
+T . . . . . .
 . > > > > T .
 . . . # . . .
 T . . . . . T
 ```
 
-Parents (col,row): dandelion wind at (4,0); iris water at (0,2); burdock burr at (3,4) gate to (0,4) or (6,4); sweetpea pop at (4,4); maple wind at (3,1). Wind carries 3 cells until a post; a seed that lands in the stream rides it to the beach (end cell); a pod throws exactly 2 cells; a water seed drops in the stream beside it. A seed that cannot land goes home. Stored: dandelion=E, burdock=0, sweetpea=E, maple=S.
+Five bare patches, five parents, one answer: every parent is needed (maple blows west onto the new patch at (0,1)). Parents (col,row): dandelion wind at (4,0); iris water at (0,2); burdock burr at (3,4) gate to (0,4) or (6,4); sweetpea pop at (4,4); maple wind at (3,1). Wind carries 3 cells until a post; a seed that lands in the stream rides it to the beach (end cell); a pod throws exactly 2 cells; a water seed drops in the stream beside it. A seed that cannot land goes home. Stored: dandelion=E, burdock=0, sweetpea=E, maple=S.
 
 #### p14  (chapter 5, difficulty 9, kind `fairtest`)
 
 New idea: A fair test changes one thing only.
 
-Factors: light shade/sun, water a little/a lot, soil poor/rich. Sick bean: shade, a lot, poor (4 cm after a week). Height after one week = 4 + (sun and rich soil: 12; sun only: 5; rich only: 3; else 0) cm. Water changes nothing. It thrives at 15 cm or more. Four trial pots. A factor may be pinned ("matters" or "does not matter") only after a fair test of it exists: a trial pot that differs from the sick pot in that factor alone. Solved when the bed's bean thrives and all three pins are right. Stored: trials [{"light":"sun","water":"a lot","soil":"poor"},{"light":"shade","water":"a little","soil":"poor"},{"light":"shade","water":"a lot","soil":"rich"}]; pins {"light":true,"water":false,"soil":true}; bed {"light":"sun","water":"a little","soil":"rich"}.
+Factors: light shade/sun, water a little/a lot, soil poor/rich. Sick bean: shade, a lot, poor (4 cm after a week). Height after one week = 4 + (sun and rich soil: 12; sun only: 5; rich only: 3; else 0) cm. Here a second drink changes nothing (the plants still need water; the screen says 'a drink' and 'two drinks', and the pins say 'This changed it' and 'No difference here'). It thrives at 15 cm or more. Four trial pots. A factor may be pinned ("matters" or "does not matter") only after a fair test of it exists: a trial pot that differs from the sick pot in that factor alone. Solved when the bed's bean thrives and all three pins are right. Stored: trials [{"light":"sun","water":"a lot","soil":"poor"},{"light":"shade","water":"a little","soil":"poor"},{"light":"shade","water":"a lot","soil":"rich"}]; pins {"light":true,"water":false,"soil":true}; bed {"light":"sun","water":"a little","soil":"rich"}.
 
 #### p15  (chapter 5, difficulty 10, kind `plan`)
 
@@ -1173,3 +1173,28 @@ Notes on process:
   `test/save.test.js` proves there is exactly one.
 - Art was drawn in rounds with screenshots (key scene first, then title, then each kind); the plants are generated from
   eight shapes and are the least detailed art, the first thing to deepen in a polish pass.
+
+## 11. Round 1 review: what changed after two critics played it
+
+Logic and play
+- A mended page is never played again from the saved slot. Turning the screen on the mended card, or opening the Diary during the 2.6 s before it and coming back, now moves on to the next page (or the rest scene) instead of leaving a frozen board; `persist()` does nothing once a page is solved.
+- Free play belongs to her before Begin: `parseSave` keeps `prints`, `hung` and `draft` on an unstarted save, and New game keeps them too (the confirm says so). The play script proves both.
+- A second finger no longer takes over a lifted piece (`board.js` ignores a second pointer; `lostpointercapture` and `pointercancel` release only the active one).
+- The tonic choice cannot be lost: Continue on the first Rain Court page with no answer goes to the chapter card (which asks); the bean in the Rain Court bay opens the choice again (with Change my mind); a reload during the stake step goes straight back to the stake.
+- Her choices show in the bays: the lettuce flowers beside a seed packet or is bitten and regrown, the bean is tall, staked and tied (quick) or short and thick (slow) beside a full or spent bottle; her hung pattern is the path on the title, rest and ending screens.
+- Hints: when a route she drew leaves the stored one the ladder says "Take the last stop back first" and pulses Back (`needsUndo` in `hint.js`, tested); `next()` taps Back. Level two draws a gold outline round the piece's place.
+- The ribbon returns to the instruction seven seconds after a fact or a reaction, and a tap on it says the instruction.
+- p10: tubes are measured against a brass ruler laid beside each (no numbers on the flowers); tongues are drawn to the same scale. p11: the bee tires after four stops (6 routes). p13: five patches, one answer, all five parents. p14: wording ("a drink", "two drinks", "This changed it", "No difference here"), rich soil alone is +3 cm, and it works at 390 px as two pages with a tab bar. p15: the sun row is under the bed (south) with a north mark. The key glows only after she has tried the day from chapter two on. Parents (p13) and the first picker (p14) breathe a ring until touched.
+- The neighbours ask when touched (`GATE_ASK`) and thank her for whatever packet comes.
+- Wall: Lift off can be put back for 12 s. Pattern Table: Back undoes any change; the cloth shows its own repeat.
+
+Art
+- `art/ground.js`: a Morris lawn (acanthus, flowers and birds in olive, madder and gold) with planted pots, a gold kerb and a path, on the title, rest and ending screens; the picture screens share an iron and gold edge.
+- `scenes/hero.js`: each chapter has its own big light in the glass (dawn sun in mist, white noon sun with heat haze, storm cloud with lightning, low gold sun, full moon with stars) and, on a wide screen, a set piece on the wall shelf (seed trays and a lantern; cactus and sunflower; rain barrel under its downpipe; two skeps and bees; two owls). The chapter cards have five compositions with five poses.
+- Characters: Audrey's hair is parted with a fringe and a ribbon on the ponytail, bigger eyes, bent elbows, and states `point` and `hold`; props stick, can, trowel, book. Rue leans on a stick, Juniper points. Opening panels 3 and 6 are redrawn. Audrey stands beside Sorrel (not over his shell); on a phone she is a bust.
+- Boards: glazed tiles with gold grout, brass gutters, big need chips (18 px or more) and 1.3 times larger plants; the Great Bed is terracotta with a brick path.
+- The mended card: smaller, over a lighter room, the pressed plant at 60 percent, a stitched border, an 84 px Go on plaque hanging from the page.
+
+Known limits
+- On a phone the board still fills the frame; the room shows through the hero light and the set piece only on a wide screen.
+- The gate plays two pages; `scripts/play.mjs` now also covers the rotation, Free play before Begin and New game keeping patterns.

@@ -13,8 +13,10 @@ import { chapterOf } from './judge.js';
 import * as titleScreen from './screens/title.js';
 import * as puzzleScreen from './screens/puzzle.js';
 import * as confirmScreen from './screens/confirm.js';
+import * as openingScreen from './screens/opening.js';
+import * as chapterScreen from './screens/chapter.js';
 
-const SCREENS = { title: titleScreen, puzzle: puzzleScreen, confirm: confirmScreen };
+const SCREENS = { title: titleScreen, puzzle: puzzleScreen, confirm: confirmScreen, opening: openingScreen, chapter: chapterScreen };
 export function registerScreens(map) { Object.assign(SCREENS, map); }
 
 const WIPE_MS = 450;

@@ -239,7 +239,7 @@ export function mount(ctx, { id, replay = false }) {
       if (judge(p, cur.placed).solved) return { type: 'tap', label: 'key', from: centre(key) };
       const step = nextStep(p, cur.placed);
       if (!step) return { type: 'tap', label: 'key', from: centre(key) };
-      return kind.locate(step);
+      return kind.locate(step) || { type: 'tap', label: 'key', from: centre(key) };
     },
     unmount() { destroyed = true; clearTimeout(nudgeTimer); clearTimeout(moodTimer); timers.forEach(clearTimeout); dnd.destroy(); kind.unmount?.(); },
   };

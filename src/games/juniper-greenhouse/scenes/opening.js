@@ -1,0 +1,72 @@
+// Six full-bleed pictures for the opening, drawn for either orientation. Each is a single close subject
+// in a block-printed frame; the line of the story goes on a ribbon at the foot (the screen adds it).
+import { P, OFF, f, skyBands, defs, rng } from '../art/paint.js';
+import { repeatDef, acanthus, acanthusSpray, flower8, bird, tileDef } from '../art/motifs.js';
+import { PEOPLE, sorrel } from '../art/characters.js';
+import { plant } from '../art/plants.js';
+
+const K = P.ink; const I = P.iron;
+const wrapScene = (w, h, inner, id, tone = 'wall') => `<svg class="room opening-art" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${defs()}<defs>${repeatDef(`op${id}`, tone, 200, 250)}</defs><rect width="${w}" height="${h}" fill="${P.indigo}"/><rect width="${w}" height="${h}" fill="url(#op${id})"/>${inner}</svg>`;
+const frame = (w, h) => `<rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="${I}" stroke-width="16"/><rect x="26" y="26" width="${w - 52}" height="${h - 52}" fill="none" stroke="${P.gold}" stroke-width="3" stroke-dasharray="1.5 9" stroke-linecap="round"/><rect x="6" y="6" width="${w - 12}" height="${h - 12}" fill="none" stroke="${K}" stroke-width="2"/>`;
+const person = (id, state, x, y, hh, look = 0) => `<g transform="translate(${f(x - hh * 0.3125)} ${f(y - hh)}) scale(${f(hh / 320)})">${PEOPLE[id](state, look)}</g>`;
+
+/** panel 1: a parcel on the doorstep, tied with green string, in the morning */
+function parcel(w, h) {
+  const s = Math.min(w, h) / 768; const cx = w / 2; const gy = h * 0.72;
+  const door = `<path d="M ${f(cx - 190 * s)} ${f(gy)} V ${f(gy - 420 * s)} Q ${f(cx)} ${f(gy - 560 * s)} ${f(cx + 190 * s)} ${f(gy - 420 * s)} V ${f(gy)} Z" fill="${P.madder}"/><path d="M ${f(cx - 190 * s)} ${f(gy)} V ${f(gy - 420 * s)} Q ${f(cx)} ${f(gy - 560 * s)} ${f(cx + 190 * s)} ${f(gy - 420 * s)} V ${f(gy)} Z" fill="none" stroke="${I}" stroke-width="${f(14 * s)}"/><path d="M ${f(cx)} ${f(gy - 520 * s)} V ${f(gy)}" stroke="${I}" stroke-width="${f(6 * s)}"/>${[0, 1].map((i) => `<rect x="${f(cx - 160 * s + i * 170 * s)}" y="${f(gy - 380 * s)}" width="${f(150 * s)}" height="${f(150 * s)}" fill="none" stroke="${P.madderDk}" stroke-width="${f(5 * s)}"/>`).join('')}<circle cx="${f(cx + 22 * s)}" cy="${f(gy - 200 * s)}" r="${f(12 * s)}" fill="${P.gold}" stroke="${K}" stroke-width="2.4"/>`;
+  const step = `<rect x="${f(cx - 260 * s)}" y="${f(gy)}" width="${f(520 * s)}" height="${f(46 * s)}" fill="${P.indigoPale}"/><rect x="${f(cx - 300 * s)}" y="${f(gy + 46 * s)}" width="${f(600 * s)}" height="${f(46 * s)}" fill="${P.indigo2}"/><rect x="${f(cx - 260 * s)}" y="${f(gy)}" width="${f(520 * s)}" height="${f(46 * s)}" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.6"/>`;
+  const box = `<g transform="translate(${f(cx)} ${f(gy + 4 * s)}) scale(${f(s * 1.3)})"><path d="M -90 0 L -78 -90 H 78 L 90 0 Z" fill="${P.goldPale}"/><path d="M -78 -90 L -90 -112 H 90 L 78 -90 Z" fill="${P.gold}"/><path d="M -10 -112 V 0 M -90 -50 H 90" stroke="${P.olive}" stroke-width="9"/><path d="M -10 -112 V 0 M -90 -50 H 90" stroke="${P.oliveDk}" stroke-width="2"/><path d="M -14 -116 C -40 -150 -60 -130 -34 -118 Z M 4 -116 C 30 -156 56 -134 28 -118 Z" fill="${P.olive}" stroke="${K}" stroke-width="2.4"/><path d="M -90 0 L -78 -90 H 78 L 90 0 Z M -78 -90 L -90 -112 H 90 L 78 -90" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.6"/><rect x="-60" y="-34" width="52" height="24" fill="${P.cream}" stroke="${K}" stroke-width="2"/><path d="M -54 -26 h 38 M -54 -18 h 26" stroke="${P.indigo2}" stroke-width="2.4"/></g>`;
+  const pots = [-1, 1].map((sg) => `<g transform="translate(${f(cx + sg * 300 * s)} ${f(gy + 2)}) scale(${f(s * 1.3)})">${plant(sg < 0 ? 'lavender' : 'daisy', { stage: 4 })}<g transform="translate(0 0)"><path d="M -24 4 L -20 34 L 20 34 L 24 4 Z" fill="${P.rust}" stroke="${K}" stroke-width="2.4"/></g></g>`).join('');
+  const sun = `<circle cx="${f(w * 0.15)}" cy="${f(h * 0.2)}" r="${f(70 * s)}" fill="${P.goldPale}" stroke="${P.gold}" stroke-width="4"/>`;
+  return `${sun}${door}${step}${pots}${box}${frame(w, h)}`;
+}
+/** panel 2: an iron key and the diary with torn pages on a cloth */
+function keyAndDiary(w, h) {
+  const s = Math.min(w, h) / 768; const cx = w / 2; const cy = h * 0.46;
+  const cloth = `<rect x="0" y="${f(h * 0.2)}" width="${w}" height="${f(h * 0.8)}" fill="${P.cream}" opacity=".92"/><rect x="0" y="${f(h * 0.2)}" width="${w}" height="${f(h * 0.8)}" fill="url(#op2)" opacity=".22"/>`;
+  const book = `<g transform="translate(${f(cx - 120 * s)} ${f(cy + 10 * s)}) rotate(-6) scale(${f(s * 1.5)})"><rect x="-130" y="-90" width="260" height="190" fill="${P.indigo2}" stroke="${K}" stroke-width="3"/><rect x="-118" y="-78" width="236" height="166" fill="none" stroke="${P.gold}" stroke-width="3" stroke-dasharray="1.5 7" stroke-linecap="round"/>${flower8(0, 4, 54, { ink: 'madder', heart: 'gold' })}<path d="M -130 -90 V 100" stroke="${I}" stroke-width="12"/>${acanthus(-100, -60, 50, 20, 'oliveLt')}${acanthus(100, 80, 50, 200, 'oliveLt')}<path d="M 112 -90 L 124 -70 L 112 -50 L 126 -30 L 112 -10 L 124 10" stroke="${P.cream}" stroke-width="6" fill="none"/></g>`;
+  const key = `<g transform="translate(${f(cx + 200 * s)} ${f(cy + 60 * s)}) rotate(-28) scale(${f(s * 1.6)})"><circle r="34" fill="none" stroke="${K}" stroke-width="20"/><circle r="34" fill="none" stroke="${I}" stroke-width="14"/><circle r="34" transform="translate(1.4 .9)" fill="none" stroke="${P.indigoPale}" stroke-width="2"/><path d="M 34 0 H 190 M 150 0 v 26 M 176 0 v 22" stroke="${K}" stroke-width="20" stroke-linecap="round"/><path d="M 34 0 H 190 M 150 0 v 26 M 176 0 v 22" stroke="${I}" stroke-width="13" stroke-linecap="round"/><circle r="11" fill="${P.gold}"/></g>`;
+  const tag = `<g transform="translate(${f(cx + 40 * s)} ${f(cy - 150 * s)}) rotate(14) scale(${f(s * 1.3)})"><path d="M 0 0 H 70 L 82 22 L 70 44 H 0 Z" fill="${P.goldPale}" stroke="${K}" stroke-width="2.6"/><circle cx="68" cy="22" r="4" fill="${K}"/><path d="M 8 14 h 40 M 8 26 h 28" stroke="${P.madderDk}" stroke-width="2.6"/></g>`;
+  const lamp = `<g transform="translate(${f(w * 0.86)} ${f(h * 0.3)}) scale(${f(s)})"><ellipse cx="0" cy="170" rx="50" ry="12" fill="${K}" opacity=".2"/><path d="M -30 170 L -20 90 H 20 L 30 170 Z" fill="${P.madder}" stroke="${K}" stroke-width="3"/><path d="M -60 90 L -30 20 H 30 L 60 90 Z" fill="${P.goldPale}" stroke="${K}" stroke-width="3"/><path d="M -30 90 V 20 M 0 90 V 20 M 30 90 V 20" stroke="${P.gold}" stroke-width="3"/></g>`;
+  return `${cloth}${lamp}${book}${key}${tag}${frame(w, h)}`;
+}
+/** panel 3: the letter held up */
+function letter(w, h) {
+  const s = Math.min(w, h) / 768; const cx = w / 2; const cy = h * 0.44; const k = s * 1.5;
+  const paper = `<g transform="translate(${f(cx)} ${f(cy)}) rotate(-2) scale(${f(k)})"><path d="M -150 -170 H 150 V 190 H -150 Z" fill="${P.cream}" stroke="${K}" stroke-width="3"/><path d="M -150 -170 H 150 V 190 H -150 Z" fill="url(#op3)" opacity=".1"/><g transform="translate(-128 -158) scale(.42)">${PEOPLE.juniper('glad', 0)}</g><path d="M -30 -150 h 150 M -30 -128 h 110" stroke="${P.madder}" stroke-width="5" stroke-linecap="round"/><path d="M -120 -2 h 232 M -120 30 h 200 M -120 62 h 226 M -120 94 h 150 M -120 126 h 100" stroke="${P.indigo2}" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M 40 160 q 16 -22 30 0 t 30 0" stroke="${P.madderDk}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+  const hand = (sx) => `<g transform="translate(${f(cx + sx * 160 * k)} ${f(cy + 150 * k)}) scale(${sx} 1) scale(${f(k * 1.3)})"><path d="M 0 40 C -30 10 -34 -50 -14 -76 C -4 -90 10 -82 8 -66 C 10 -90 28 -90 26 -66 C 36 -78 50 -70 40 -46 L 36 6 Z" fill="${P.skin}" stroke="${K}" stroke-width="3"/><path d="M -10 -40 C -26 -34 -30 -14 -10 -6" fill="${P.skin}" stroke="${K}" stroke-width="3"/></g>`;
+  return `${paper}${hand(-1)}${hand(1)}${frame(w, h)}`;
+}
+/** panel 4: Audrey's hand and the key at the iron door */
+function handOnDoor(w, h) {
+  const s = Math.min(w, h) / 768; const cx = w / 2;
+  const door = `<path d="M ${f(cx - 250 * s)} ${f(h)} V ${f(h * 0.4)} Q ${f(cx)} ${f(h * -0.12)} ${f(cx + 250 * s)} ${f(h * 0.4)} V ${f(h)} Z" fill="${P.iron}"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M ${f(cx - 230 * s + i * 115 * s)} ${f(h)} V ${f(h * 0.3)}" stroke="${P.indigo2}" stroke-width="${f(8 * s)}"/>`).join('')}<path d="M ${f(cx)} ${f(h * 0.02)} V ${f(h)}" stroke="${P.indigo2}" stroke-width="${f(5 * s)}"/>${[0.5, 0.65, 0.8].map((t) => `<path d="M ${f(cx - 240 * s)} ${f(h * t)} H ${f(cx + 240 * s)}" stroke="${P.indigo}" stroke-width="${f(10 * s)}"/>`).join('')}${[[-200, 0.52], [200, 0.52], [-200, 0.78], [200, 0.78], [-60, 0.52], [60, 0.78]].map(([dx, t]) => `<circle cx="${f(cx + dx * s)}" cy="${f(h * t)}" r="${f(9 * s)}" fill="${P.gold}" stroke="${K}" stroke-width="2.4"/>`).join('')}<circle cx="${f(cx)}" cy="${f(h * 0.62)}" r="${f(34 * s)}" fill="${K}" stroke="${P.gold}" stroke-width="${f(5 * s)}"/><path d="M ${f(cx)} ${f(h * 0.6)} v ${f(26 * s)}" stroke="${P.gold}" stroke-width="${f(8 * s)}" stroke-linecap="round"/>`;
+  const arm = `<g transform="translate(${f(cx - 150 * s)} ${f(h * 0.94)}) scale(${f(s * 1.5)})"><path d="M -80 60 C -20 10 20 -60 100 -150" stroke="${K}" stroke-width="64" stroke-linecap="round"/><path d="M -80 60 C -20 10 20 -60 100 -150" stroke="${P.madder}" stroke-width="58" stroke-linecap="round"/><g transform="translate(100 -150) rotate(40)"><path d="M -26 0 C -28 -36 -10 -62 4 -62 C 22 -62 34 -36 30 0 Z" fill="${P.skin}" stroke="${K}" stroke-width="3"/><path d="M -22 -34 C -40 -44 -50 -24 -30 -10" fill="${P.skin}" stroke="${K}" stroke-width="3"/><path d="M 0 -62 V -78" stroke="${K}" stroke-width="3"/></g><g transform="translate(110 -186) rotate(10)"><circle r="14" fill="none" stroke="${P.gold}" stroke-width="7"/><path d="M 12 6 L 60 40 M 46 30 l 8 -10" stroke="${P.gold}" stroke-width="8" stroke-linecap="round"/></g></g>`;
+  const brambles = `${acanthusSpray(w * 0.08, h * 0.96, w * 0.28, -70, 'oliveDk')}${acanthusSpray(w * 0.94, h * 0.9, w * 0.3, 250, 'oliveDk', true)}${acanthus(w * 0.04, h * 0.3, w * 0.22, 30, 'oliveDk')}`;
+  return `${door}${arm}${brambles}${frame(w, h)}`;
+}
+/** panel 5: the door opens onto a green dark */
+function doorOpens(w, h) {
+  const s = Math.min(w, h) / 768; const cx = w / 2; const top = h * 0.12; const bot = h * 0.92;
+  const arch = `M ${f(cx - 220 * s)} ${f(bot)} V ${f(h * 0.42)} Q ${f(cx)} ${f(top - 120 * s)} ${f(cx + 220 * s)} ${f(h * 0.42)} V ${f(bot)} Z`;
+  const rn = rng(3); let leaves = '';
+  for (let i = 0; i < 22; i++) leaves += acanthus(cx - 190 * s + rn() * 380 * s, h * 0.3 + rn() * h * 0.6, (40 + rn() * 60) * s, rn() * 360, i % 3 ? 'olive' : 'oliveDk');
+  const glowBands = [0.1, 0.2, 0.3].map((t, i) => `<path d="M ${f(cx - 200 * s)} ${f(bot)} L ${f(cx - 80 * s + i * 80 * s)} ${f(h * 0.3)} h ${f(30 * s)} L ${f(cx - 150 * s + i * 100 * s)} ${f(bot)} Z" fill="${P.goldPale}" opacity="${0.08 + t * 0.3}"/>`).join('');
+  const leaf = (sg) => `<path d="M ${f(cx + sg * 220 * s)} ${f(bot)} V ${f(h * 0.42)} L ${f(cx + sg * 330 * s)} ${f(h * 0.5)} V ${f(bot + 20 * s)} Z" fill="${P.iron}" stroke="${K}" stroke-width="3"/><path d="M ${f(cx + sg * 250 * s)} ${f(bot)} V ${f(h * 0.5)} M ${f(cx + sg * 290 * s)} ${f(bot)} V ${f(h * 0.51)}" stroke="${P.indigo2}" stroke-width="${f(5 * s)}"/>`;
+  return `<path d="${arch}" fill="${P.oliveDk}"/>${leaves}<path d="${arch}" fill="${P.ink}" opacity=".3"/>${glowBands}<path d="${arch}" fill="none" stroke="${I}" stroke-width="${f(22 * s)}" stroke-linejoin="round"/>${leaf(-1)}${leaf(1)}${acanthusSpray(w * 0.1, h * 0.6, w * 0.22, -20, 'oliveDk')}${acanthusSpray(w * 0.9, h * 0.62, w * 0.22, 200, 'oliveDk', true)}${frame(w, h)}`;
+}
+/** panel 6: Sorrel's face at the door */
+function sorrelFace(w, h) {
+  const s = Math.min(w, h) / 768; const cx = w / 2; const cy = h * 0.46;
+  const rn = rng(8); let leaves = '';
+  for (let i = 0; i < 16; i++) leaves += acanthus(rn() * w, h * 0.6 + rn() * h * 0.4, (60 + rn() * 70) * s, rn() * 360, i % 3 ? 'olive' : 'oliveDk');
+  const face = `<g transform="translate(${f(cx)} ${f(cy)}) scale(${f(s * 3.2)})"><path d="M -70 90 C -80 20 -50 -50 0 -60 C 50 -50 80 20 70 90 Z" fill="${P.oliveLt}"/><path d="M -70 90 C -80 20 -50 -50 0 -60 C 50 -50 80 20 70 90" transform="${OFF}" fill="none" stroke="${K}" stroke-width="3"/><path d="M -46 -40 C -30 -66 30 -66 46 -40" fill="none" stroke="${P.olive}" stroke-width="6"/><circle cx="-30" cy="-6" r="13" fill="${K}"/><circle cx="30" cy="-6" r="13" fill="${K}"/><circle cx="-25" cy="-11" r="4.4" fill="${P.cream}"/><circle cx="35" cy="-11" r="4.4" fill="${P.cream}"/><path d="M -12 44 Q 0 56 12 44" fill="none" stroke="${P.madderDk}" stroke-width="5" stroke-linecap="round"/><path d="M -6 16 q 6 4 12 0" stroke="${P.oliveDk}" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="-52" cy="30" rx="14" ry="9" fill="${P.madder}" opacity=".3"/><ellipse cx="52" cy="30" rx="14" ry="9" fill="${P.madder}" opacity=".3"/><path d="M -68 90 C -90 60 -86 20 -64 4 M 68 90 C 90 60 86 20 64 4" fill="none" stroke="${P.oliveDk}" stroke-width="3" opacity=".6"/></g>`;
+  const shell = `<g transform="translate(${f(cx)} ${f(h * 0.97)}) scale(${f(s * 3.4)})"><path d="M -130 40 C -126 -60 126 -60 130 40 Z" fill="${P.olive}" stroke="${K}" stroke-width="3"/>${[[-70, 0], [0, -14], [70, 0], [-34, 22], [34, 22]].map(([x, y]) => `<path d="M ${x - 24} ${y} l 12 -16 h 24 l 12 16 l -12 16 h -24 Z" fill="${P.gold}" stroke="${K}" stroke-width="2.4"/><path d="M ${x - 12} ${y} l 6 -8 h 12 l 6 8 l -6 8 h -12 Z" fill="${P.madder}"/>`).join('')}</g>`;
+  const frameDoor = `<path d="M ${f(cx - 330 * s)} ${f(h)} V ${f(h * 0.3)} Q ${f(cx)} ${f(-h * 0.1)} ${f(cx + 330 * s)} ${f(h * 0.3)} V ${f(h)}" fill="none" stroke="${I}" stroke-width="${f(34 * s)}"/>`;
+  return `<rect width="${w}" height="${h}" fill="${P.oliveDk}"/>${leaves}<rect width="${w}" height="${h}" fill="${P.ink}" opacity=".25"/>${face}${shell}${frameDoor}${acanthusSpray(w * 0.06, h * 0.18, w * 0.2, 30, 'olive')}${acanthusSpray(w * 0.94, h * 0.2, w * 0.2, 150, 'olive', true)}${frame(w, h)}`;
+}
+
+const PANELS = [parcel, keyAndDiary, letter, handOnDoor, doorOpens, sorrelFace];
+export const OPENING_PANELS = PANELS.length;
+export function openingScene(i, w, h) { return wrapScene(w, h, PANELS[i](w, h), i + 1, i === 5 ? 'wall' : 'wall'); }
+void [skyBands, bird, sorrel, tileDef, person];

@@ -169,7 +169,7 @@
 .gh .book .visitslot { margin-top: auto; position: relative; height: 100px; } .gh .plaque.inpage { position: relative !important; left: 0 !important; top: 0 !important; }
 .gh .pagecount { position: absolute; z-index: 20; text-align: center; font: 700 18px/30px var(--text); color: var(--cream); }
 .gh .gu-page { position: absolute; z-index: 5; background: var(--cream); background-image: var(--grain); color: var(--indigo); padding: 26px 32px; border: 5px solid var(--iron); box-shadow: 8px 9px 0 rgba(10, 18, 34, .5); overflow: hidden; }
-.gh .gu-page h2 { font: 400 40px/1.1 var(--display); margin: 0 0 14px; color: var(--madder); } .gh .gu-page p { font: 400 24px/1.35 var(--text); margin: 0 0 12px; } .gh .gu-page p.small { font-size: 18px; color: var(--olive-dk); }
+.gh .gu-page h2 { font: 400 calc(40px * var(--k, 1))/1.1 var(--display); margin: 0 0 14px; color: var(--madder); } .gh .gu-page p { font: 400 calc(24px * var(--k, 1))/1.35 var(--text); margin: 0 0 12px; } .gh .gu-page p.small { font-size: calc(18px * var(--k, 1)); color: var(--olive-dk); }
 .gh .gu-page { display: flex; flex-direction: column; } .gh .gu-jar { margin: auto auto 0; width: min(300px, 70%); height: auto; max-height: 24%; }
 
 /* pattern table and wall */
@@ -225,3 +225,6 @@
 /* the diary of a phone on its side: a slimmer book, the page's plaque stands in the bar */
 .gh.compact .book { padding: 8px; border-width: 5px; } .gh.compact .book .pg { padding: 10px 16px; } .gh.compact .book .visitslot { display: none; }
 .gh.compact .book .num { margin-bottom: 4px; } .gh.compact .book .margin { margin-bottom: 6px; }
+
+/* grown-ups on a phone on its side: two columns, no jar */
+.gh.compact .gu-page { display: block; columns: 2; column-gap: 28px; padding: 14px 22px; } .gh.compact .gu-page h2 { break-after: avoid; margin-bottom: 8px; } .gh.compact .gu-page p { break-inside: avoid; margin-bottom: 8px; } .gh.compact .gu-jar { display: none; }

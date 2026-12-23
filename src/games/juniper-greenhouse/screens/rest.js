@@ -3,6 +3,7 @@
 // by itself. Tap a plant to hear its name and one true fact; tap Sorrel; tap the little ones.
 import { CHAPTERS, CHOICES, FACTS, GENERIC, UI } from '../lines.js';
 import { layout } from '../layout.js';
+import { packHits } from '../screenlayout.js';
 import { bayArt, bayState, BAY_NAMES } from '../scenes/conservatory.js';
 import { P, OFF, f, skyBands, defs, rng } from '../art/paint.js';
 import { acanthus, flower8, repeatDef } from '../art/motifs.js';
@@ -23,18 +24,23 @@ export function mount(ctx, { chapter = 1, visit = false }) {
   if (!visit && !S.rested[ch]) { S.rested[ch] = true; ctx.sitting.chapters += 1; }
   S.phase = visit ? S.phase : 'rest'; if (!visit) S.chapter = ch; ctx.save();
   let focus = ch; let timers = []; const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
-  const landscape = w > h;
+  const landscape = w > h; const focusMode = !landscape || lay.compact; // portrait and compact: one bay in focus, the others open it
   // the foot of the picture is a quiet tile strip that holds the three buttons; nothing is drawn behind them
-  const btnH = 96; const btnY = lay.safe.y1 - btnH; const bandTop = btnY - 16; const band = h - bandTop;
+  const btnH = lay.compact ? 64 : 96; const btnY = lay.safe.y1 - btnH; const bandTop = btnY - 16; const band = h - bandTop;
   const skyName = SKY[focus] || 'noon';
   const stage = html('<div class="rest-art"></div>'); el.appendChild(stage);
   const plantsLayer = html('<div class="rest-hits"></div>'); el.appendChild(plantsLayer);
 
   const bayRects = () => {
+    if (lay.compact) {
+      // a phone on its side: the bay in focus is wide enough for every plant to have a hit of its own, the others are narrow doors to it
+      const top = lay.ribbon.y + lay.ribbon.h + 18; const bh = Math.min(Math.round(h * 0.47), bandTop - top - 4); const gap = 6; const x0 = lay.safe.x0; const total = lay.safe.x1 - x0 - gap * 4; const door = 76;
+      let x = x0; return [1, 2, 3, 4, 5].map((n) => { const ww = n === focus ? total - 4 * door : door; const r = { x, y: top, w: ww, h: bh }; x += ww + gap; return r; });
+    }
     if (landscape) {
       const top = lay.ribbon.y + lay.ribbon.h + 18; const bh = Math.round(h * 0.47); const gap = 6; const x0 = lay.safe.x0; const total = lay.safe.x1 - x0 - gap * 4;
       const wt = [1, 1, 1, 1, 1.15].map((v, i) => (i + 1 === focus ? v * 1.5 : v)); const sum = wt.reduce((a, b) => a + b, 0);
-      let x = x0; return wt.map((v) => { const ww = Math.round((total * v) / sum); const r = { x, y: top, w: ww, h: bh }; x += ww + gap; return r; });
+      let x = x0; return wt.map((v, i) => { const ww = Math.round((total * v) / sum); const r = { x, y: top, w: ww, h: bh }; x += ww + gap; return r; });
     }
     const top = lay.ribbon.y + lay.ribbon.h + 12; const gp = 10; const mini = Math.round((lay.safe.x1 - lay.safe.x0 - 3 * gp) / 4); const mh = Math.round(h * 0.1);
     const rects = []; let k = 0;
@@ -68,19 +74,21 @@ export function mount(ctx, { chapter = 1, visit = false }) {
     stage.innerHTML = svg;
     plantsLayer.replaceChildren();
     for (const { n, r: rr, plants, st } of hits) {
-      const bay = document.createElement('div'); bay.className = 'bayhit'; bay.dataset.bay = n; place(bay, rr);
+      const bay = document.createElement('div'); bay.className = 'bayhit'; bay.dataset.bay = n; place(bay, rr); const doorOnly = focusMode && n !== focus;
       let downHere = false; bay.addEventListener('pointerdown', () => { downHere = true; });
-      bay.addEventListener('pointerup', () => { if (!downHere || overlay) { downHere = false; return; } downHere = false; if (landscape || n === focus) { if (n !== focus && !landscape) return; openDiary(n); } else { focus = n; draw(); } });
-      if (!landscape && n !== focus) { bay.dataset.r = `bay-${n}`; }
+      bay.addEventListener('pointerup', () => { if (!downHere || overlay) { downHere = false; return; } downHere = false; if (!focusMode || n === focus) openDiary(n); else { focus = n; draw(); } });
+      if (doorOnly) { bay.dataset.r = `bay-${n}`; bay.setAttribute('role', 'button'); bay.setAttribute('aria-label', `${BAY_NAMES[n - 1] || `Bay ${n}`}`); }
       plantsLayer.appendChild(bay);
-      if (n !== focus && !landscape) continue;
-      for (const pl of plants) {
+      if (doorOnly) continue;
+      // the plants of a bay have hits of their own that never cover each other
+      const spots = packHits(plants.map((pl) => ({ x: pl.x, y: pl.y, w: pl.w, h: pl.h })), { x: Math.max(rr.x, lay.safe.x0), y: rr.y, w: Math.min(rr.w, lay.safe.x1 - Math.max(rr.x, lay.safe.x0)), h: rr.h }, lay.compact ? 56 : 60);
+      plants.forEach((pl, pi) => {
         const t = document.createElement('div'); t.className = 'planthit'; t.dataset.r = `plant-${pl.species}`; t.setAttribute('role', 'button'); t.setAttribute('aria-label', `${pl.species}`);
-        place(t, { x: pl.x, y: pl.y, w: Math.max(66, pl.w), h: Math.max(66, pl.h) });
+        place(t, spots[pi]);
         let tDown = false; t.addEventListener('pointerdown', () => { tDown = true; });
         t.addEventListener('pointerup', (e) => { e.stopPropagation(); if (!tDown || overlay) { tDown = false; return; } tDown = false; tapPlant(pl.species); });
         plantsLayer.appendChild(t);
-      }
+      });
       void st;
     }
   }
@@ -102,7 +110,7 @@ export function mount(ctx, { chapter = 1, visit = false }) {
   place(sor, { x: landscape ? lay.safe.x1 - ah * 0.95 - 110 * ss : ax + ah * 0.62, y: feet - 124 * ss, w: 260 * ss, h: 140 * ss });
   const setSorrel = (st) => { sor.innerHTML = `<svg viewBox="-110 -60 260 140" aria-hidden="true">${sorrel(st)}</svg>`; };
   setSorrel('idle');
-  sor.style.pointerEvents = 'auto'; sor.addEventListener('pointerup', () => { ctx.cue('hum'); setSorrel('glad'); later(() => setSorrel('idle'), 1500); });
+  sor.style.pointerEvents = lay.compact ? 'none' : 'auto'; sor.addEventListener('pointerup', () => { ctx.cue('hum'); setSorrel('glad'); later(() => setSorrel('idle'), 1500); });
   el.append(aud, sor);
   later(() => setAud('idle'), 2400);
 
@@ -136,9 +144,10 @@ export function mount(ctx, { chapter = 1, visit = false }) {
 
   // the choices
   let overlay = null;
-  function closeOverlay() { overlay?.remove(); overlay = null; hushPointers(450); }
+  const shelf = (hide) => { if (lay.compact) btns.forEach((b) => { b.style.visibility = hide ? 'hidden' : ''; }); }; // a phone on its side: the question takes the foot of the screen
+  function closeOverlay() { overlay?.remove(); overlay = null; shelf(false); hushPointers(450); }
   function openChoice(which) {
-    closeOverlay(); const Cc = CHOICES[which]; const cur = S.choices[which];
+    closeOverlay(); shelf(true); const Cc = CHOICES[which]; const cur = S.choices[which];
     overlay = html('<div class="choice"></div>'); el.appendChild(overlay);
     if (which === 'lettuce') {
       // the question has a picture: one big lettuce, and Sorrel with his head turned to it
@@ -147,9 +156,9 @@ export function mount(ctx, { chapter = 1, visit = false }) {
       card.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><ellipse cx="${f(lx)}" cy="${f(ly + 8)}" rx="${f(170 * k)}" ry="${f(26 * k)}" fill="${P.ink}" opacity=".35"/><g transform="translate(${f(lx)} ${f(ly)}) scale(${f(2.5 * k)})">${plant('lettuce', { stage: 4 })}</g><g transform="translate(${f(lx - 235 * k)} ${f(ly - 40 * k)}) scale(${f(0.9 * k)})">${sorrel('point', 0)}</g></svg>`;
       overlay.appendChild(card);
     }
-    const nb = cur ? 3 : 2; const gp = 14; const ph = 126; const pw = Math.min(180, Math.floor((w - 24 - (nb - 1) * gp) / nb));
+    const nb = cur ? 3 : 2; const gp = 14; const ph = lay.compact ? 72 : 126; const pw = Math.min(180, Math.floor((w - 24 - (nb - 1) * gp) / nb));
     ctx.line(Cc.ask[0]); later(() => ctx.line(Cc.ask[1]), 2400);
-    const mk = (id, label, ic, fn, x) => { const b = plaque({ id, label, ic, rect: { x, y: Math.round(h * (landscape ? 0.6 : 0.62)), w: pw, h: ph }, cls: 'big wide' }); b.dataset.r = id; b.style.zIndex = '60'; overlay.appendChild(b); onPress(b, fn); };
+    const mk = (id, label, ic, fn, x) => { const b = plaque({ id, label, ic, rect: { x, y: lay.compact ? lay.safe.y1 - ph : Math.round(h * (landscape ? 0.6 : 0.62)), w: pw, h: ph }, cls: 'big wide' }); b.dataset.r = id; b.style.zIndex = '60'; overlay.appendChild(b); onPress(b, fn); };
     const x0 = Math.round((w - nb * pw - (nb - 1) * gp) / 2); const at = (k) => x0 + k * (pw + gp);
     if (cur) mk('chooseKeep', 'Leave it', 'gate', () => closeOverlay(), at(0));
     mk('chooseA', Cc.optA, which === 'lettuce' ? 'nibble' : 'leaf', () => pick(which, 'share'), at(cur ? 1 : 0));
@@ -164,10 +173,10 @@ export function mount(ctx, { chapter = 1, visit = false }) {
   }
   // the pause, once, after about three chapters in one sitting
   function pause() {
-    ctx.sitting.pauseShown = true; setSorrel('asleep');
+    ctx.sitting.pauseShown = true; setSorrel('asleep'); shelf(true);
     overlay = html('<div class="choice pause"></div>'); el.appendChild(overlay);
     ctx.line(GENERIC.pause);
-    const mk = (id, label, ic, fn, x) => { const b = plaque({ id, label, ic, rect: { x, y: Math.round(h * 0.5), w: 170, h: 120 }, cls: 'big wide' }); b.dataset.r = id; b.style.zIndex = '60'; overlay.appendChild(b); onPress(b, fn); };
+    const mk = (id, label, ic, fn, x) => { const b = plaque({ id, label, ic, rect: { x, y: lay.compact ? lay.safe.y1 - 72 : Math.round(h * 0.5), w: 170, h: lay.compact ? 72 : 120 }, cls: 'big wide' }); b.dataset.r = id; b.style.zIndex = '60'; overlay.appendChild(b); onPress(b, fn); };
     mk('pauseRest', GENERIC.pauseBtnRest, 'door', () => { ctx.line(GENERIC.bye); S.phase = 'rest'; ctx.save(); ctx.go('title', {}); }, Math.round(w / 2 - 182));
     mk('pauseOn', GENERIC.pauseBtnOn, 'play', () => { closeOverlay(); setSorrel('idle'); ctx.line(C.rest[1]); }, Math.round(w / 2 + 12));
   }

@@ -98,7 +98,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   onPress(exit, () => { const b = back || { screen: 'title', params: {} }; ctx.go(b.screen, b.params || {}); });
   onPress(undoB, () => { if (!history.length) return; pr = history[history.length - 1]; history = history.slice(0, -1); sel = -1; ctx.cue('tuck'); redo(); }, { repeat: true });
   onPress(keep, () => {
-    if (!pr.m.length) return;
+    if (!pr.m.length) { ctx.line(PATTERN.empty, { speak: false }); return; }
     if (S.prints.length >= MAX_PRINTS && edit == null) { ctx.line(PATTERN.full); return; }
     if (edit != null) S.prints[edit] = structuredClone(pr); else S.prints.push(structuredClone(pr));
     S.draft = null; S.started = S.started; ctx.save(); ctx.cue('bell'); ctx.line(PATTERN.saved); pr = freshPrint(pr.g); history = []; sel = -1; edit = null; paint();

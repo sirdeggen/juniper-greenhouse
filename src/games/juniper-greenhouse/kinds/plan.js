@@ -64,7 +64,7 @@ export function plan(kc) {
           place(e, { x: q.x + 2, y: q.y - q.h * 0.18, w: q.w - 4, h: q.h + q.h * 0.16 });
           const post = pm[k] || 'happy'; const stage = dayDone && post === 'happy' ? 4 : 4;
           e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n}: ${post}`);
-          e.innerHTML = `<svg viewBox="0 0 100 ${100 + 16}" aria-hidden="true"><g transform="translate(54 ${f(70 + 22)}) scale(.82)">${plant(n, { stage, posture: post })}${pot(54)}</g><rect x="1" y="1" width="${f(Math.min(98, 16 + 26 * (mini2(n))))}" height="26" rx="4" fill="${P.ink}" opacity=".82"/>${mini(n, 14, 14, 1.5)}${bees(k, n) ? `<path d="M 66 4 l 20 20 M 86 4 l -20 20" stroke="${P.madder}" stroke-width="4"/>` : ''}</svg>`;
+          e.innerHTML = `<svg viewBox="0 0 100 ${100 + 16}" aria-hidden="true"><g transform="translate(54 ${f(70 + 22)}) scale(.82)">${plant(n, { stage, posture: post })}${pot(54)}</g><rect x="1" y="1" width="${f(Math.min(98, 16 + 26 * (mini2(n))))}" height="26" rx="4" fill="${P.ink}" opacity=".82"/>${mini(n, 14, 14, 1.5)}${kc.cur.day && bees(k, n) ? `<g opacity=".95" transform="translate(80 18)"><ellipse rx="11" ry="8" fill="${P.ink}" opacity=".5" stroke="${P.goldPale}" stroke-width="2.4" stroke-dasharray="3.5 3.5"/><path d="M -3 -7 C -8 -17 2 -19 2 -9 M 3 -7 C 8 -17 15 -13 7 -6" fill="none" stroke="${P.goldPale}" stroke-width="2" stroke-dasharray="3 3"/></g>` : ''}</svg>`;
           layer.appendChild(e);
         }
       }

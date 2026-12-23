@@ -177,7 +177,7 @@ export const GROWNUPS = {
 export const PATTERN = {
   prompt: 'Make a pattern. Press leaves, birds and flowers onto the cloth.',
   tools: { leaf: 'Leaf', flower: 'Flower', bird: 'Bird', berry: 'Berry', tendril: 'Vine', turn: 'Turn', flip: 'Flip', erase: 'Lift off', save: 'Keep it', wall: 'The pattern wall' },
-  saved: 'Hung on the pattern wall.', full: 'The wall is full. Take one down to hang another.', lift: 'Lifted off.', hello: 'The cloth repeats, like wallpaper.',
+  saved: 'Hung on the pattern wall.', full: 'The wall is full. Press more on one of your prints.', takeDown: 'Take it\ndown', empty: 'Press a block onto the cloth first.', lift: 'Lifted off.', hello: 'The cloth repeats, like wallpaper.',
 };
 
 // One true thing about each plant in the greenhouse. Shown and spoken when she taps the plant in the rest scene or the diary.

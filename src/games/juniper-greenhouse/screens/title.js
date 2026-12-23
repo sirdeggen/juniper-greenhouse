@@ -15,49 +15,60 @@ export function mount(ctx) {
   const S = ctx.session; const { w, h } = ctx.size(); const ins = ctx.insets();
   const lay = layout(w, h, ins, { slots: 0 });
   const el = document.createElement('div'); el.className = 'screen title'; ctx.stage.appendChild(el);
-  const scene = titleScene(w, h);
+  const scene = titleScene(w, h, { print: S.hung >= 0 ? S.prints[S.hung] : null });
   el.insertAdjacentHTML('beforeend', scene.svg);
 
-  // the buttons: one row on the lawn, wrapping to two on a narrow screen
+  // the buttons: the main door plaque with where she was written on it, the small ones in rows under it
   const items = [];
   const started = S.started;
   const visit = started && S.done.p01;
-  items.push({ id: 'grownups', label: UI.grownups, ic: 'key', w: 128, h: 84, act: () => ctx.go('grownups', {}) });
-  if (visit) items.push({ id: 'visit', label: 'Visit the\ngreenhouse', aria: UI.visit, ic: 'eye', w: 128, h: 84, act: () => ctx.go('rest', { chapter: Math.max(1, Math.min(5, S.chapter)), visit: true }) });
-  items.push({ id: started ? 'continue' : 'begin', label: started ? UI.cont : UI.begin, ic: 'door', w: 168, h: 108, primary: true, act: () => (started ? doContinue() : doBegin()) });
-  if (started) items.push({ id: 'newGame', label: UI.newGame, ic: 'leaf', w: 128, h: 84, act: () => ctx.go('confirm', {}) });
-  items.push({ id: 'freePlay', label: UI.freePlay, ic: 'ink', w: 128, h: 84, act: () => ctx.go('pattern', {}) });
-
-  const gap = 12; const maxW = w - lay.safe.x0 * 2;
-  const rows = [[]]; let rw = 0;
-  for (const it of items) { if (rw + it.w + gap > maxW && rows[rows.length - 1].length) { rows.push([]); rw = 0; } rows[rows.length - 1].push(it); rw += it.w + gap; }
-  const rowH = (r) => Math.max(...r.map((i) => i.h));
-  let y = lay.safe.y1; const placed = [];
-  for (let k = rows.length - 1; k >= 0; k--) {
-    const r = rows[k]; const rwid = r.reduce((a, i) => a + i.w, 0) + gap * (r.length - 1);
-    let x = (w - rwid) / 2; const top = y - rowH(r);
-    for (const it of r) { placed.push({ it, rect: { x: Math.round(x), y: Math.round(top + (rowH(r) - it.h)), w: it.w, h: it.h } }); x += it.w + gap; }
+  const narrow = w < 600; const landscape = w > h;
+  const small = [];
+  small.push({ id: 'grownups', label: UI.grownups, ic: 'key', act: () => ctx.go('grownups', {}) });
+  if (visit) small.push({ id: 'visit', label: 'Visit the\ngreenhouse', aria: UI.visit, ic: 'eye', act: () => ctx.go('rest', { chapter: Math.max(1, Math.min(5, S.chapter)), visit: true }) });
+  if (started) small.push({ id: 'newGame', label: UI.newGame, ic: 'leaf', act: () => ctx.go('confirm', {}) });
+  small.push({ id: 'freePlay', label: UI.freePlay, ic: 'ink', act: () => ctx.go('pattern', {}) });
+  const main = { id: started ? 'continue' : 'begin', label: started ? UI.cont : UI.begin, sub: started ? whereLine(S) : null, ic: 'door', primary: true, act: () => (started ? doContinue() : doBegin()) };
+  const gap = 12; const maxW = lay.safe.x1 - lay.safe.x0;
+  const placed = []; let y = lay.safe.y1;
+  if (landscape || !narrow) {
+    // one row: small, main, small (the main one in the middle), wrapping to two rows when the screen is narrow
+    const order = [...small.slice(0, Math.ceil(small.length / 2)), main, ...small.slice(Math.ceil(small.length / 2))];
+    const mw = started ? 200 : 168; const mh = started ? 118 : 108;
+    const row = order.map((it) => ({ it, w: it.primary ? mw : 128, h: it.primary ? mh : 84 }));
+    const tot = row.reduce((a2, r) => a2 + r.w, 0) + gap * (row.length - 1);
+    let x = (w - tot) / 2; const top = y - mh;
+    for (const r of row) { placed.push({ it: r.it, rect: { x: Math.round(x), y: Math.round(top + (mh - r.h)), w: r.w, h: r.h } }); x += r.w + gap; }
     y = top - gap;
-  }
-  const rowTop = y + gap;
-  for (const { it, rect } of placed) {
-    const b = plaque({ id: it.id, label: it.label, aria: it.aria || it.label, ic: it.ic, rect, cls: it.primary ? 'big primary' : 'wide' });
-    b.dataset.r = it.id; el.appendChild(b); onPress(b, it.act);
-    if (it.primary && started) {
-      const cap = html(`<div class="caption">${whereLine(S)}</div>`); el.appendChild(cap);
-      cap.style.left = `${rect.x + rect.w / 2}px`; cap.style.top = `${rect.y - 30}px`;
+  } else {
+    // a phone: the main plaque alone on the bottom row, the small ones in even rows above it
+    const mw = Math.min(260, maxW); const mh = started ? 120 : 108;
+    placed.push({ it: main, rect: { x: Math.round((w - mw) / 2), y: y - mh, w: mw, h: mh } }); y -= mh + gap;
+    const perRow = small.length > 3 ? Math.ceil(small.length / 2) : small.length; const rowsN = Math.ceil(small.length / perRow);
+    const sw = Math.min(150, Math.floor((maxW - gap * (perRow - 1)) / perRow));
+    for (let k = rowsN - 1; k >= 0; k--) {
+      const r = small.slice(k * perRow, (k + 1) * perRow); const tot = r.length * sw + gap * (r.length - 1); let x = (w - tot) / 2;
+      for (const it of r) { placed.push({ it, rect: { x: Math.round(x), y: y - 84, w: sw, h: 84 } }); x += sw + gap; }
+      y -= 84 + gap;
     }
   }
+  const rowTop = y + gap;
+  void items;
+  for (const { it, rect } of placed) {
+    const b = plaque({ id: it.id, label: it.label, sub: it.sub, aria: it.aria || it.label, ic: it.ic, rect, cls: it.primary ? 'big primary' : 'wide' });
+    b.dataset.r = it.id; el.appendChild(b); onPress(b, it.act);
+  }
 
-  // Audrey with the key, and Sorrel
-  const landscape = w > h; const ah = Math.round(h * (landscape ? 0.36 : 0.3)); const aw = ah * 0.625;
-  const feet = Math.min(rowTop + 6, h - lay.safe.y0 * 0.2);
-  const ax = landscape ? scene.cx - w * 0.3 - aw / 2 : lay.safe.x0 + 8;
+  // Audrey with the key, and Sorrel. On a wide screen they stand on the lawn at the side; on a phone they stand
+  // in front of the doors, so that neither of them touches the sign.
+  const feet = narrow ? scene.lawnY + h * 0.07 : Math.min(rowTop + 6, h - lay.safe.y0 * 0.2);
+  const ah = Math.round(h * (landscape ? 0.36 : narrow ? 0.19 : 0.3)); const aw = ah * 0.625;
+  const ax = landscape ? scene.cx - w * 0.3 - aw / 2 : narrow ? scene.cx - aw - 4 : lay.safe.x0 + 8;
   const s = ah / 320;
   const aud = html('<div class="actor audrey"></div>'); place(aud, { x: ax - 30 * s, y: feet - ah - 10 * s, w: 260 * s, h: 330 * s });
   aud.innerHTML = `<svg viewBox="-30 -10 260 330" aria-hidden="true">${PEOPLE.audrey('idle', 0)}${keyArt}</svg>`;
   const ss = ah * 0.44 / 190;
-  const sor = html('<div class="actor sorrel"></div>'); place(sor, { x: ax + aw * (landscape ? 0.95 : 0.5) - 20 * ss, y: feet - 124 * ss, w: 260 * ss, h: 140 * ss });
+  const sor = html('<div class="actor sorrel"></div>'); place(sor, { x: narrow ? scene.cx + 6 - 20 * ss : ax + aw * (landscape ? 0.95 : 0.5) - 20 * ss, y: feet - 124 * ss, w: 260 * ss, h: 140 * ss });
   sor.innerHTML = `<svg viewBox="-110 -60 260 140" aria-hidden="true">${sorrel('idle')}</svg>`;
   el.append(aud, sor);
 

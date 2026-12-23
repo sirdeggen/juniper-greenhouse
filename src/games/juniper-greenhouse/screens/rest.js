@@ -11,6 +11,7 @@ import { plaque, onPress, ribbon, place, html } from '../ui.js';
 import { icon } from '../art/pieces.js';
 import { plant } from '../art/plants.js';
 import { PUZZLE_IDS } from '../judge.js';
+import { morrisGround } from '../art/ground.js';
 
 const SKY = { 1: 'dawn', 2: 'noon', 3: 'storm', 4: 'dusk', 5: 'night' };
 
@@ -51,9 +52,8 @@ export function mount(ctx, { chapter = 1, visit = false }) {
       bays += `<g filter="url(#wob2)">${art.svg}</g>`;
       hits.push({ n, r, plants: art.plants, st });
     });
-    svg += `<rect x="0" y="${f(baseY)}" width="${w}" height="${f(h - baseY)}" fill="${P.olive}"/><rect x="0" y="${f(baseY)}" width="${w}" height="14" fill="${P.iron}"/>${bays}`;
-    svg += `<path d="M ${f(w * 0.36)} ${h} L ${f(w * 0.45)} ${f(baseY + 14)} H ${f(w * 0.62)} L ${f(w * 0.72)} ${h} Z" fill="${P.goldPale}" opacity=".85"/>`;
-    const r = rng(9); for (let i = 0; i < 50; i++) { const x = r() * w; const y = baseY + 18 + r() * (h - baseY - 18); svg += `<path d="M ${f(x)} ${f(y)} l -3 -9 M ${f(x)} ${f(y)} l 0 -11 M ${f(x)} ${f(y)} l 3 -9" stroke="${P.oliveDk}" stroke-width="2.2" stroke-linecap="round"/>`; }
+    svg += `${bays}`;
+    svg += morrisGround(w, h, baseY, { print: S.hung >= 0 ? S.prints[S.hung] : null, path: { cx: w / 2, topW: w * 0.1, botW: w * (landscape ? 0.34 : 0.5) }, seed: 11 + ch });
     // the Great Bed in front of the house, once she has planted it
     if (S.done.p15 && S.sols.p15) {
       const cells = Object.entries(S.sols.p15); const bx = w * 0.3; const bw = w * 0.4; const by = baseY + 20;

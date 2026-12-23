@@ -5,7 +5,7 @@ import { loadSession, saveSession, freshSession, clearSession } from './save.js'
 import { createSpeech } from './speech.js';
 import { cue as playCue, createBeds, BED_FOR_CHAPTER } from './sound.js';
 import { bakeGrain } from './art/paint.js';
-import { repeatDef } from './art/motifs.js';
+import { repeatDef, ironFrame } from './art/motifs.js';
 import { hushPointers } from '../../press.js';
 import { installTestHook } from './testhook.js';
 import { UI } from './lines.js';
@@ -27,6 +27,8 @@ const SCREENS = { title: titleScreen, puzzle: puzzleScreen, confirm: confirmScre
 export function registerScreens(map) { Object.assign(SCREENS, map); }
 
 const WIPE_MS = 450;
+// the screens that are a picture rather than a board: each is bound in the same iron and gold edge
+const FRAMED = new Set(['title', 'rest', 'ending', 'pattern', 'wall', 'grownups', 'confirm', 'choice', 'chapter', 'diary']);
 
 export function createApp(root, api) {
   bakeGrain();
@@ -96,6 +98,7 @@ export function createApp(root, api) {
         ctx.lastLine = null;
         ctx.screen = mod.mount(ctx, params);
         ctx.screen.name = name;
+        if (FRAMED.has(name) && ctx.screen.el) { const { w: fw, h: fh } = ctx.size(); ctx.screen.el.insertAdjacentHTML('beforeend', `<svg class="sframe" viewBox="0 0 ${fw} ${fh}" width="${fw}" height="${fh}" aria-hidden="true">${ironFrame(0, 0, fw, fh, 14)}</svg>`); }
         if (ctx.lastLine && ctx.screen.ribbon) ctx.screen.ribbon.set(ctx.lastLine.text);
         hushPointers(220);
       };

@@ -60,10 +60,10 @@ export function bayArt(ch, state, { x, y, w, h }, { sky = null, extra = {}, id =
   // plants on the bench, one more with every page mended
   const plants = [];
   const list = BAY_PLANTS[ch];
-  const n = 4; const sc = w / 300; let pl = '';
+  const n = 4; const sc = Math.min(w / 300, h / 190); let pl = '';
   for (let i = 0; i < n; i++) {
     const on = i < state || (i === 3 && state === 3);
-    const px = x + w * (0.16 + i * 0.22); const py = y + h * 0.92;
+    const px = x + w * (0.16 + i * 0.22); const py = y + h - 8 - 38 * 0.9 * sc;
     const species = list[i];
     if (on) {
       pl += `<g transform="translate(${f(px)} ${f(py)}) scale(${f(sc * 0.9)})">${choiceMark(species, ch, marks)}</g>`;
@@ -97,5 +97,5 @@ export function bayArt(ch, state, { x, y, w, h }, { sky = null, extra = {}, id =
     if (ch === 1) s += `<g transform="translate(${f(x + w * 0.52)} ${f(y + h * 0.18)}) scale(.6)">${flower8(0, 0, 12, { ink: 'cream' })}</g>`;
   }
   void [acanthusSpray, extra];
-  return { svg: `<g class="bay bay${ch}" data-bay="${ch}">${s}</g>`, plants };
+  return { svg: `<clipPath id="${id}b"><rect x="${f(x - 8)}" y="${f(y - 14)}" width="${f(w + 16)}" height="${f(h + 22)}"/></clipPath><g class="bay bay${ch}" data-bay="${ch}" clip-path="url(#${id}b)">${s}</g>`, plants };
 }

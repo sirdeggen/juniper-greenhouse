@@ -3,6 +3,7 @@
 import { P, OFF, f, skyBands, defs, rng } from '../art/paint.js';
 import { acanthus, acanthusSpray, bird, flower8, glassPane, tileDef } from '../art/motifs.js';
 import { potted } from '../art/plants.js';
+import { morrisGround } from '../art/ground.js';
 
 const K = P.ink; const I = P.iron;
 
@@ -60,18 +61,18 @@ ${[[x + 14, y + 14], [x + w - 14, y + 14], [x + 14, y + h - 14], [x + w - 14, y 
 <text x="${f(cx)}" y="${f(y + h * 0.84)}" text-anchor="middle" font-family="IM Fell English, Georgia, serif" font-size="${f(fs)}" fill="${P.cream}">${line2}</text></g>`;
 }
 
-export function titleScene(w, h) {
-  const landscape = w > h; const rnd = rng(5);
+export function titleScene(w, h, { print = null } = {}) {
+  const landscape = w > h; const narrow = w < 600; const rnd = rng(5);
   const cx = w / 2;
-  const baseY = landscape ? h * 0.82 : h * 0.76;
-  const hallW = landscape ? w * 0.44 : w * 0.62;
-  const wingW = landscape ? w * 0.19 : w * 0.2;
-  const wingH = landscape ? h * 0.4 : h * 0.22;
-  const domeH = landscape ? h * 0.62 : h * 0.34;
+  const baseY = landscape ? h * 0.82 : narrow ? h * 0.5 : h * 0.76;
+  const hallW = landscape ? w * 0.44 : narrow ? w * 0.7 : w * 0.62;
+  const wingW = landscape ? w * 0.19 : narrow ? w * 0.15 : w * 0.2;
+  const wingH = landscape ? h * 0.4 : narrow ? h * 0.16 : h * 0.22;
+  const domeH = landscape ? h * 0.62 : narrow ? h * 0.26 : h * 0.34;
   const domeY = baseY - domeH - (landscape ? h * 0.03 : h * 0.05);
   const sy = landscape ? 14 : h * 0.05;
-  const sw = landscape ? Math.min(430, w * 0.42) : Math.min(560, w * 0.82); const sh = landscape ? 214 : 216;
-  const signY = landscape ? h * 0.27 : h * 0.2;
+  const sw = landscape ? Math.min(430, w * 0.42) : narrow ? w * 0.94 : Math.min(560, w * 0.82); const sh = landscape ? 214 : narrow ? 142 : 216;
+  const signY = landscape ? h * 0.27 : narrow ? h * 0.115 : h * 0.2;
 
   const sunX = landscape ? w * 0.14 : w * 0.16; const sunY = landscape ? h * 0.24 : h * 0.4;
   const sky = `${skyBands('dawn', 0, 0, w, baseY)}
@@ -80,28 +81,25 @@ export function titleScene(w, h) {
 <g class="cloudbands">${[0.12, 0.24, 0.36].map((t, i) => `<rect x="${f(w * (0.05 + i * 0.3))}" y="${f(baseY * t)}" width="${f(w * 0.3)}" height="10" rx="5" fill="${P.cream}" opacity=".5"/>`).join('')}</g>
 <path d="M 0 ${f(baseY - 40)} C ${f(w * 0.15)} ${f(baseY - 90)} ${f(w * 0.3)} ${f(baseY - 30)} ${f(w * 0.5)} ${f(baseY - 70)} S ${f(w * 0.85)} ${f(baseY - 100)} ${w} ${f(baseY - 50)} V ${f(baseY)} H 0 Z" fill="${K}" opacity=".2"/>`;
 
+  const doorH = landscape ? h * 0.25 : narrow ? h * 0.14 : h * 0.17;
   const stoneY = baseY - 18;
   const house = `${wing(cx - hallW / 2 - wingW + 4, baseY - wingH - 18, wingW, wingH, false)}${wing(cx + hallW / 2 - 4, baseY - wingH - 18, wingW, wingH, true)}
 ${dome(cx, domeY, hallW, domeH)}
 <rect x="${f(cx - hallW / 2 - wingW)}" y="${f(stoneY)}" width="${f(hallW + wingW * 2)}" height="22" fill="url(#stone)"/><rect x="${f(cx - hallW / 2 - wingW)}" y="${f(stoneY)}" width="${f(hallW + wingW * 2)}" height="22" transform="${OFF}" fill="none" stroke="${K}" stroke-width="2.4"/>
-${doors(cx, baseY - (landscape ? h * 0.25 : h * 0.17), landscape ? w * 0.13 : w * 0.2, landscape ? h * 0.25 - 4 : h * 0.17 - 4)}
+${doors(cx, baseY - doorH, landscape ? w * 0.13 : w * 0.2, doorH - 4)}
 <path d="M ${f(cx - hallW * 0.2)} ${f(baseY - 4)} H ${f(cx + hallW * 0.2)} V ${f(baseY + 8)} H ${f(cx - hallW * 0.2)} Z" fill="${P.cream}" stroke="${K}" stroke-width="2.4"/>`;
 
   const lawnY = baseY;
-  const lawn = `<rect x="0" y="${f(lawnY)}" width="${w}" height="${f(h - lawnY)}" fill="${P.olive}"/>
-<path d="M ${f(cx - w * 0.07)} ${f(lawnY)} L ${f(cx - w * 0.22)} ${h} H ${f(cx + w * 0.22)} L ${f(cx + w * 0.07)} ${f(lawnY)} Z" fill="${P.goldPale}" opacity=".85"/>
-<path d="M ${f(cx - w * 0.07)} ${f(lawnY)} L ${f(cx - w * 0.22)} ${h} M ${f(cx + w * 0.07)} ${f(lawnY)} L ${f(cx + w * 0.22)} ${h}" stroke="${K}" stroke-width="2.4" fill="none"/>
-${[...Array(70)].map(() => { const x = rnd() * w; const y = lawnY + 10 + rnd() * (h - lawnY - 10); return `<path d="M ${f(x)} ${f(y)} l -3 -10 M ${f(x)} ${f(y)} l 0 -12 M ${f(x)} ${f(y)} l 3 -10" stroke="${P.oliveDk}" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`; }).join('')}
-${[...Array(14)].map((_, i) => { const x = (i % 2 ? w * 0.04 : w * 0.7) + (i * 53 % 280) * (w < 800 ? 0.7 : 1); const y = lawnY + 30 + (i * 37 % 90); return x > cx - w * 0.2 && x < cx + w * 0.2 ? '' : flower8(x, y, 14, { ink: i % 3 ? 'cream' : 'madder', heart: 'gold' }); }).join('')}`;
+  const lawn = morrisGround(w, h, lawnY, { print, path: { cx, topW: w * 0.14, botW: w * (narrow ? 0.5 : 0.44) }, seed: 7 });
   const corners = `${acanthusSpray(-10, h + 10, w * 0.26, -62, 'oliveDk')}${acanthusSpray(w + 10, h + 10, w * 0.26, 242, 'oliveDk', true)}${acanthus(-6, h * 0.1, w * 0.18, 40, 'oliveDk')}${acanthus(w + 6, h * 0.1, w * 0.18, 140, 'oliveDk', { flip: true })}`;
   const signSvg = sign(cx, signY, sw, sh, 'Juniper’s', 'Greenhouse');
   const thrush = bird(cx + sw * 0.34, signY - 12, 0.9, false);
   void sy;
   return {
     svg: `<svg class="room title-art" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${defs()}<defs>${tileDef('stone', 22, P.indigo2, P.indigoPale, P.indigo, P.gold)}</defs>
-<rect width="${w}" height="${h}" fill="${P.indigo}"/><g filter="url(#wob)">${sky}${house}</g>${signSvg}<g filter="url(#wob2)">${thrush}</g><g filter="url(#wob)">${lawn}${corners}</g></svg>`,
+<rect width="${w}" height="${h}" fill="${P.indigo}"/><g filter="url(#wob)">${sky}${house}</g>${signSvg}<g filter="url(#wob2)">${thrush}</g><g>${lawn}</g><g filter="url(#wob)">${corners}</g></svg>`,
     sign: { x: cx - sw / 2, y: signY, w: sw, h: sh },
-    door: { cx, y: baseY - (landscape ? h * 0.25 : h * 0.17), h: landscape ? h * 0.25 : h * 0.17 },
+    door: { cx, y: baseY - doorH, h: doorH },
     lawnY, cx,
   };
 }

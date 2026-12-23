@@ -12,12 +12,12 @@ export const html = (s) => { const t = document.createElement('template'); t.inn
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /** An iron plaque button: icon over a word. */
-export function plaque({ id, label, ic, rect, cls = '', pointed = true, aria = null }) {
+export function plaque({ id, label, ic, rect, cls = '', pointed = true, aria = null, sub = null }) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = `plaque ${cls}`; b.dataset.id = id;
-  b.setAttribute('aria-label', aria || label);
+  b.setAttribute('aria-label', aria || (sub ? `${label}. ${sub}` : label));
   const lines = String(label).split('\n').map((l) => esc(l)).join('<br>');
-  b.innerHTML = `${plaqueBg(rect?.w || 72, rect?.h || 72, pointed)}${icon(ic)}<span class="pl-word">${lines}</span>`;
+  b.innerHTML = `${plaqueBg(rect?.w || 72, rect?.h || 72, pointed)}${icon(ic)}<span class="pl-word">${lines}</span>${sub ? `<span class="pl-sub">${esc(sub)}</span>` : ''}`;
   if (rect) place(b, rect);
   return b;
 }

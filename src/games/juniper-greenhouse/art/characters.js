@@ -7,7 +7,7 @@ import { CAST } from '../../../cast.js';
 const KEY = P.ink;
 
 /** A limb drawn as a thick round-capped stroke, with its keyline printed a hair off behind it. */
-function limb(d, w, color, key = KEY) {
+export function limb(d, w, color, key = KEY) {
   return `<path d="${d}" transform="${OFF}" fill="none" stroke="${key}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/>`
     + `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
@@ -15,19 +15,22 @@ function blob(d, fill, key = KEY, kw = 2.6) {
   return `<path d="${d}" fill="${fill}"/><path d="${d}" transform="${OFF}" fill="none" stroke="${key}" stroke-width="${kw}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 const hatch = (d, color, w = 2) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-function mitten(x, y, rot, skin, s = 1) {
-  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})">${blob('M -9 -2 C -9 -13 9 -13 9 -2 C 9 9 4 13 0 13 C -5 13 -9 9 -9 -2 Z', skin)}${blob('M 7 0 C 14 -2 16 5 10 8', skin, KEY, 2.2)}<path d="M -3 4 L -3 11 M 2 4 L 2 11" stroke="${P.madderDk}" stroke-width="1.2" opacity=".5" fill="none"/></g>`;
+export function mitten(x, y, rot, skin, s = 1, finger = false) {
+  const idx = finger ? blob('M -3 -8 C -2 -26 6 -30 8 -24 C 8 -18 5 -12 4 -6 Z', skin, KEY, 2.2) : '';
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})">${idx}${blob('M -9 -2 C -9 -13 9 -13 9 -2 C 9 9 4 13 0 13 C -5 13 -9 9 -9 -2 Z', skin)}${blob('M 7 0 C 14 -2 16 5 10 8', skin, KEY, 2.2)}<path d="M -3 4 L -3 11 M 2 4 L 2 11" stroke="${P.madderDk}" stroke-width="1.2" opacity=".5" fill="none"/></g>`;
 }
 
 /* ------------------------------------------------------------------ hair */
 const HAIR_BACK = {
-  ponytail: (c, d) => `<g class="tail">${blob('M 58 46 C 8 36 -6 102 28 150 C 22 118 40 88 66 78 Z', c)}${hatch('M 40 60 C 24 80 22 108 30 130 M 28 70 C 14 90 14 112 22 128', d)}</g>`,
+  ponytail: (c, d) => `<g class="tail">${blob('M 60 44 C 6 30 -10 100 26 156 C 20 122 40 90 68 78 Z', c)}${hatch('M 40 58 C 22 78 20 108 28 134 M 28 68 C 12 90 12 114 22 132 M 48 52 C 30 60 20 76 18 92', d)}${hatch('M 44 50 C 26 56 16 72 14 86', P.goldPale, 2.4)}<g transform="translate(58 52) rotate(-24)">${blob('M 0 0 C -16 -12 -18 8 -2 6 Z M 0 0 C 14 -12 18 8 2 6 Z', P.madder, KEY, 2.2)}<circle r="4.6" fill="${P.madderDk}" stroke="${KEY}" stroke-width="1.6"/></g></g>`,
   long: (c, d) => blob('M 54 70 C 36 130 42 190 60 214 L 84 200 L 116 200 L 140 214 C 158 190 164 130 146 70 Z', c) + hatch('M 52 110 C 46 150 50 184 62 204 M 148 110 C 154 150 150 184 138 204', d),
   bun: (c, d) => blob('M 76 24 C 70 4 100 -6 120 6 C 138 18 124 36 108 36 Z', c) + hatch('M 88 14 C 98 8 112 12 118 20', d),
   short: () => '', swept: () => '', curly: (c) => `<g>${[[48, 70], [40, 94], [46, 118], [152, 70], [160, 94], [154, 118]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="${c}"/><circle cx="${x}" cy="${y}" r="18" transform="${OFF}" fill="none" stroke="${KEY}" stroke-width="2.4"/>`).join('')}</g>`,
 };
 const HAIR_FRONT = {
-  ponytail: (c, d) => blob('M 54 86 C 46 28 92 18 130 28 C 156 38 160 66 152 90 C 146 66 128 52 100 52 C 82 52 64 64 54 86 Z', c) + hatch('M 70 44 C 84 36 104 36 124 42 M 62 60 C 80 48 106 46 142 58 M 56 74 C 70 64 80 60 92 58', d),
+  ponytail: (c, d) => blob('M 52 94 C 40 30 92 12 134 24 C 162 34 164 72 150 98 C 150 86 146 76 138 68 C 130 60 118 52 106 42 C 96 52 80 62 66 72 C 60 80 56 88 52 94 Z', c)
+    + hatch('M 106 42 C 118 30 134 30 146 40 M 104 44 C 90 28 70 34 60 50 M 110 48 C 126 44 142 54 147 74 M 100 49 C 84 52 70 66 60 84 M 90 24 C 100 20 116 20 126 26', d, 2.2)
+    + hatch('M 116 34 C 126 30 136 32 142 38 M 78 36 C 70 38 64 44 62 52', P.goldPale, 2.4),
   long: (c, d) => blob('M 52 90 C 44 26 92 16 132 28 C 160 40 158 66 150 92 C 146 66 126 50 98 50 C 78 52 62 66 52 90 Z', c) + hatch('M 66 40 C 84 32 108 32 128 40 M 58 62 C 78 46 108 44 144 58', d),
   bun: (c, d) => blob('M 54 88 C 48 30 90 22 128 30 C 154 40 158 66 150 90 C 142 64 124 54 100 54 C 80 54 64 66 54 88 Z', c) + hatch('M 68 44 C 86 36 108 36 126 42', d),
   short: (c, d) => blob('M 54 80 C 46 26 90 20 128 28 C 156 38 158 62 150 82 C 142 62 124 54 104 56 C 84 56 66 62 54 80 Z', c) + hatch('M 64 44 C 84 34 108 34 130 42 M 70 58 C 90 48 114 48 140 58', d),
@@ -35,6 +38,17 @@ const HAIR_FRONT = {
   curly: (c) => `<g>${[[62, 48], [84, 36], [108, 34], [130, 40], [148, 56], [56, 66], [152, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="${c}"/><circle cx="${x}" cy="${y}" r="17" transform="${OFF}" fill="none" stroke="${KEY}" stroke-width="2.4"/>`).join('')}</g>`,
 };
 const darker = (hex) => { const n = parseInt(hex.slice(1), 16); const k = (v) => Math.max(0, Math.round(v * 0.72)); return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => k(v).toString(16).padStart(2, '0')).join('')}`; };
+
+/** What she holds: a stick (Rue), a watering can, a trowel, the mended diary. Drawn over the hands. */
+function propArt(prop, state, a) {
+  if (!prop) return '';
+  const [hx, hy] = (state === 'carry' || state === 'hold') ? a.lh : a.rh;
+  if (prop === 'stick') return `<g transform="translate(${f(a.rh[0] + 8)} ${f(a.rh[1])})"><path d="M 0 -6 V 96" stroke="${KEY}" stroke-width="9" stroke-linecap="round" transform="${OFF}"/><path d="M 0 -6 V 96" stroke="${P.rust}" stroke-width="6" stroke-linecap="round"/><path d="M -7 -8 C -7 -18 8 -18 8 -8" fill="none" stroke="${P.rust}" stroke-width="6" stroke-linecap="round"/></g>${mitten(a.rh[0] + 6, a.rh[1] - 2, 0, P.skin)}`;
+  if (prop === 'can') return `<g transform="translate(${f(hx + 6)} ${f(hy + 6)})"><path d="M -4 -22 C 10 -34 22 -24 20 -10" fill="none" stroke="${KEY}" stroke-width="5"/><path d="M -2 -6 H 26 L 30 30 H -4 Z" fill="${P.indigoPale}"/><path d="M 26 4 L 52 -12 L 54 -4 L 28 14" fill="${P.indigoPale}"/><path d="M -2 -6 H 26 L 30 30 H -4 Z M 26 4 L 52 -12 L 54 -4 L 28 14" transform="${OFF}" fill="none" stroke="${KEY}" stroke-width="2.4" stroke-linejoin="round"/><path d="M 2 8 H 24" stroke="${P.cream}" stroke-width="2.4"/><path d="M 56 -2 q 4 8 0 14 M 62 2 q 3 8 0 12" stroke="${P.indigoPale}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+  if (prop === 'trowel') return `<g transform="translate(${f(hx + 4)} ${f(hy - 4)}) rotate(24)"><path d="M 0 -4 V 14" stroke="${P.rust}" stroke-width="9" stroke-linecap="round"/><path d="M -7 14 L 7 14 L 0 50 Z" fill="${P.sage}" stroke="${KEY}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+  if (prop === 'book') return `<g transform="translate(${f(hx)} ${f(hy - 2)}) rotate(-6)"><path d="M -26 -18 H 26 V 22 H -26 Z" fill="${P.madderDk}" stroke="${KEY}" stroke-width="2.6"/><path d="M -22 -14 H 22 V 18 H -22 Z" fill="none" stroke="${P.gold}" stroke-width="2.4" stroke-dasharray="1.5 6" stroke-linecap="round"/><circle r="6" cy="2" fill="${P.gold}" stroke="${KEY}" stroke-width="1.6"/><path d="M 26 -6 h 6 v 14 h -6" fill="${P.gold}" stroke="${KEY}" stroke-width="1.6"/></g>${mitten(hx - 22, hy + 14, 20, P.skin)}${mitten(hx + 22, hy + 14, -20, P.skin)}`;
+  return '';
+}
 
 /* ------------------------------------------------------------------ the figure */
 /**
@@ -45,12 +59,14 @@ export function figure(o = {}) {
   const { hair = P.hair, style = 'ponytail', hat = 'none', top = 'smock', colors = {}, state = 'idle', look = 1, aged = false, skin = P.skin } = o;
   const main = colors.main || P.madder; const apron = colors.apron || P.olive; const trim = colors.trim || P.cream; const boots = colors.boots || P.indigo;
   const hd = darker(hair);
-  const tilt = state === 'thinking' ? 8 : 0;
+  const tilt = state === 'thinking' ? 8 : state === 'point' ? -4 : state === 'idle' ? 3 : state === 'hold' ? -3 : 0;
   const ex = look * 5;
 
   // arms: [shoulder] -> hand, per state
   const arms = {
-    idle: { l: 'M 72 142 C 62 168 62 194 68 214', r: 'M 128 142 C 138 168 138 194 132 214', lh: [68, 224, 6], rh: [132, 224, -6] },
+    idle: { l: 'M 72 142 C 58 164 54 190 70 206', r: 'M 128 142 C 146 160 146 184 128 200', lh: [72, 216, 14], rh: [126, 210, -20] },
+    point: { l: 'M 72 142 C 62 168 62 194 68 214', r: 'M 128 142 C 150 134 172 126 192 112', lh: [68, 224, 6], rh: [198, 106, -62], finger: true },
+    hold: { l: 'M 72 142 C 62 168 70 196 94 210', r: 'M 128 142 C 150 160 150 184 128 198', lh: [98, 214, 0], rh: [128, 204, -10] },
     glad: { l: 'M 72 140 C 46 126 34 96 40 64', r: 'M 128 140 C 154 126 166 96 160 64', lh: [40, 54, -10], rh: [160, 54, 10] },
     thinking: { l: 'M 72 142 C 62 170 66 196 82 208', r: 'M 128 144 C 150 164 140 126 112 112', lh: [84, 214, 20], rh: [110, 106, -150] },
     reach: { l: 'M 72 142 C 62 168 62 194 68 214', r: 'M 128 142 C 156 150 176 158 194 168', lh: [68, 224, 6], rh: [198, 170, -80] },
@@ -89,12 +105,12 @@ export function figure(o = {}) {
   const neck = blob('M 90 116 L 110 116 L 112 134 L 88 134 Z', skin, KEY, 2.2) + `<path d="M 80 130 Q 100 148 120 130 Q 100 138 80 130" fill="${trim}" stroke="${KEY}" stroke-width="2" stroke-linejoin="round"/>`;
 
   // head
-  const eyes = `<ellipse cx="${84 + ex}" cy="82" rx="4.8" ry="5.8" fill="${KEY}"/><ellipse cx="${116 + ex}" cy="82" rx="4.8" ry="5.8" fill="${KEY}"/><circle cx="${85.6 + ex}" cy="80" r="1.7" fill="${P.cream}"/><circle cx="${117.6 + ex}" cy="80" r="1.7" fill="${P.cream}"/>`;
+  const eyes = `<ellipse cx="${84 + ex}" cy="83" rx="6" ry="7.2" fill="${KEY}"/><ellipse cx="${116 + ex}" cy="83" rx="6" ry="7.2" fill="${KEY}"/><circle cx="${86 + ex}" cy="80.4" r="2.2" fill="${P.cream}"/><circle cx="${118 + ex}" cy="80.4" r="2.2" fill="${P.cream}"/><circle cx="${82.4 + ex}" cy="86" r="1" fill="${P.cream}"/><circle cx="${114.4 + ex}" cy="86" r="1" fill="${P.cream}"/><path d="M ${77 + ex} 78 q -3 -3 -5 -7 M ${123 + ex} 78 q 3 -3 5 -7" stroke="${KEY}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   const brows = `<path d="M ${76 + ex} 70 q 8 -5 16 0 M ${108 + ex} 70 q 8 -5 16 0" fill="none" stroke="${hd}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const cheeks = `<ellipse cx="${72 + ex * 0.5}" cy="98" rx="9" ry="6" fill="${P.madder}" opacity=".3"/><ellipse cx="${128 + ex * 0.5}" cy="98" rx="9" ry="6" fill="${P.madder}" opacity=".3"/>`;
+  const cheeks = `<ellipse cx="${70 + ex * 0.5}" cy="98" rx="10" ry="6.5" fill="${P.madder}" opacity=".34"/><ellipse cx="${130 + ex * 0.5}" cy="98" rx="10" ry="6.5" fill="${P.madder}" opacity=".34"/><g fill="${P.madderDk}" opacity=".45"><circle cx="${76 + ex * 0.5}" cy="95" r="1.2"/><circle cx="${81 + ex * 0.5}" cy="97" r="1.2"/><circle cx="${124 + ex * 0.5}" cy="97" r="1.2"/><circle cx="${119 + ex * 0.5}" cy="95" r="1.2"/></g>`;
   const mouth = state === 'glad' || state === 'wave'
     ? `<path d="M ${88 + ex} 100 Q ${100 + ex} 118 ${112 + ex} 100 Z" fill="${P.madderDk}" stroke="${KEY}" stroke-width="1.8" stroke-linejoin="round"/>`
-    : `<path d="M ${91 + ex} 102 Q ${100 + ex} ${108 + (state === 'thinking' ? -2 : 3)} ${109 + ex} 102" fill="none" stroke="${P.madderDk}" stroke-width="3" stroke-linecap="round"/>`;
+    : `<path d="M ${88 + ex} 101 Q ${100 + ex} ${109 + (state === 'thinking' ? -3 : 5)} ${112 + ex} 101" fill="none" stroke="${P.madderDk}" stroke-width="3.2" stroke-linecap="round"/>${state === 'thinking' ? '' : `<path d="M ${87 + ex} 100 l -3 -3 M ${113 + ex} 100 l 3 -3" stroke="${P.madderDk}" stroke-width="2" stroke-linecap="round"/>`}`;
   const nose = `<path d="M ${100 + ex} 90 q 3 5 -1 7" fill="none" stroke="${P.madderDk}" stroke-width="2" opacity=".5" stroke-linecap="round"/>`;
   const lines = aged ? `<path d="M 70 76 q 4 3 8 0 M 122 76 q 4 3 8 0" stroke="${P.madderDk}" stroke-width="1.6" fill="none" opacity=".5"/>` : '';
   const face = blob('M 56 78 C 56 40 144 40 144 78 C 146 112 124 128 100 128 C 76 128 54 112 56 78 Z', skin);
@@ -114,15 +130,15 @@ ${arm(a.l)}
 ${neck}
 ${head}
 ${arm(a.r)}
-${mitten(...a.lh, skin)}${mitten(...a.rh, skin)}
+${mitten(...a.lh, skin)}${mitten(...a.rh, skin, 1, !!a.finger)}${propArt(o.prop, state, a)}
 </g>`;
 }
 
 /** The sleeves and hands overpaint the arm strokes; the arm skin is painted just beyond the sleeve. */
 export const PEOPLE = {
-  audrey: (state = 'idle', look = 1) => figure({ hair: CAST.audrey.hair, style: 'ponytail', top: 'smock', state, look }),
-  juniper: (state = 'idle', look = -1) => figure({ hair: '#2B1E1A', style: 'curly', hat: 'cap', top: 'dungarees', colors: { main: P.indigo2, apron: P.indigo2 }, state, look }),
-  rue: (state = 'idle', look = -1) => figure({ hair: '#D9D5CC', style: 'bun', hat: 'straw', top: 'dress', colors: { main: P.indigo2, trim: P.cream }, state, look, aged: true }),
+  audrey: (state = 'idle', look = 1, prop = null) => figure({ hair: CAST.audrey.hair, style: 'ponytail', top: 'smock', state, look, prop }),
+  juniper: (state = 'idle', look = -1, prop = null) => figure({ hair: '#2B1E1A', style: 'curly', hat: 'cap', top: 'dungarees', colors: { main: P.indigo2, apron: P.indigo2 }, state, look, prop }),
+  rue: (state = 'idle', look = -1, prop = 'stick') => figure({ hair: '#D9D5CC', style: 'bun', hat: 'straw', top: 'dress', colors: { main: P.indigo2, trim: P.cream }, state, look, aged: true, prop }),
 };
 const NEIGHBOUR_CLOTHES = {
   mia: { top: 'smock', colors: { main: P.olive, apron: P.cream } },
@@ -134,11 +150,11 @@ const NEIGHBOUR_CLOTHES = {
   mommy: { top: 'dress', colors: { main: P.madderDk, trim: P.cream } },
   daddy: { top: 'shirt', colors: { main: P.oliveDk, apron: P.indigo } },
 };
-export function neighbour(id, state = 'idle', look = -1) {
+export function neighbour(id, state = 'idle', look = -1, prop = null) {
   const c = CAST[id]; const k = NEIGHBOUR_CLOTHES[id];
-  return figure({ hair: c.hair, style: c.style === 'bun' ? 'bun' : c.style, top: k.top, colors: k.colors, state, look });
+  return figure({ hair: c.hair, style: c.style === 'bun' ? 'bun' : c.style, top: k.top, colors: k.colors, state, look, prop });
 }
-export const person = (id, state, look) => (PEOPLE[id] ? PEOPLE[id](state, look) : neighbour(id, state, look));
+export const person = (id, state, look, prop) => (PEOPLE[id] ? PEOPLE[id](state, look, prop) : neighbour(id, state, look));
 
 /** Wrap a figure in its own svg box (200 x 320). */
 export const figureSvg = (inner, cls = '') => `<svg class="char ${cls}" viewBox="-30 -10 260 330" overflow="visible" aria-hidden="true">${inner}</svg>`;

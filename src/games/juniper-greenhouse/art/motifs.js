@@ -117,6 +117,7 @@ export const TONES = {
   glow: { ground: P.indigo, leafA: 'olive', leafB: 'oliveLt', stem: P.oliveDk, stemKey: P.indigoPale, flower: 'madder', heart: 'gold', bird: 'madder' },
   sage: { ground: P.sage, leafA: 'olive', leafB: 'oliveDk', stem: P.oliveDk, stemKey: P.cream, flower: 'cream', heart: 'gold', bird: 'madder' },
   paper: { ground: P.cream, leafA: 'olive', leafB: 'oliveLt', stem: P.oliveDk, stemKey: P.sage, flower: 'madder', heart: 'gold', bird: 'madder' },
+  lawn: { ground: P.oliveDk, leafA: 'olive', leafB: 'oliveLt', stem: P.ink, stemKey: P.oliveLt, flower: 'madder', heart: 'gold', bird: 'gold' },
   rust: { ground: P.madderDk, leafA: 'madder', leafB: 'rust', stem: P.ink, stemKey: P.rust, flower: 'gold', heart: 'cream', bird: 'gold' },
 };
 

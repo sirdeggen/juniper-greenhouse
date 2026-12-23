@@ -24,18 +24,20 @@ export function fairtest(kc) {
   // On a phone the board is too narrow for pots, pickers and findings together: two pages with a tab bar and
   // the brass key for the week, each control 64 px or more. On an iPad everything stands on one board.
   const narrow = B.w < 520; let page = 'pots'; const TAB = 72;
-  const diaryW = narrow ? 0 : Math.min(236, B.w * 0.3); const wideCols = 5;
+  // a phone on its side (wide board): pots 96 px high, pickers and pins of 56 px, the week's plaque on one line
+  const cmp = lay.compact && !narrow; const PK = cmp ? 56 : 64;
+  const diaryW = narrow ? 0 : cmp ? Math.min(250, B.w * 0.38) : Math.min(236, B.w * 0.3); const wideCols = 5;
   const colW = narrow ? Math.floor((B.w - 2 * F - 12) / wideCols) : Math.floor((B.w - 2 * F - 28 - diaryW) / wideCols);
   const x0 = narrow ? F + 6 : F + 14; const lead = narrow ? 0 : 22;
-  const potTop = narrow ? F + TAB + 10 : F + 14; const potH = narrow ? 118 : Math.min(210, B.h * 0.4); const pickTop = potTop + potH + 8; const pickH = 64;
+  const potTop = narrow ? F + TAB + 10 : F + (cmp ? 6 : 14); const potH = narrow ? 118 : cmp ? 96 : Math.min(210, B.h * 0.4); const pickTop = potTop + potH + (cmp ? 4 : 8); const pickH = PK;
   const rulerX = x0 + 4;
   const cmPx = (potH - 40) / 18;
   const col = (i) => ({ x: x0 + lead + i * colW, y: potTop, w: colW - 6, h: potH });
-  const picker = (i, fi) => ({ x: x0 + lead + i * colW + Math.round((colW - 6 - 64) / 2), y: pickTop + fi * (pickH + 6), w: 64, h: pickH });
-  const diaryX = narrow ? x0 : x0 + lead + wideCols * colW + 6; const rowH = narrow ? 104 : Math.max(76, Math.min(96, (B.h - 2 * F - 60 - 100) / 3));
-  const pinTop = narrow ? F + TAB + 24 : F + 84;
-  const pinBtn = (fi, which) => ({ x: diaryX + (narrow ? 96 : 0) + which * 72, y: pinTop + fi * (rowH + 6) + (narrow ? 8 : 26), w: 64, h: 64 });
-  const weekRect = narrow ? { x: B.w - F - 6 - 150, y: F + 4, w: 150, h: 64 } : { x: diaryX, y: B.h - F - 100 - 8, w: diaryW - 16, h: 92 };
+  const picker = (i, fi) => ({ x: x0 + lead + i * colW + Math.round((colW - 6 - PK) / 2), y: pickTop + fi * (pickH + 6), w: PK, h: pickH });
+  const diaryX = narrow ? x0 : x0 + lead + wideCols * colW + 6; const rowH = narrow ? 104 : cmp ? 56 : Math.max(76, Math.min(96, (B.h - 2 * F - 60 - 100) / 3));
+  const pinTop = narrow ? F + TAB + 24 : F + (cmp ? 48 : 84);
+  const pinBtn = (fi, which) => ({ x: diaryX + (narrow ? 96 : cmp ? 84 : 0) + which * (cmp ? 62 : 72), y: pinTop + fi * (rowH + 6) + (narrow ? 8 : cmp ? 0 : 26), w: PK, h: PK });
+  const weekRect = narrow ? { x: B.w - F - 6 - 150, y: F + 4, w: 150, h: 64 } : { x: diaryX, y: B.h - F - (cmp ? 62 : 108), w: diaryW - 16, h: cmp ? 56 : 92 };
   const tabRect = (k) => ({ x: x0 + k * 72, y: F + 4, w: 64, h: 64 });
   const setOf = (i) => (i === 4 ? kc.placed.bed : kc.placed.trials[i].set);
   const cmOf = (i) => (i === 4 ? (dayDone ? HEIGHT(kc.placed.bed) : sickCm) : kc.placed.trials[i].cm);
@@ -65,7 +67,7 @@ export function fairtest(kc) {
     // the sick bean for comparison: a ghost line at its height
     if (potsPage) s += `<path d="M ${x0 + lead} ${f(potTop + potH - 22 - sickCm * cmPx)} H ${x0 + lead + 5 * colW}" stroke="${P.madder}" stroke-width="2" stroke-dasharray="2 6" opacity=".8"/>`;
     // the diary: what did we find?
-    if (!narrow || page === 'pins') s += `<rect x="${narrow ? F + 4 : diaryX - 4}" y="${narrow ? F + TAB + 8 : F + 8}" width="${narrow ? B.w - 2 * F - 8 : diaryW + 8}" height="${narrow ? B.h - 2 * F - TAB - 16 : B.h - 2 * F - 16}" fill="${P.sage}" opacity=".5"/><text x="${f(diaryX + (narrow ? 6 : 0))}" y="${narrow ? F + TAB + 30 : F + 34}" font-family="IM Fell English" font-size="${narrow ? 22 : 19}" fill="${P.indigo}">${UI.pinAsk}</text>`;
+    if (!narrow || page === 'pins') s += `<rect x="${narrow ? F + 4 : diaryX - 4}" y="${narrow ? F + TAB + 8 : F + 8}" width="${narrow ? B.w - 2 * F - 8 : diaryW + 8}" height="${narrow ? B.h - 2 * F - TAB - 16 : B.h - 2 * F - 16}" fill="${P.sage}" opacity=".5"/><text x="${f(diaryX + (narrow ? 6 : 0))}" y="${narrow ? F + TAB + 30 : F + (cmp ? 18 : 34)}" font-family="IM Fell English" font-size="${narrow ? 22 : 19}" fill="${P.indigo}">${UI.pinAsk}</text>`;
     return s;
   }
   const layer = () => kc.stagePieces;
@@ -108,14 +110,14 @@ export function fairtest(kc) {
     if (!narrow || page === 'pins') {
       FACTORS.forEach((fac, fi) => {
         const y = pinTop + fi * (rowH + 6) + (narrow ? 0 : 0);
-        const lab = document.createElement('div'); lab.className = 'pinlab'; place(lab, narrow ? { x: diaryX + 6, y: y + 24, w: 90, h: 28 } : { x: diaryX, y, w: diaryW, h: 24 }); lab.textContent = FNAME[fac]; layer().appendChild(lab);
+        const lab = document.createElement('div'); lab.className = 'pinlab'; place(lab, narrow ? { x: diaryX + 6, y: y + 24, w: 90, h: 28 } : cmp ? { x: diaryX, y: y + 16, w: 80, h: 24 } : { x: diaryX, y, w: diaryW, h: 24 }); lab.textContent = FNAME[fac]; layer().appendChild(lab);
         [true, false].forEach((val, w) => {
           btn(pinBtn(fi, w), val ? 'yes' : 'noIc', `${FNAME[fac]}: ${val ? UI.pinMatters : UI.pinNot}`, kc.placed.pins[fac] === val, () => pin(fi, val), `pin-${fac}-${val ? 'yes' : 'no'}`);
           if (narrow) { const cap = document.createElement('div'); cap.className = 'pincap'; const r0 = pinBtn(fi, w); place(cap, { x: r0.x - 4, y: r0.y + 64, w: 72, h: 18 }); cap.textContent = val ? 'changed it' : 'no change'; layer().appendChild(cap); }
         });
       });
     }
-    if (!narrow) { const lg = document.createElement('div'); lg.className = 'pincap'; place(lg, { x: diaryX, y: F + 38, w: diaryW, h: 40 }); lg.innerHTML = '\u2713 changed it<br>= no change'; lg.style.fontSize = '16px'; lg.style.lineHeight = '20px'; layer().appendChild(lg); }
+    if (!narrow) { const lg = document.createElement('div'); lg.className = 'pincap'; place(lg, { x: diaryX, y: F + (cmp ? 22 : 38), w: diaryW, h: cmp ? 22 : 40 }); lg.innerHTML = cmp ? '\u2713 changed it \u00a0 = no change' : '\u2713 changed it<br>= no change'; lg.style.fontSize = '16px'; lg.style.lineHeight = '20px'; layer().appendChild(lg); }
     if (narrow) {
       [['pots', 'leaf', 'Pots'], ['pins', 'yes', 'Found']].forEach(([id, ic, label], k) => {
         const t = plaque({ id: `tab-${id}`, label, ic, rect: tabRect(k), cls: page === id ? 'hl-tab' : '' }); t.dataset.r = `tab-${id}`; t.style.zIndex = '40';
@@ -124,7 +126,7 @@ export function fairtest(kc) {
       });
     }
     if (!narrow || true) {
-      const wk = plaque({ id: 'week', label: narrow ? 'A week passes' : UI.week.replace('A week ', 'A week\n'), aria: UI.week, ic: 'play', rect: weekRect, cls: narrow ? 'wide' : 'big wide' }); wk.dataset.r = 'week'; wk.style.zIndex = '40';
+      const wk = plaque({ id: 'week', label: narrow || cmp ? 'A week passes' : UI.week.replace('A week ', 'A week\n'), aria: UI.week, ic: 'play', rect: weekRect, cls: narrow || cmp ? 'wide' : 'big wide' }); wk.dataset.r = 'week'; wk.style.zIndex = '40';
       onPress(wk, week); layer().appendChild(wk);
     }
     kc.renderTray([]);

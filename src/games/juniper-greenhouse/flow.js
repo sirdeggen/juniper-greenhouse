@@ -9,6 +9,7 @@ import { repeatDef, ironFrame } from './art/motifs.js';
 import { hushPointers } from '../../press.js';
 import { installTestHook } from './testhook.js';
 import { UI } from './lines.js';
+import { isCompact } from './layout.js';
 import { chapterOf } from './judge.js';
 import * as titleScreen from './screens/title.js';
 import * as puzzleScreen from './screens/puzzle.js';
@@ -100,6 +101,8 @@ export function createApp(root, api) {
         ctx.params = params;
         ctx.lastLine = null;
         ctx.mountSize = ctx.size();
+        gh.classList.toggle('compact', isCompact(ctx.mountSize.w, ctx.mountSize.h)); // a phone on its side gets smaller plaques
+        gh.classList.toggle('slim', ctx.mountSize.w < 600 && ctx.mountSize.w <= ctx.mountSize.h); // a phone upright: the ribbon's words get the width
         ctx.screen = mod.mount(ctx, params);
         ctx.screen.name = name;
         if (FRAMED.has(name) && ctx.screen.el) { const { w: fw, h: fh } = ctx.size(); ctx.screen.el.insertAdjacentHTML('beforeend', `<svg class="sframe" viewBox="0 0 ${fw} ${fh}" width="${fw}" height="${fh}" aria-hidden="true">${ironFrame(0, 0, fw, fh, 14)}</svg>`); }

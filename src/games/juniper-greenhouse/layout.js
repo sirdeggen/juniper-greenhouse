@@ -22,6 +22,15 @@ export const IPAD_VIEWS = [
 ];
 export const PHONE_VIEW = [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }];
 
+/** A phone on its side: too short for the full frame, so the frame is rebuilt rather than cut. */
+export const COMPACT_H = 520;
+export const isCompact = (w, h) => w > h && h < COMPACT_H;
+export const C_PLAQUE = 56; export const C_GAP = 8;
+/** The ribbon of a phone on its side: two lines of 24 px when the window is wide enough, else three. */
+export const ribbonHeight = (w) => (w >= 800 ? 68 : 90);
+/** The ten window shapes every screen is checked at (the studio's list). */
+export const SHAPES = [[1024, 768], [768, 1024], [1180, 820], [1440, 900], [1920, 1080], [2560, 1080], [600, 1400], [390, 844], [844, 390], [667, 375]];
+
 const r = (x, y, w, h) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
 
 /**
@@ -35,6 +44,7 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
   const landscape = w > h;
   const narrow = w < 600;
   const out = { w, h, landscape, narrow, safe: { x0, y0, x1, y1 } };
+  if (isCompact(w, h)) return compactLayout(out, S, slots);
 
   // The bar: Home on the left, Voice, Sound and Diary on the right.
   const cluster = 3 * PLAQUE + 2 * GAP;
@@ -117,6 +127,41 @@ export function layout(w, h, ins = {}, { slots = 6 } = {}) {
   return out;
 }
 
+/**
+ * The frame of a phone on its side. The bar across the top holds Home, the ribbon, Voice, Sound and Diary. A column on the
+ * left holds the tray (as many columns as it needs), a column on the right holds Back, Hint and the key, and the
+ * board takes the middle at full height. Audrey's portrait stands under the tray when there is room for it.
+ */
+function compactLayout(out, S, slots) {
+  const { x0, y0, x1, y1 } = out.safe; const G = C_GAP; const P = C_PLAQUE; const w = out.w;
+  out.compact = true;
+  out.home = r(x0, y0, P, P); out.diary = r(x1 - P, y0, P, P); out.sound = r(x1 - 2 * P - G, y0, P, P); out.voice = r(x1 - 3 * P - 2 * G, y0, P, P);
+  const rx0 = x0 + P + G; const RH = ribbonHeight(w); out.ribbon = r(rx0, y0, x1 - 3 * P - 2 * G - G - rx0, RH);
+  const top = y0 + RH + G;
+  const KEYC = 76; const HINTC = 64;
+  out.key = r(x1 - KEYC, y1 - KEYC, KEYC, KEYC); out.hint = r(x1 - HINTC, out.key.y - G - HINTC, HINTC, HINTC); out.back = r(x1 - P, out.hint.y - G - P, P, P);
+  const colX1 = x1 - KEYC - G; // the right column
+  // the tray: a column (or two) on the left, slots of 64 or 60 px
+  let trayW = 0; let tray = null; let slot = 0; let perCol = 0; let cols = 0; const gapT = 6;
+  if (slots > 0) {
+    const room = y1 - top;
+    for (const sz of [64, 60]) { slot = sz; perCol = Math.max(1, Math.floor((room - gapT) / (sz + gapT))); if (Math.ceil(slots / perCol) <= 2) break; }
+    perCol = Math.min(perCol, Math.ceil(slots / Math.ceil(slots / perCol))); cols = Math.ceil(slots / perCol);
+    trayW = cols * (slot + gapT) + gapT; const th = perCol * (slot + gapT) + gapT;
+    tray = r(x0, top, trayW, th);
+  }
+  out.tray = tray; out.slot = slot; out.perRow = perCol; out.rows = perCol; out.gap = gapT; out.trayCol = true; out.sideTray = false;
+  // Audrey's portrait under the tray, if a head and shoulders of 76 px fit there; otherwise she waits in the corner of the picture only
+  const left = tray ? tray.y + tray.h + G : top; const spare = y1 - left; const ab = Math.min(88, spare, Math.max(trayW, 84));
+  out.bust = true; out.hideAudrey = !(ab >= 72);
+  out.audrey = out.hideAudrey ? r(x0, y1 - 8, 8, 8) : r(x0 + 2, y1 - ab, ab, ab);
+  out.sorrel = r(x0, y1 - 8, 8, 8);
+  const bx0 = x0 + Math.max(trayW, out.hideAudrey ? 0 : ab + 6) + (tray || !out.hideAudrey ? G : 0);
+  out.board = r(bx0, top, colX1 - bx0, y1 - top);
+  out.frame = 12;
+  return out;
+}
+
 /** A board of cols x rows cells inside a board rect: cell size and origin (frame already taken off). */
 export function fitGrid(board, frame, cols, rows, maxCell = 112) {
   const aw = board.w - 2 * frame; const ah = board.h - 2 * frame;
@@ -130,6 +175,10 @@ export function traySlots(lay, n) {
   const out = [];
   if (!lay.tray) return out;
   const { slot, perRow, gap } = lay;
+  if (lay.trayCol) {
+    for (let i = 0; i < n; i++) { const col = Math.floor(i / perRow); const row = i % perRow; out.push(r(lay.tray.x + gap + col * (slot + gap), lay.tray.y + gap + row * (slot + gap), slot, slot)); }
+    return out;
+  }
   const rowsUsed = Math.ceil(n / perRow);
   for (let i = 0; i < n; i++) {
     const row = Math.floor(i / perRow); const col = i % perRow;

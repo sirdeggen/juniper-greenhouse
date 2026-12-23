@@ -937,6 +937,17 @@ All layouts use fractions of the viewport (W, H) after safe-area insets, and a s
 15. **Ending**: L/P: dawn conservatory, Juniper and Grandmother Rue at the door (0.30H tall), then the gate scene with neighbours on the lawn at 0.28H tall and seed packets in a tray; end card as a framed page (the book's last page, lettered). Home plaque as everywhere.
 16. **Grown-ups note**: a plain printed page (cream ground, Andika 20 px text, 4 paragraphs from `GROWNUPS`) on the Diary desk; opened by the Grown-ups plaque on the title (long-press 600 ms or tap).
 
+### 6.5b Every window shape (binding, added after the owner found start buttons off a wide window)
+
+Buttons, labels and words belong to the WINDOW; only scenery and figures belong to the picture. Every interactive thing is whole, visible, at least 60 px (56 px on a phone on its side), not covered by another control and clear of the words, on every screen, at 1024x768, 768x1024, 1180x820, 1440x900, 1920x1080, 2560x1080, 600x1400, 390x844, 844x390 and 667x375 (`SHAPES` in `layout.js`).
+
+- `layout.js` is the frame of the puzzle screens. A **phone on its side** (`isCompact`: landscape and shorter than 520 px) does not get the iPad frame cut; it gets its own: plaques of 56 px (`.gh.compact` in `game.css`: icon 26 px over a 15 px word), a ribbon of two lines of 24 px (three on a window narrower than 800 px, where the Diary moves into the right column when `aside` is set), the tray in one or two columns on the left (slots 64, 60 or 56 px), Back, Hint and the key in a column on the right, the board in the middle at full height inside a thin iron frame. Margins are 6 px.
+- `screenlayout.js` holds the pure geometry of the other screens: `patternLayout` (blocks, inks, cloths, the four plaques and the three motif tools), `wallLayout` (twelve strips, the shape with the largest strips), `diaryLayout`, `chapterLayout` and `packHits` (hit areas for the plants of a bay, never overlapping, at least 60 px). The screens only place what these functions return.
+- The kinds shrink their beam margins before their cells (`bed.js`, `bloom.js`): a six-column bed keeps cells of 60 px on a 390 px wide phone and 56 px on a phone on its side. The tools of a bed or bloom stand in a column beside the grid on a short window instead of a row above it.
+- Words that may be long (the Grown-ups page, a diary page, a mended page) shrink their type with `--k` before anything is cut, never below 0.55.
+- `test/shapes.test.js` checks every one of these functions at all ten shapes, with and without the safe areas of a home-screen iPad and a notched phone: whole in the window, big enough, no two of them covering each other.
+- `sparkle-studio/qa/screens.mjs juniper-greenhouse` plays the game's script at these shapes; a longer throwaway walk (`qa/tmp/juniper-greenhouse/walk`) opened every other screen at the ten shapes and looked for cut, small, covered and overlapping controls and for words under controls or cut by their holder.
+
 ### 6.6 Characters with states (motion in 6.8)
 
 - **Audrey**: 3 heads tall. States: `idle` (slow breathing: a 1 percent vertical scale every 3.2 s; ponytail sways 2 degrees), `glad` (arms up, ponytail swings, 800 ms), `thinking` (hand on chin, head tilted 8 degrees), `reach` (right arm extends toward the tray), `carry` (holding a pot at her middle), `pour` (can tilted 35 degrees, used in p00 and the diary), `kneel` (tying the stake), `wave` (finale). Facing right toward the board in play; faces front on the title.

@@ -756,3 +756,150 @@ Each puzzle's first minute is designed so the child discovers the idea by moving
 ## 4b. The chapter flow of puzzles (so the engineer can wire it)
 
 `p00` prologue (not in the diary count, cannot fail), then `p01..p03` (ch1), `p04..p06` (ch2), `p07..p09` (ch3), `p10..p12` (ch4), `p13..p15` (ch5). Every puzzle is also reachable from the diary after it is solved. The next puzzle is always the next id; she can leave after any puzzle (rest scene appears only after the third of a chapter, but the Diary and the title **Continue** always return her to the exact puzzle).
+
+## 5. What she builds, how it is kept and visited, free play
+
+### 5.1 The Conservatory (the thing that grows)
+
+A symmetrical-in-structure but hand-drawn Victorian glasshouse: a central dome and four wings (the five bays, left to right in landscape: Potting Bay, Sun Room, Rain Court, Bee Terrace, Moon Hall; the Moon Hall is the dome). The Great Bed lies in front of the whole house, a long bed in the foreground.
+
+State `bays[1..5]` is 0 (asleep: bramble over the glass, panes clouded with cream wash, tarnished iron, grey pots) to 3 (awake): the bay wakes one third per solved puzzle (0, 1, 2, 3). Each awake bay shows its own plants (each puzzle's plant stands in the bay), its own animal (wren on the Sun Room ridge, bees on the Terrace, a moth on the Moon Hall lamp, Bramble the hedgehog by the Rain Court path), and its time of day and weather around it. The tonic choice shows a staked bean (use) or a short strong bean (wait) in the Potting Bay window. The lettuce choice shows Sorrel nibbling or a lettuce in flower. The Great Bed shows her actual p15 arrangement.
+
+**Visiting.** The title has **Visit the greenhouse** once the first bay has begun to wake (it appears after p01 is solved). The rest scene is this same view. Tapping any plant: it names itself aloud with one true fact (plant name, two parts of text from a fact table kept in `facts.js`: 20 plants, each line at most 12 words; examples: "Runner bean. It twists around its stick."). Tapping Sorrel: he nods and hums. Tapping a bay: opens a replay of any of its puzzles ("Visit this page").
+
+### 5.2 The Diary
+
+A cloth-bound book with a block-printed cover (indigo ground, gold border, madder flower). Opens to 16 spreads: title page (Juniper's portrait, the letter text), then pages p01 to p15, then the last page. Each page shows a pressed plant (drawn flat in block print, mounted with four cream paper corners), a number, the page text (Juniper's margin line from `diary`, in IM Fell English italic, read aloud on tap) and, for p14, a small table of her findings. Unsolved pages are a torn stub with a grey paper edge and a small lamp icon "mend this page" that opens the puzzle (never locked: she can open any page in any order? No: pages open in order; a torn page later in the book shows the dim silhouette of its plant and the words "A page for later"; tapping it says nothing and does nothing. There is no teasing text and no counts). Pressed plant per page: p00 broad bean seedling, p01 runner bean flower, p02 sweet pea pod, p03 tomato sprig, p04 sunflower head, p05 fern frond, p06 marigold, p07 nasturtium leaf and flower, p08 mint sprig, p09 pelargonium, p10 foxglove spire, p11 daisy, p12 buddleia spike, p13 dandelion clock, p14 heartsease (pansy), p15 hollyhock.
+
+The old save's plants (see section 8) appear on the endpapers as "From the first spring".
+
+### 5.3 Free play: the Pattern Table (available from the title, always)
+
+A long potting table in the Potting Bay at dawn. A repeat cloth lies on it (a 480 x 480 unit tile shown repeated half-drop: the second column is offset 240 units down, like Morris wallpaper). A row of carved wooden printing blocks sits above it: **Leaf** (acanthus), **Flower** (eight petals), **Bird** (thrush), **Berry** (a cluster of five), **Vine** (a curling stem that joins things). Four ink pots (indigo, madder, olive, old gold) and four cloth colours (indigo, madder, olive, cream) on the right.
+
+- Drag a block onto the cloth to **stamp** it: a quick press (scale 0.96 then settle), ink spreads from the centre with a hairline misregistration of 1.4 px, a soft "tok" and a muffled paper rustle. Tap-tap works too (tap block, tap cloth).
+- The motif wraps: a motif near an edge also appears on the opposite edge, so the cloth always repeats seamlessly.
+- Tap a stamped motif: **Turn** (45 degrees), **Flip**, or **Lift off** (all 72 px, shown on a little tab above it). Drag a stamped motif to move it. Back undoes. At most 40 motifs per print.
+- **Keep it** saves the print to the Pattern Wall. The wall holds 12 prints; at 12 it says `PATTERN.full` and offers to take one down (tap a print, then Lift off). A kept print can be hung as the Potting Bay wallpaper in the conservatory (tap print, **Hang here**). No scores, no unlocking: every block and colour is available from the very start.
+
+Stored print: `{ g: groundIndex 0..3, m: [[block 0..4, x 0..479, y 0..479, rot 0..7, flip 0|1, ink 0..3], ...] }` at most 40 entries; the saved thumbnails are re-rendered from this at load (no images saved).
+
+## 6. Art spec
+
+### 6.1 Direction, and how it stays different from its neighbours
+
+**William Morris block prints on cotton and paper.** Dense interlaced acanthus, willow bough and honeysuckle repeats on deep ink-blue. Matte. Flat inks with a hairline dark outline that sits 1.4 px off register. No glow, no shine, no metallic gold (gold here is flat old-gold ink), no gradients except the stepped flat sky bands described below. The iron-and-glass conservatory is drawn as an ornamental frame: black iron, ogee arches, quatrefoils.
+
+Nearest neighbours in the set and how this game differs from each:
+
+- **twinkle-tunes** (stained glass at night, lead lines, glowing glass): theirs glows and is outlined in heavy black lead; ours never glows, is matte, and its outlines are thin and slightly offset. Our glass is pale sea-green wash with white reflections drawn as flat stripes. Our night (Ch5) is flat indigo with cream moon discs.
+- **fairy-castle-coloring** (gold leaf and vine borders on vellum): theirs is burnished metallic gold on light vellum; ours is flat mustard ink on dark ground, and the dominant ground colour is deep indigo, not parchment.
+- **toy-factory** (symmetrical Nordic lacquer frames): theirs is glossy black and red, strictly symmetrical, rosemaling strokes; ours is matte, asymmetrical interlaced growth, never mirrored.
+- **rainbow-memory-match** (engraved specimen cards in a mahogany cabinet, hand-tinted watercolour): theirs is fine engraved line on cream card in a wooden cabinet; ours are flat-colour block shapes on pattern grounds. The pressed plants in the Diary are bold flat prints, never engraved line-and-wash, and the Diary is a pattern-covered book, never a drawer or card.
+
+### 6.2 Palette (exact hexes, use only these inks)
+
+| Name | Hex | Use |
+|---|---|---|
+| Ink | `#0E1A30` | iron, deepest ground, keylines on pale shapes |
+| Indigo | `#1B2A4A` | main ground, night |
+| Indigo mid | `#2F4E7C` | tone-on-tone leaves on ground, dusk sky |
+| Indigo pale | `#7E97B8` | mist, glass washes, rain |
+| Madder | `#A63A2B` | flowers, Audrey's smock, birds, ribbon |
+| Madder dark | `#6E241D` | madder shadow lines, bird wing hatching |
+| Olive | `#6B7A3A` | leaves, Sorrel's shell, apron |
+| Olive light | `#8E9A55` | leaf hatching and veins |
+| Olive dark | `#3F4A24` | leaf shadows, deep foliage |
+| Old gold | `#C9A24A` | border dots, sun, pollen, buttons |
+| Pale gold | `#E0C97A` | sunlight bands, moon rim |
+| Cream | `#EFE3C6` | paper, moon, highlight, text on dark |
+| Rust | `#B5683A` | clay pots, soil edge, dawn horizon |
+| Sage | `#A9B58A` | glass wash, mist tint, ribbon ground |
+| Soil | `#4A3224` | soil (from `HAIR.darkBrown`) |
+| Skin | `#F2D0B1` | from `cast.js` |
+| Hair gold | `#E2BD5F` | Audrey's hair (from `cast.js`) |
+
+Per scene sky (stepped flat bands of 5 inks, no smooth gradient): dawn `#7E97B8 / #EFE3C6 / #E0C97A / #B5683A` with mist as cream at 40 percent; noon `#2F4E7C / #7E97B8 / #EFE3C6`; storm `#1B2A4A / #2F4E7C / #7E97B8` with rain streaks; gold afternoon `#7E97B8 / #E0C97A / #C9A24A / #B5683A`; dusk `#1B2A4A / #2F4E7C / #A63A2B at 40 percent / #C9A24A`; night `#0E1A30 / #1B2A4A` with cream moon.
+
+### 6.3 Fonts (exact packages, Latin subset only)
+
+- **Display**: `@fontsource/im-fell-english` 5.3.1. Files to copy: `im-fell-english-latin-400-normal.woff2` (59.9 kB) and `im-fell-english-latin-400-italic.woff2` (57.8 kB). Use for titles, chapter names, button words on the iron plaques (letter-spaced 0.02em), the diary italic. Not for long instructions (it is hard for an early reader at small sizes).
+- **Reading and labels**: `@fontsource/andika` 5.3.1: `andika-latin-400-normal.woff2` (19.2 kB) and `andika-latin-700-normal.woff2` (19.5 kB). Single-storey a and g for an early reader. Instruction text 24 to 28 px bold 700; labels 16 to 18 px bold.
+- Fetch with `npm pack @fontsource/im-fell-english@5.3.1 @fontsource/andika@5.3.1` in a temp folder, take the woff2 from `package/files/`, and the `LICENSE` in each package as `public/fonts/OFL-IM-Fell-English.txt` and `public/fonts/OFL-Andika.txt` (both tarballs ship their SIL OFL text). Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`; remove every Fredoka reference (`src/style.css`, `game.css`, `index.html`).
+- In `public/sw.js` REQUIRED replace the Fredoka line with the four paths `/fonts/im-fell-english-latin-400-normal.woff2`, `/fonts/im-fell-english-latin-400-italic.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`. A unit test reads `public/sw.js`, extracts REQUIRED, and checks every non-placeholder path exists in `public/` (and after the build, in `dist/`). `@font-face` uses `font-display: swap` and `unicode-range` is not needed.
+
+### 6.4 Rendering technique (concrete recipes; prototype: `docs/design-check/art-proto.html`)
+
+I built and looked at a prototype of this recipe (indigo ground, tone-on-tone acanthus, madder eight-petal flowers, a madder bird, wobble, misregistered keylines, paper grain; it reads as a block print). The prototype's leaves are plain; the build must deepen them as described in recipe 3. All art is SVG built by code, with the static layers rasterised once by the browser (they do not move), plus a few animated overlay layers.
+
+1. **Paper grain, baked once**: at boot draw a 256 x 256 canvas of cream noise (`#EFE3C6` speckled with 6 percent random 1 px dots at alpha 0.10 and 3 percent paler flecks) and set it as a repeated CSS background on a full-screen overlay `div.grain` with `mix-blend-mode: multiply; opacity: .55; pointer-events: none`. Draw also a 192 x 192 "ink dropout" tile (paper-coloured specks at alpha 0.22, 2 to 3 px) on a second overlay with `mix-blend-mode: screen; opacity: .35`. Never animate either. (Cheaper than a live feTurbulence filter on an iPad.)
+2. **Hand-cut wobble**: one SVG `<filter id="wobble">` = `feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"` into `feDisplacementMap scale="3.4"`. Apply it only to **static** groups (the backgrounds, frames, plants at rest). Moving things (beams, water dashes, visitors, dragged pieces) have no filter. Reuse one filter definition for the whole document.
+3. **Motif recipe: fill + offset keyline + hatch**. Every motif is drawn as three paths: a flat fill, a hatch layer (2 px strokes in the lighter ink of the same family: veins on leaves, feather lines on birds), and a keyline: the same outline stroked 2.4 px in Ink (on light shapes) or Indigo pale (on dark shapes) and **translated (1.4, 0.9) px off the fill** (print misregistration). Acanthus leaf generator: a spine of 5 segments; at each of 5 stations draw a lobe whose half-width is `W * sin(pi * (0.12 + 0.8 t))^0.8 * (1 - 0.25 t)` with `W = 0.30 * length`; each lobe ends in a pointed tip that curls 6 px forward (a quadratic Bezier with its control 5 percent of length outward); the outline alternates upper and lower lobes; veins run from the spine to each lobe tip. Make lobes deeper than the prototype (W 0.36, tip curl 0.08 length) and add a second, smaller leaf growing off the first at the third lobe. Flowers: 8 oval petals (rx 0.42 r, ry 0.20 r) at 0.62 r, an old-gold centre of 0.28 r, a madder-dark ring of dots. Birds: a body spline from the prototype (thrush), wing as a leaf-shaped path in old gold with three feather hatch arcs, an eye dot in cream.
+4. **Interlace** (what makes it read as Morris): leaves and stems **weave**: where a stem crosses a leaf, redraw the stem segment on top with a cream gap of 3 px either side (a `stroke: ground colour, 9px` underlay, then the stem). Draw each repeat tile with 3 stems on S-curves, two leaf sizes, one flower per stem end, one bird per two tiles. Background repeats use a **half-drop** layout (offset 50 percent every second column), tone-on-tone (indigo mid on indigo, olive dark on olive) so foreground figures stay clear.
+5. **Layers in every scene (back to front)**: (a) sky bands seen through the glass, (b) distant garden or moon or rain curtain (flat silhouettes of Ink at 12 percent over the sky), (c) the iron-and-glass frame (ink 34 px arch strokes with a 2 px cream edge line on the lit side, quatrefoil tracery in the arches, glazing bars every 120 px with pale-sage glass panes each carrying two white reflection stripes), (d) the middle ground: benches, plants, the Bed, (e) the foreground: pots, tiles (encaustic tile floor in a 4-ink diaper pattern), Audrey and Sorrel, (f) overlay: grain tiles, light shafts, motes.
+6. **Light** is flat bands, never gradient or glow: a sunbeam is a skewed parallelogram of pale gold `#E0C97A` at 35 percent opacity with a second narrower band at 55 percent; it casts a **flat patch** of the same colour on the floor/bench. Dust motes: 12 cream dots (3 px) drifting up at 6 px per second, per scene. Moonlight: cream moon disc with a flat pale ring and indigo-pale bands in the glass. Dawn mist: three horizontal cream bands at 25 percent opacity drifting 4 px per second left or right (CSS `transform: translateX`). Rain: 60 short diagonal strokes in indigo pale at 45 percent, falling at 420 px per second on the glass layer only (looped by CSS translate, `will-change: transform`).
+7. **Glass**: a pane is a rectangle filled `#A9B58A` at 18 percent over the scene behind, with two white stripes (6 px and 2 px wide, 25 percent) at 20 degrees; condensation on sleeping bays adds 8 cream blobs (opacity 35 percent) that vanish when the bay wakes.
+8. **Characters**: built from flat paths with the keyline offset. Hands have four fingers and a thumb as rounded mitten shapes; faces are two dot eyes, a small curved mouth, two madder-pink cheek ovals at 30 percent. Audrey is drawn at 3 heads tall with a big head. Shadows are flat Ink at 18 percent ellipses.
+
+### 6.5 Composition: every scene in landscape (1024 x 768) and portrait (768 x 1024)
+
+All layouts use fractions of the viewport (W, H) after safe-area insets, and a shared `layout(w, h, insets)` function whose output is unit-tested at the eight viewports in `IPAD_VIEWS`, plus 1366x1024, 744x1133 and 390x844. Minimum target size 64 px (84 for main actions) after scaling; at 390 wide the board cells may drop to 54 px with 10 px added hit slop. Nothing scrolls. Characters never overlap text. Buttons never touch: gaps at least 12 px.
+
+**Common frame** for puzzle scenes (landscape): top bar y 0 to 0.10H: Home (72, x 12), Diary (72), Voice (72), Sound (72), all on iron plaques with cream word labels 16 px bold; a ribbon (instruction line) x 0.30W to 0.80W, y 0.02H to 0.095H. Board: x 0.30W, y 0.115H, w 0.66W, h 0.62H, framed by the iron arch (the frame is part of the board art, not a card on a plain background; the ground behind it is the scene). Tray: x 0.30W, y 0.76H, w 0.50W, h 0.20H, as a shallow wooden tray printed with a vine border. Controls on the right of the tray: Back (72), Hint (84), **Turn the day** (96, bottom right corner). Audrey: x 0.01W, y 0.50H, h 0.42H (320 px at 768), feet at y 0.95H; Sorrel at her feet x 0.20W. The ground and wall behind Audrey are the same scene: the potting bench in front of the glass.
+
+**Common frame** (portrait): top bar as above (Home, Diary, Voice, Sound across the top), ribbon y 0.10H to 0.165H across the full width. Board: x 0.04W, y 0.18H, w 0.92W, h 0.46H. Tray: y 0.66H, h 0.12H. Controls: Back, Hint, Turn the day in a row at y 0.80H (the key right-most). Audrey: bottom-left y 0.74H to 0.99H (about 0.26H = 266 px at 1024), Sorrel to her right. Everything is inside the glass wall of the chapter's bay so the lower third is a floor with tiles.
+
+**Scenes** (each landscape L / portrait P):
+
+1. **Title.** L: the whole conservatory façade full-bleed at dawn, ogee arch doors at centre with the title lettered into an iron-and-gold sign hanging above the doors (IM Fell English 400, 96 px, cream on indigo plaque with gold dotted border) in two lines "Juniper's / Greenhouse"; Audrey stands at the doors, 0.36H tall, with Sorrel beside, key in hand; a thrush on the sign; bramble leaf border across the corners. Buttons are painted door-panels: **Begin** (or **Continue** primary 100 x 100, with a small caption of where she was e.g. "Rain Court, page 8", plus **New game**) on the lawn at the bottom centre, 12 px gap; Grown-ups (72, tiny key icon + word) bottom-left; Free play (an ink pot icon + word) bottom right. P: the façade centred, taller sky above with the sign; Audrey 0.30H at the bottom-left of the lawn, buttons stacked on the path. No full-width text box on the art; the title is in the sign; button labels are inside plaques at least 140 px wide.
+2. **New game confirm**: a tray-sized picture card showing the garden and a closed diary, spoken `UI.newAsk`; buttons with pictures (a closed gate = keep, a seed packet = start again) both 100 px.
+3. **Opening** (6 panels): each a full-bleed illustrated scene with the line on a ribbon at the bottom: (1) the parcel on a doorstep in the morning, green string, (2) key and diary on a table, (3) the letter held up, (4) Audrey's hand on the iron door, (5) the door opening onto green dark, (6) Sorrel's face at the door. Tap anywhere to advance; **Skip** (84 px, top right) always visible.
+4. **Prologue p00** (Potting Bay at dawn): common frame, board is a single clay pot in cross-section on a bench plus tray (seed, scoop, can). Sorrel points at each target.
+5. **Chapter cards**: full-bleed illustrations with the chapter name in a banner lettered into the art (a hanging brass-and-iron plaque; the chapter's place name is stitched into a pennant). 5 variants (below).
+6. **Potting Bay (Ch1, dawn mist, dew)**: wall of a pale sage-and-cream pattern, a tall arched glass with mist bands and a dawn sky of 4 flat bands; benches with clay pots; mist drifts left to right slowly. Light: low gold bands from the east.
+7. **Sun Room (Ch2, noon)**: tall palms and a ridge with a wren; hard sun shafts through the glass roof; tile floor with sun patches; heat shimmer is a very slow 2 px horizontal wobble on the sky band only.
+8. **Rain Court (Ch3, storm)**: grey-blue light, rain strokes on the glass, a stone rill and brass gutters on the wall, the barrel at the left, ferns; puddles with flat ripple rings (rings expand every 3 s).
+9. **Bee Terrace (Ch4, gold afternoon then dusk)**: open terrace under glass, beds of foxglove, daisy, buddleia, honeysuckle on the pillar; low gold light; at p12 the scene gets a lamplit dusk: sky bands shift to dusk (cross-fade 2 s), a lantern (cream disc on a hook) lit.
+10. **Moon Hall (Ch5, night)**: dome roof with a cream moon disc in the glass, indigo night, pale flowers, Bramble on the path, a barn owl silhouette in the dome ridge (ambient, once a minute). Dawn at the ending: sky bands change to the dawn set and the glass floods with pale gold bands.
+11. **Rest scene / Visit** (see 5.1): L: the conservatory panorama at the chapter's hour; the chosen bay is awake and the camera sits on it (centred), neighbours at the edges; Audrey 0.38H tall at front-left, Sorrel front-right. Buttons are three door plaques along the bottom, each 120 x 96 with a picture and a word (**Stay and look**: an eye over a leaf; **Next chapter**: an arrow through a door; **Free play**: an ink pot), spaced 24 px. P: the panorama becomes a vertical stack: sky and dome top, bay in the middle, Audrey and Sorrel lower, buttons in a row at the bottom.
+12. **Diary**: L: an open book fills the screen on a dark-indigo desk with pattern; left page the pressed plant on a patterned ground, right page the margin text on cream (IM Fell italic 30 px); page arrows (84 px) at the book's lower corners; a **speaker** at the page foot. P: one page at a time (swipe or arrows), the book standing upright. A ribbon marker shows the current page.
+13. **Pattern Table**: L: a long table seen from above with the cloth taking the central 0.60W x 0.70H square (centered on 0.45W), the blocks in a rack on the left edge (five blocks, each 84 px), ink pots and cloth colours on the right (4 + 4 swatches, 72 px each), controls along the bottom: Back, Keep it, The pattern wall. P: cloth on top (0.92W square), blocks in a row beneath, inks and cloths beneath that.
+14. **Pattern Wall**: a wall of hung wallpaper strips on rods (L: 4 x 3 grid of prints; P: 3 x 4), each 120+ px; tap one to hang it or lift it off.
+15. **Ending**: L/P: dawn conservatory, Juniper at the door, the gate scene with neighbours standing on the lawn at 0.28H tall, seed packets in a tray; end card as a framed page (the book's last page, lettered).
+16. **Grown-ups note**: a plain printed page (cream ground, Andika 20 px text, 4 paragraphs from `GROWNUPS`) on the Diary desk; opened by the Grown-ups plaque on the title (long-press 600 ms or tap).
+
+### 6.6 Characters with states (motion in 6.8)
+
+- **Audrey**: 3 heads tall. States: `idle` (slow breathing: a 1 percent vertical scale every 3.2 s; ponytail sways 2 degrees), `glad` (arms up, ponytail swings, 800 ms), `thinking` (hand on chin, head tilted 8 degrees), `reach` (right arm extends toward the tray), `carry` (holding a pot at her middle), `pour` (can tilted 35 degrees, used in p00 and the diary), `kneel` (tying the stake), `wave` (finale). Facing right toward the board in play; faces front on the title.
+- **Sorrel**: see 2.1.
+- **Juniper**: `idle`, `glad`. **Neighbours**: `idle` and `glad`.
+- **Visitors**: each has `rest` (wings folded or still), `fly` (a gentle figure-eight with a 3 px bob), `feed` (tongue extends in a thin line the length of its tongue in mm times 2 px), `short` (tongue stretched, stops short, shrugs).
+- **Plants** (all on the Bed): `seed` (pea-sized), `sprout`, `young`, `grown`, `bloom`; postures `happy`, `pale` (leaves cream-mix and elongated 15 percent leaning toward a light), `scorched` (brown tips), `droop` (stem bent 25 degrees, leaves down), `soggy` (a puddle ellipse at the pot, yellowing edge). Posture changes are a 400 ms morph by crossfading two pre-built SVG groups.
+
+### 6.7 Buttons, frames, plaques
+
+- **Plaque** (all buttons): a flat shape cut from iron (Ink `#0E1A30`) with a keyline offset in Indigo pale, a cream or gold dotted inner border (2 px dots every 8 px), square-ish with a 14 px ogee top (like a gothic panel), no rounded cream rectangles. Icon centred 40 px, label beneath in Andika 700 16 px cream. Pressed state: moves 3 px down-right and the keyline offset shrinks to 0 for 100 ms. Disabled: 40 percent opacity.
+- **Brass key** (Turn the day): a 96 px key-shaped plaque, madder bow, gold stem; pulsing (scale 1 to 1.06, 1.6 s) only when the puzzle is complete.
+- **Iron arch frame** around every board: 34 px iron with a 2 px cream edge line, gold dotted inner line, a small quatrefoil on each of the four corners and a Morris leaf spray top-centre.
+- **Ribbon** for text: a cream banner with swallow-tail ends, Andika 700 26 px indigo text, olive border; text never overlaps art because the ribbon has its own ground.
+- **Tray**: wood-brown-less: a printed tray in madder-dark with a gold vine line; pieces sit in recessed slots drawn as ink-shadow rectangles.
+- **Pieces** (all 84 px, flat block prints with keylines): mirror (brass-gold framed oval disc on a stand with a diagonal cream glint, rotatable), blind (a rolled indigo-mid cloth with a madder cord), muslin (a pale cream cloth with a lace edge), straight gutter (olive-dark channel with indigo water dashes), elbow, tee, cross; plant pots (rust clay with a gold rim band) and plant block-prints; visitor tokens (round indigo medallions with the creature in flat colour); seed packets (cream envelopes with a printed plant and a madder seal).
+
+### 6.8 Motion list (slow, physical; 60 fps; no filters on moving things)
+
+- Piece lift 120 ms ease-out; snap 140 ms with 3 percent overshoot; glide home 180 ms.
+- Beam draw 250 ms (clip-path width reveal along the path); water dashes move 24 px per second (CSS `stroke-dashoffset` animation); tee split ripples 300 ms.
+- Turn the day: key rotates 90 degrees (300 ms), dial hand moves one notch (600 ms), light bands slide 40 px (1000 ms), plants morph (600 ms, staggered 120 ms), bloom opens (800 ms). Total 1.6 s.
+- Idle: Audrey breathing 3.2 s; Sorrel head sway 6 s and blink every 5 s; ponytail 2 degrees at 4 s; plants sway 1.5 degrees at 5 s with phase offsets; motes 6 px per second; mist drift 4 px per second; rain 420 px per second; wren hops every 8 to 14 s (random); bees circle the Terrace flowers on a 9 s loop.
+- Page mending: the torn stub slides, the pressed plant lowers with a 1 s ease and a soft thud, paper corners fold on (500 ms each, staggered 150 ms).
+- **Transitions**: scene to scene is a horizontal wipe of a Morris leaf-print curtain (the curtain tile, 500 ms in, 500 ms out) so the loading of the next scene hides behind it; chapter change is a fade through Ink (400 ms) with the chapter bell.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): no wipes (300 ms cross-fade), no drift, no rain loop (a static rain layer), no breathing, no morph (instant swap), day turn is a 300 ms fade. Beams and water draw instantly. All timers that move art pause when `document.hidden` (visibilitychange) and resume on return.
+
+### 6.9 Icon, favicon, hub tile
+
+- **Source**: `public/icon-source.svg` (512 x 512): Indigo ground `#1B2A4A` with a half-drop tone-on-tone leaf repeat in `#2F4E7C`; a gold dotted ogee arch (iron in Ink, 28 px) enclosing an olive acanthus leaf pair rising from a rust pot; one madder eight-petal flower with a gold centre at the apex; a thrush perched on the arch in madder and gold. No text. Maskable version: the same, with the artwork scaled 78 percent inside a 512 ground so the safe zone (80 percent) holds.
+- `public/favicon.svg`: the same arch and flower on indigo, simplified to four shapes (arch, leaf, flower, ground), no details under 6 px at 64 px.
+- `scripts/make-icons.mjs`: currently draws the old beige style by hand-rastering (PAPER, BIRCH, OAK colours); rewrite it to render `icon-source.svg` to `public/icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` and `public/apple-touch-icon.png` (180). Use `sharp` if it is resolvable (`import('sharp')` or the path in `$SHARP_PATH`), else keep the committed PNGs and print a notice. Commit the generated PNGs. Delete all references to the old colours.
+- `manifest.webmanifest`: `name` "Juniper's Greenhouse", `short_name` "Greenhouse", `description` "A story of seeds, light and patience. A game for curious children.", `background_color` `#1B2A4A`, `theme_color` `#0E1A30`. `index.html`: `<meta name="theme-color" content="#0E1A30">`, `html, body { background: #0E1A30 }`, description as above.
+- `src/games/juniper-greenhouse/meta.js`: `name: 'Greenhouse'` (the hub label), `tone: 'indigo'` (add if the hub knows the tone; else leave `sage`), and the 160 x 150 `icon`: the same arch, leaf and flower art redrawn as an inline SVG on an indigo tile, with the keyline offset, ids prefixed `gh-` (must not collide with other tiles' ids), no filters.
+- README updated to describe the new game, the checks (`npm test`, `node docs/design-check/verify.mjs`) and the licence for the fonts.

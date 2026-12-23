@@ -60,7 +60,7 @@ export const SKIES = {
   dusk: [P.indigo, P.indigo2, '#6B3A4E', P.gold],
   night: [P.ink, P.indigo, P.indigo],
 };
-const WEIGHTS = { dawn: [0.42, 0.2, 0.2, 0.18], noon: [0.45, 0.3, 0.25], storm: [0.4, 0.35, 0.25], gold: [0.38, 0.26, 0.2, 0.16], dusk: [0.3, 0.28, 0.24, 0.18], night: [0.6, 0.4, 0] };
+const WEIGHTS = { dawn: [0.4, 0.22, 0.24, 0.14], noon: [0.45, 0.3, 0.25], storm: [0.4, 0.35, 0.25], gold: [0.38, 0.26, 0.24, 0.12], dusk: [0.3, 0.28, 0.24, 0.18], night: [0.6, 0.4, 0] };
 export function skyBands(name, x, y, w, h) {
   const c = SKIES[name] || SKIES.noon; const wt = WEIGHTS[name] || c.map(() => 1 / c.length);
   const out = []; let at = 0;

@@ -24,6 +24,8 @@ function bay(x, y, w, h, theme, sky, i, rnd) {
   const id = `bayclip${i}`;
   const garden = `<path d="M ${x} ${y + h * 0.78} C ${x + w * 0.2} ${y + h * 0.66} ${x + w * 0.5} ${y + h * 0.8} ${x + w} ${y + h * 0.7} V ${y + h} H ${x} Z" fill="${K}" opacity=".16"/>`
     + `<path d="M ${x} ${y + h * 0.86} C ${x + w * 0.3} ${y + h * 0.78} ${x + w * 0.6} ${y + h * 0.9} ${x + w} ${y + h * 0.82} V ${y + h} H ${x} Z" fill="${K}" opacity=".12"/>`
+    + (sky === 'dawn' || sky === 'gold' || sky === 'noon' ? `<circle cx="${f(x + w * (sky === 'noon' ? 0.7 : 0.25))}" cy="${f(y + h * (sky === 'noon' ? 0.22 : 0.58))}" r="${f(Math.min(w * 0.17, 34))}" fill="${P.goldPale}" stroke="${P.gold}" stroke-width="3"/>` : '')
+    + (sky === 'night' ? `<circle cx="${f(x + w * 0.68)}" cy="${f(y + h * 0.3)}" r="${f(Math.min(w * 0.14, 28))}" fill="${P.cream}"/>` : '')
     + [0.2, 0.55, 0.8].map((t) => `<ellipse cx="${f(x + w * t)}" cy="${f(y + h * (0.7 + rnd() * 0.05))}" rx="${f(w * 0.12)}" ry="${f(h * 0.07)}" fill="${K}" opacity=".13"/>`).join('');
   const bars = `<path d="M ${x + w / 2} ${y} V ${y + h}" stroke="${P.iron}" stroke-width="7"/><path d="M ${x + 3} ${bodyY} H ${x + w - 3} M ${x + 3} ${bodyY + hh * 0.5} H ${x + w - 3}" stroke="${P.iron}" stroke-width="6"/>`
     + `<path d="M ${x + w * 0.08} ${bodyY} C ${x + w * 0.12} ${y + archH * 0.5} ${x + w * 0.36} ${y + archH * 0.4} ${x + w / 2} ${y + 6} C ${x + w * 0.64} ${y + archH * 0.4} ${x + w * 0.88} ${y + archH * 0.5} ${x + w * 0.92} ${bodyY}" fill="none" stroke="${P.iron}" stroke-width="5"/>`

@@ -27,14 +27,15 @@ export function mount(ctx) {
   if (started) small.push({ id: 'newGame', label: UI.newGame, ic: 'leaf', act: () => ctx.go('confirm', {}) });
   small.push({ id: 'freePlay', label: UI.freePlay, ic: 'ink', act: () => ctx.go('pattern', {}) });
   const main = { id: started ? 'continue' : 'begin', label: started ? UI.cont : UI.begin, sub: started ? whereLine(S) : null, ic: 'door', primary: true, act: () => (started ? doContinue() : doBegin()) };
-  const gap = 12; const maxW = lay.safe.x1 - lay.safe.x0;
+  const comp = lay.compact; const gap = comp ? 8 : 12; const maxW = lay.safe.x1 - lay.safe.x0;
   const placed = []; let y = lay.safe.y1 - 14; // the row stands a little off the frame, on a calm strip of tile
-  const rowTotal = (started ? 252 : 168) + 128 * small.length + gap * small.length;
+  const tight = comp && w < 760; const smW = comp ? (tight ? 96 : 112) : 128; const mainW = started ? (tight ? 208 : 252) : 168; const smH = comp ? 56 : 84;
+  const rowTotal = mainW + smW * small.length + gap * small.length;
   if (rowTotal <= maxW) {
     // one row: small, main, small (the main one in the middle), wrapping to two rows when the screen is narrow
     const order = [...small.slice(0, Math.ceil(small.length / 2)), main, ...small.slice(Math.ceil(small.length / 2))];
-    const mw = started ? 252 : 168; const mh = started ? 118 : 108;
-    const row = order.map((it) => ({ it, w: it.primary ? mw : 128, h: it.primary ? mh : 84 }));
+    const mw = mainW; const mh = comp ? (started ? 76 : 64) : started ? 118 : 108;
+    const row = order.map((it) => ({ it, w: it.primary ? mw : smW, h: it.primary ? mh : smH }));
     const tot = row.reduce((a2, r) => a2 + r.w, 0) + gap * (row.length - 1);
     let x = (w - tot) / 2; const top = y - mh;
     for (const r of row) { placed.push({ it: r.it, rect: { x: Math.round(x), y: Math.round(top + (mh - r.h)), w: r.w, h: r.h } }); x += r.w + gap; }
@@ -52,7 +53,7 @@ export function mount(ctx) {
     }
   }
   const rowTop = y + gap;
-  const scene = titleScene(w, h, { print: S.hung >= 0 ? S.prints[S.hung] : null, band: Math.round(h - rowTop + 16) });
+  const scene = titleScene(w, h, { print: S.hung >= 0 ? S.prints[S.hung] : null, band: Math.round(h - rowTop + 16), compact: comp, rowTop });
   el.insertAdjacentHTML('afterbegin', scene.svg);
   void items;
   for (const { it, rect } of placed) {

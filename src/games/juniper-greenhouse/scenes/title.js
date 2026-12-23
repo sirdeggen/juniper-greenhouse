@@ -61,7 +61,7 @@ ${[[x + 14, y + 14], [x + w - 14, y + 14], [x + 14, y + h - 14], [x + w - 14, y 
 <text x="${f(cx)}" y="${f(y + h * 0.84)}" text-anchor="middle" font-family="IM Fell English, Georgia, serif" font-size="${f(fs)}" fill="${P.cream}">${line2}</text></g>`;
 }
 
-export function titleScene(w, h, { print = null, band = 0 } = {}) {
+export function titleScene(w, h, { print = null, band = 0, compact = false, rowTop = 0 } = {}) {
   const landscape = w > h; const narrow = !landscape; const rnd = rng(5); // any portrait screen: the house sits higher and the buttons take the lawn
   const cx = w / 2;
   const baseY = landscape ? h * 0.82 : narrow ? h * 0.5 : h * 0.76;
@@ -71,8 +71,10 @@ export function titleScene(w, h, { print = null, band = 0 } = {}) {
   const domeH = landscape ? h * 0.62 : narrow ? h * 0.26 : h * 0.34;
   const domeY = baseY - domeH - (landscape ? h * 0.03 : h * 0.05);
   const sy = landscape ? 14 : h * 0.05;
-  const sw = landscape ? Math.min(430, w * 0.42) : narrow ? Math.min(w * 0.94, 640) : Math.min(560, w * 0.82); const sh = landscape ? 214 : narrow ? 142 : 216;
-  const signY = landscape ? h * 0.27 : narrow ? h * 0.115 : h * 0.2;
+  const sw = landscape ? Math.min(430, w * 0.42) : narrow ? Math.min(w * 0.94, 640) : Math.min(560, w * 0.82);
+  // a phone on its side is short: the sign hangs high and only as tall as the room above the buttons allows, so the name is never under them
+  const signY = compact ? h * 0.1 : landscape ? h * 0.27 : narrow ? h * 0.115 : h * 0.2;
+  const sh = compact ? Math.min(214, rowTop - signY - 12) : landscape ? 214 : narrow ? 142 : 216;
 
   const sunX = landscape ? w * 0.14 : w * 0.16; const sunY = landscape ? h * 0.24 : h * 0.4;
   const sky = `${skyBands('dawn', 0, 0, w, baseY)}

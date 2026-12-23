@@ -114,3 +114,27 @@ export function diaryLayout(lay) {
   const bx = Math.round((w - bookW) / 2); const arrowY = by + bookH + 14;
   return { book: r(bx, by, bookW, bookH), bk: r(lay.home.x + 84, lay.home.y, 180, 72), prev: r(bx, arrowY, 96, 96), next: r(bx + bookW - 96, arrowY, 96, 96), count: r(w / 2 - 60, arrowY + 30, 120, 30), page: null, pageInBar: false };
 }
+
+/**
+ * Hit areas for the things that stand in a picture (the plants of a bay). Each hit is at least `min` wide and high, hits never
+ * overlap and every hit stays inside `bounds`. A hit stays as near as it can to the thing it belongs to: the things keep their
+ * order from left to right, and when one row cannot hold them all they share two or three rows in turn (the picture gives
+ * the room). items = [{ x, y, w, h }] boxes of the things in the picture; returns one rectangle each, in the same order.
+ */
+export function packHits(items, bounds, min = 60) {
+  const n = items.length; if (!n) return [];
+  const maxRows = Math.max(1, Math.floor(bounds.h / min)); let rows = 1;
+  while (rows < maxRows && Math.ceil(n / rows) * min > bounds.w) rows += 1;
+  const order = items.map((it, i) => ({ i, cx: it.x + it.w / 2, cy: it.y + it.h / 2 })).sort((a, b) => a.cx - b.cx);
+  const band = Math.floor(bounds.h / rows); const hh = Math.min(band, Math.max(min, 96));
+  const out = new Array(n);
+  for (let k = 0; k < rows; k++) {
+    const row = order.filter((_, q) => q % rows === k); if (!row.length) continue;
+    const xs = row.map((p) => Math.round(p.cx - min / 2));
+    for (let q = 0; q < xs.length; q++) xs[q] = Math.max(xs[q], q ? xs[q - 1] + min : bounds.x); // from the left, never overlapping
+    for (let q = xs.length - 1; q >= 0; q--) xs[q] = Math.min(xs[q], q < xs.length - 1 ? xs[q + 1] - min : bounds.x + bounds.w - min); // from the right, never leaving
+    const y = Math.round(bounds.y + k * band + (band - hh) / 2);
+    row.forEach((p, q) => { out[p.i] = r(Math.max(bounds.x, xs[q]), y, min, hh); });
+  }
+  return out;
+}

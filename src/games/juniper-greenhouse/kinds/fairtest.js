@@ -127,7 +127,7 @@ export function fairtest(kc) {
       });
     }
     if (!narrow || true) {
-      const wk = plaque({ id: 'week', label: narrow || cmp ? 'A week passes' : UI.week.replace('A week ', 'A week\n'), aria: UI.week, ic: 'play', rect: weekRect, cls: narrow || cmp ? 'wide' : 'big wide' }); wk.dataset.r = 'week'; wk.style.zIndex = '40';
+      const wk = plaque({ id: 'week', label: cn ? 'A week' : narrow || cmp ? 'A week passes' : UI.week.replace('A week ', 'A week\n'), aria: UI.week, ic: 'play', rect: weekRect, cls: narrow || cmp ? 'wide' : 'big wide' }); wk.dataset.r = 'week'; wk.style.zIndex = '40';
       onPress(wk, week); layer().appendChild(wk);
     }
     kc.renderTray([]);

@@ -142,14 +142,15 @@ function compactLayout(out, S, slots, aside = false) {
   out.home = r(x0, y0, P, P); out.diary = r(x1 - P, y0, P, P); out.sound = r(x1 - 2 * P - G, y0, P, P); out.voice = r(x1 - 3 * P - 2 * G, y0, P, P);
   const rx0 = x0 + P + G; const RH = asideD ? 58 : ribbonHeight(w); const top = y0 + RH + G;
   if (asideD) { out.sound = r(x1 - P, y0, P, P); out.voice = r(x1 - 2 * P - G, y0, P, P); out.diary = r(x1 - P, top, P, P); out.ribbon = r(rx0, y0, out.voice.x - G - rx0, RH); } else out.ribbon = r(rx0, y0, x1 - 3 * P - 2 * G - G - rx0, RH);
-  const KEYC = 76; const HINTC = 64;
+  const KEYC = w < 800 ? 70 : 76; const HINTC = w < 800 ? 64 : 64;
   out.key = r(x1 - KEYC, y1 - KEYC, KEYC, KEYC); out.hint = r(x1 - HINTC, out.key.y - G - HINTC, HINTC, HINTC); out.back = r(x1 - P, out.hint.y - G - P, P, P);
   const colX1 = x1 - KEYC - G; // the right column
   // the tray: a column (or two) on the left, slots of 64 or 60 px
   let trayW = 0; let tray = null; let slot = 0; let perCol = 0; let cols = 0; const gapT = 6;
   if (slots > 0) {
     const room = y1 - top;
-    for (const sz of [64, 60]) { slot = sz; perCol = Math.max(1, Math.floor((room - gapT) / (sz + gapT))); if (Math.ceil(slots / perCol) <= 2) break; }
+    // two columns of 56 px when the window is narrow and one column does not hold them all (the board needs the width); else the largest that fits
+    for (const sz of [64, 60, 56]) { slot = sz; perCol = Math.max(1, Math.floor((room - gapT) / (sz + gapT))); if (Math.ceil(slots / perCol) <= 1 || (w >= 800 && Math.ceil(slots / perCol) <= 2)) break; }
     perCol = Math.min(perCol, Math.ceil(slots / Math.ceil(slots / perCol))); cols = Math.ceil(slots / perCol);
     trayW = cols * (slot + gapT) + gapT; const th = perCol * (slot + gapT) + gapT;
     tray = r(x0, top, trayW, th);

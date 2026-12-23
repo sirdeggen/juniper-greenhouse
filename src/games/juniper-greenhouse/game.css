@@ -102,8 +102,8 @@
 .gh .mend-art { flex: none; } .gh .mend-art svg { width: 100%; height: 100%; }
 .gh .mend-text { flex: 1; text-align: left; min-width: 0; }
 .gh .mend-num { font: 400 calc(22px * var(--k, 1))/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
-.gh .mend-line { margin: 0 0 18px; font: italic 400 30px/1.2 var(--display); text-wrap: balance; }
-.gh .mend-mended { display: inline-block; font: 700 19px/1 var(--text); color: var(--cream); background: var(--olive); border: 3px solid var(--ink); padding: 8px 14px; letter-spacing: .02em; transform: rotate(-3deg); box-shadow: 2px 3px 0 rgba(10, 18, 34, .4); }
+.gh .mend-line { margin: 0 0 18px; font: italic 400 calc(30px * var(--k, 1))/1.2 var(--display); text-wrap: balance; }
+.gh .mend-mended { display: inline-block; font: 700 calc(19px * var(--k, 1))/1 var(--text); color: var(--cream); background: var(--olive); border: 3px solid var(--ink); padding: 8px 14px; letter-spacing: .02em; transform: rotate(-3deg); box-shadow: 2px 3px 0 rgba(10, 18, 34, .4); }
 .gh .mend .plaque { transition: opacity 500ms; }
 @keyframes gh-stub { from { translate: 30px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 .gh .binner { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

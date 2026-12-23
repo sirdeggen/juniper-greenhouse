@@ -126,7 +126,7 @@ export const PUZZLE_LINES = {
     place: { hoverfly: 'Hoverfly: three millimetres. Only shallow flowers.', bee: 'Bumblebee: nine millimetres.', butterfly: 'Butterfly: fifteen millimetres.', moth: 'Hawk-moth: about thirty millimetres.' },
     solved: 'Every visitor has a flower.', diary: 'Flowers and visitors fit like a key and a lock.' },
   p11: { prompt: 'Fly the bee. Pollinate the flowers with seed marks.', h1: 'Pollen only helps a flower of the same kind.',
-    place: { carry: 'The bee carries pollen on its fuzzy legs.', hit: 'Pollen landed. A seed will grow here.', miss: 'Different kinds. That pollen cannot help.' }, solved: 'The daisies will make seed.', diary: 'A bee visits one kind of flower at a time. That is how pollen finds a partner.' },
+    place: { carry: 'The bee carries pollen on its fuzzy body.', hit: 'Pollen landed. A seed will grow here.', miss: 'Different kinds. That pollen cannot help.' }, solved: 'The daisies will make seed.', diary: 'A bee visits one kind of flower at a time. That is how pollen finds a partner.' },
   p12: { prompt: 'Day flowers open in the sun. Open them, then fly.', h1: 'Light the flowers you want to visit.',
     place: { open: 'It opens in the sun.' }, solved: 'Every marked flower will make seed.', diary: 'Daisies close in the shade, and so do many flowers.' },
   p13: { prompt: 'Send each seed where it can travel.', h1: 'Dandelion seeds float. Burrs hitch a ride.',
@@ -161,8 +161,8 @@ export const ENDING = [ // chapter five rest scene, dawn, and the seed-share mor
 export const END_CARD = ['The Keeper of the Greenhouse', 'Audrey'];
 export const GROWNUPS = {
   teaches: 'Plant parts and life cycle; light, water and soil; the sun moving across the day; how flowers and visitors fit; how seeds travel; and how to run a fair test.',
-  ask: 'Ask: which plant in the greenhouse needed the most patience, and what did we do while we waited?',
-  doAway: 'Try away from the screen: plant a bean in a clear jar with damp paper and measure it every day.',
+  ask: 'Which plant in the greenhouse needed the most patience, and what did we do while we waited?',
+  doAway: 'Plant a bean in a clear jar with damp paper, and measure it every day.',
   notes: 'Numbers for tongue and tube lengths are rounded and simplified for the game; real species vary. Nothing here ever times out, scores, or runs out. Close the game any time.',
   credit: 'Words and art made for this game. Fonts: IM Fell English and Andika (SIL Open Font License).',
 };

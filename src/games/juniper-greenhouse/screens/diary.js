@@ -17,7 +17,9 @@ export function mount(ctx, { page = null, back = null } = {}) {
   const doneIds = PUZZLE_IDS.filter((id) => S.done[id]);
   const next = PUZZLE_IDS.find((id) => !S.done[id]) || null;
   const pages = ['title', ...doneIds, ...(next ? [next] : ['last'])];
-  let i = page && pages.includes(page) ? pages.indexOf(page) : pages.length - 1;
+  // she opens it on the page she mended last (or the letter, before any), not on the closing page
+  const lastDone = doneIds.length ? doneIds[doneIds.length - 1] : 'title';
+  let i = page && pages.includes(page) ? pages.indexOf(page) : pages.indexOf(lastDone);
   el.insertAdjacentHTML('beforeend', `<svg class="room" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${defs()}<defs>${repeatDef('deskrep', 'wall', 200, 250)}</defs><rect width="${w}" height="${h}" fill="${P.indigo}"/><rect width="${w}" height="${h}" fill="url(#deskrep)" opacity=".7"/><rect width="${w}" height="${h}" fill="${P.ink}" opacity=".35"/></svg>`);
   const bookW = Math.min(w - 40, landscape ? 940 : 700); const bookH = Math.min(h - (landscape ? 210 : 330), landscape ? 520 : 760);
   const bx = Math.round((w - bookW) / 2); const by = Math.round(lay.home.y + lay.home.h + 20);
@@ -34,13 +36,13 @@ export function mount(ctx, { page = null, back = null } = {}) {
       if (old.length) right.innerHTML += `<div class="endpapers"><span>${UI.endpapers}</span>${old.map((k) => plant8(k)).join('')}</div>`;
     } else if (id === 'last') {
       left.innerHTML = `<div class="pressed" style="height:${ph}px">${pressedPanel('p15', half, ph, { corners: 4 })}</div>`;
-      right.innerHTML = `<p class="margin">${esc('A garden is made of care and time.')}</p><p class="card1">${esc(END_CARD[0])}</p><p class="card2">${esc(END_CARD[1])}</p>`;
+      right.innerHTML = `<p class="margin">${esc('A garden is made of care and time.')}</p><p class="card1">${esc(END_CARD[0])}</p><p class="card2">${esc(END_CARD[1])}</p><div class="sprig">${['hollyhock', 'foxglove', 'sunflower', 'lavender', 'daisy'].map((k) => plant8(k)).join('')}</div>`;
     } else if (S.done[id]) {
       const L = PUZZLE_LINES[id]; const n = PUZZLE_IDS.indexOf(id);
       left.innerHTML = `<div class="pressed" style="height:${ph}px">${pressedPanel(id, half, ph, { corners: 4 })}</div>`;
       let extra = '';
       if (id === 'p14' && S.sols.p14) extra = `<ul class="found">${['light', 'water', 'soil'].map((k) => `<li>${esc(UI[k])}: ${S.sols.p14.pins[k] ? esc(UI.pinMatters) : esc(UI.pinNot)}</li>`).join('')}</ul>`;
-      right.innerHTML = `<div class="num">${n === 0 ? 'The first page' : `Page ${n}`}</div><p class="margin" data-say="${esc(L.diary)}">${esc(L.diary)}</p>${extra}<p class="fact">${esc(FACTS[PRESSED[id]] || '')}</p>`;
+      right.innerHTML = `<div class="num">${n === 0 ? 'The first page' : `Page ${n}`}</div><p class="margin" data-say="${esc(L.diary)}">${esc(L.diary)}</p>${extra}<p class="fact">${esc(FACTS[PRESSED[id]] || '')}</p><div class="sprig">${plant8(PRESSED[id])}</div>`;
       right.insertAdjacentHTML('beforeend', '<div class="visitslot"></div>');
     } else {
       left.innerHTML = `<div class="stub" style="height:${ph}px"><div class="torn"></div></div>`;
@@ -66,7 +68,7 @@ export function mount(ctx, { page = null, back = null } = {}) {
   const nextB = plaque({ id: 'nextpage', label: 'Turn', ic: 'skip', rect: { x: bx + bookW - 96, y: arrowY, w: 96, h: 96 }, cls: 'big' }); nextB.dataset.r = 'nextpage';
   const dots = html('<div class="pagecount"></div>'); place(dots, { x: w / 2 - 60, y: arrowY + 30, w: 120, h: 30 });
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home';
-  const bk = plaque({ id: 'back', label: UI.backToBay.replace(' to the', ' to\nthe'), aria: UI.backToBay, ic: 'door', rect: { x: lay.home.x + 84, y: lay.home.y, w: 150, h: 72 }, cls: 'wide' }); bk.dataset.r = 'close';
+  const bk = plaque({ id: 'back', label: UI.backToBay.replace(' to the', ' to\nthe'), aria: UI.backToBay, ic: 'door', rect: { x: lay.home.x + 84, y: lay.home.y, w: 180, h: 72 }, cls: 'wide' }); bk.dataset.r = 'close';
   el.append(prev, nextB, dots, home, bk);
   onPress(prev, () => { if (i > 0) { i -= 1; ctx.cue('page'); paint(); } }, { repeat: true });
   onPress(nextB, () => { if (i < pages.length - 1) { i += 1; ctx.cue('page'); paint(); } }, { repeat: true });

@@ -26,6 +26,7 @@ export function printSvg(pr, size, { around = false, id = 'pr' } = {}) {
   const pad = around ? TILE * 0.18 : 0; const vb = TILE + 2 * pad;
   const tile = `<rect x="0" y="0" width="${TILE}" height="${TILE}" fill="${GROUND_COL[pr.g]}"/>${pr.m.map((m) => motifSvg(m, pr.g)).join('')}`;
   let inner = '';
+  if (around) inner += `<rect x="${-pad}" y="${-pad}" width="${vb}" height="${vb}" fill="${GROUND_COL[pr.g]}"/>`;
   if (around) { for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) inner += `<g transform="translate(${dx * TILE} ${dy * TILE})" opacity="${dx || dy ? 0.5 : 1}">${tile}</g>`; }
   else inner = tile;
   return `<svg viewBox="${-pad} ${-pad} ${vb} ${vb}" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="${id}c"><rect x="${-pad}" y="${-pad}" width="${vb}" height="${vb}"/></clipPath></defs><g clip-path="url(#${id}c)">${inner}</g>${around ? `<rect x="0" y="0" width="${TILE}" height="${TILE}" fill="none" stroke="${P.gold}" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/>` : ''}</svg>`;

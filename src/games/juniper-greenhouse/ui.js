@@ -14,7 +14,7 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 /** An iron plaque button: icon over a word. */
 export function plaque({ id, label, ic, rect, cls = '', pointed = true, aria = null, sub = null }) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = `plaque ${cls}`; b.dataset.id = id;
+  b.type = 'button'; b.className = `plaque ${cls}${String(label).includes('\n') ? ' two' : ''}`; // two lines of words: a smaller icon on a short plaque b.dataset.id = id;
   b.setAttribute('aria-label', aria || (sub ? `${label}. ${sub}` : label));
   const lines = String(label).split('\n').map((l) => esc(l)).join('<br>');
   b.innerHTML = `${plaqueBg(rect?.w || 72, rect?.h || 72, pointed)}${icon(ic)}<span class="pl-word">${lines}</span>${sub ? `<span class="pl-sub">${esc(sub)}</span>` : ''}`;

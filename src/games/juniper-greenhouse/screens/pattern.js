@@ -92,7 +92,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
   const home = plaque({ id: 'home', label: UI.home, ic: 'home', rect: lay.home }); home.dataset.r = 'home';
   const undoB = plaque({ id: 'back', label: UI.undo, ic: 'back', rect: PL.undo, cls: 'wide' }); undoB.dataset.r = 'back';
   const keep = plaque({ id: 'keep', label: PATTERN.tools.save, ic: 'save', rect: PL.keep, cls: 'wide' }); keep.dataset.r = 'keep';
-  const wall = plaque({ id: 'wall', label: lay.narrow ? 'Pattern\nwall' : 'The pattern\nwall', aria: PATTERN.tools.wall, ic: 'wall', rect: PL.wall, cls: 'wide' }); wall.dataset.r = 'wall';
+  const wall = plaque({ id: 'wall', label: lay.narrow ? 'Pattern\nwall' : lay.compact ? 'Pattern wall' : 'The pattern\nwall', aria: PATTERN.tools.wall, ic: 'wall', rect: PL.wall, cls: 'wide' }); wall.dataset.r = 'wall';
   const exit = plaque({ id: 'exit', label: UI.toTitle, ic: 'door', rect: PL.exit, cls: 'wide' }); exit.dataset.r = 'close';
   el.append(home, exit, undoB, keep, wall);
   onPress(home, () => ctx.home());

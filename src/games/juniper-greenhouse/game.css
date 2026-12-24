@@ -230,3 +230,4 @@
 .gh.compact .gu-page { display: block; columns: 2; column-gap: 28px; padding: 14px 22px; } .gh.compact .gu-page h2 { break-after: avoid; margin-bottom: 8px; } .gh.compact .gu-page p { break-inside: avoid; margin-bottom: 8px; } .gh.compact .gu-jar { display: none; }
 
 .gh.compact .book .pg.left { flex: 0.62; } .gh.compact .book .found { line-height: 1.3; margin-bottom: 4px; } .gh.compact .book .letter p { margin-bottom: 5px; }
+.gh.compact .plaque.two .ic, .gh.compact .plaque.big.two .ic { width: 22px; height: 22px; margin-bottom: 0; }

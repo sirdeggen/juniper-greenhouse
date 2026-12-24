@@ -29,7 +29,7 @@ export function mount(ctx) {
   const main = { id: started ? 'continue' : 'begin', label: started ? UI.cont : UI.begin, sub: started ? whereLine(S) : null, ic: 'door', primary: true, act: () => (started ? doContinue() : doBegin()) };
   const comp = lay.compact; const gap = comp ? 8 : 12; const maxW = lay.safe.x1 - lay.safe.x0;
   const placed = []; let y = lay.safe.y1 - 14; // the row stands a little off the frame, on a calm strip of tile
-  const tight = comp && w < 760; const smW = comp ? (tight ? 96 : 112) : 128; const mainW = started ? (tight ? 208 : 252) : 168; const smH = comp ? 56 : 84;
+  const tight = comp && w < 760; const smW = comp ? (tight ? 96 : 112) : 128; const mainW = started ? (tight ? 208 : 252) : 168; const smH = comp ? 64 : 84; // two-line labels need 64 px of plaque
   const rowTotal = mainW + smW * small.length + gap * small.length;
   if (rowTotal <= maxW) {
     // one row: small, main, small (the main one in the middle), wrapping to two rows when the screen is narrow

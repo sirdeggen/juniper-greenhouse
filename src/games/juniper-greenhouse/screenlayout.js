@@ -76,7 +76,7 @@ export function wallLayout(lay) {
   const out = { gap };
   if (compact) {
     const colW = 132; colX = x1 - colW; aw = colX - 12 - x0; ah = y1 - top;
-    out.close = r(colX, top, colW, C_PLAQUE); out.hang = r(colX, top + C_PLAQUE + C_GAP, colW, C_PLAQUE); out.edit = r(colX, top + 2 * (C_PLAQUE + C_GAP), colW, C_PLAQUE);
+    const ph = 64; out.close = r(colX, top, colW, ph); out.hang = r(colX, top + ph + C_GAP, colW, ph); out.edit = r(colX, top + 2 * (ph + C_GAP), colW, ph); // two-line words need 64 px of plaque
   } else {
     if (w / 2 - 190 >= x0 + 132 + 12) { out.close = r(x0, y1 - 96, 132, 96); out.hang = r(Math.round(w / 2 - 190), y1 - 96, 120, 96); out.edit = r(Math.round(w / 2 - 190 + 132), y1 - 96, 120, 96); } else {
       // a narrow window: the three plaques share the foot
@@ -105,9 +105,9 @@ export function wallLayout(lay) {
 export function diaryLayout(lay) {
   const { w, h, safe } = lay; const { x0, x1, y1 } = safe; const landscape = w > h;
   if (lay.compact) {
-    const G = C_GAP; const P = C_PLAQUE; const by = lay.home.y + P + G; const arrow = 64;
+    const G = C_GAP; const P = C_PLAQUE; const PH = 64; const by = lay.home.y + PH + G; const arrow = 64; // the page's plaque has two lines: 64 px
     const book = r(x0 + arrow + G, by, x1 - x0 - 2 * (arrow + G), y1 - by); const ay = book.y + (book.h - arrow) / 2;
-    return { book, bk: r(lay.home.x + P + G, lay.home.y, 180, P), prev: r(x0, ay, arrow, arrow), next: r(x1 - arrow, ay, arrow, arrow), count: r(Math.round(w / 2 + 40), lay.home.y + 12, 100, 30), page: r(x1 - 150, lay.home.y, 150, P), pageInBar: true };
+    return { book, bk: r(lay.home.x + P + G, lay.home.y, 180, PH), prev: r(x0, ay, arrow, arrow), next: r(x1 - arrow, ay, arrow, arrow), count: r(Math.round(w / 2 + 40), lay.home.y + 12, 100, 30), page: r(x1 - 150, lay.home.y, 150, PH), pageInBar: true };
   }
   const bookW = Math.min(w - 40, landscape ? 940 : 700); const by = Math.round(lay.home.y + lay.home.h + 20);
   const bookH = Math.min(w < 600 && !landscape ? y1 - by - 110 : h - (landscape ? 210 : 330), landscape ? 520 : 760); // an upright phone gives the book all the height it has

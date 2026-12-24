@@ -43,7 +43,7 @@ export function mount(ctx, { back = null, edit = null } = {}) {
       d.setAttribute('role', 'button'); d.setAttribute('aria-label', `${BLOCKS[m[0]]} motif`); layer.appendChild(d);
     });
     if (sel >= 0 && pr.m[sel]) {
-      const m = pr.m[sel]; const T = PL.tool; const step = T + PL.toolGap; const tabY = Math.max(cloth.y + 4, oy + m[2] * scale - T - 48);
+      const m = pr.m[sel]; const T = PL.tool; const step = T + PL.toolGap; const tabY = Math.max(cloth.y + 4, oy + m[2] * scale - T - 56);
       const tab = html('<div class="motif-tab"></div>'); place(tab, { x: Math.min(cloth.x + cloth.w - 3 * step, Math.max(cloth.x, ox + m[1] * scale - 1.5 * step)), y: tabY, w: 3 * step, h: T }); layer.appendChild(tab);
       [['turn', 'turn', PATTERN.tools.turn], ['flip', 'flip', PATTERN.tools.flip], ['erase', 'erase', PATTERN.tools.erase]].forEach(([id, ic, lab], k) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'rtool tabbtn'; b.dataset.r = `tab-${id}`; b.setAttribute('aria-label', lab); b.style.left = `${k * step}px`; b.style.width = `${T}px`; b.style.height = `${T}px`; b.innerHTML = icon(ic);

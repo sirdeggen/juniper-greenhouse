@@ -90,7 +90,7 @@ export function wallLayout(lay) {
   const cellOf = ([c, q]) => Math.floor(Math.min(aw / c, (ah - cords * q) / q)) - gap;
   const biggest = shapes.reduce((a, b) => (cellOf(b) > cellOf(a) ? b : a));
   const [cols, rows] = !compact && cellOf(shapes[0]) >= 60 ? shapes[0] : biggest;
-  const cell = Math.min(cellOf([cols, rows]), 220);
+  const cell = cellOf([cols, rows]);
   const gx = Math.round(x0 + (aw - ((cell + gap) * cols - gap)) / 2);
   const used = rows * (cell + gap) - gap + cords; const gy = compact ? Math.round(top + cords + Math.max(0, (ah - used) / 2)) : top;
   Object.assign(out, { cols, rows, cell, top: gy, gx, step: cell + gap, strips: [] });
@@ -117,25 +117,56 @@ export function diaryLayout(lay) {
 
 /**
  * Hit areas for the things that stand in a picture (the plants of a bay). Each hit is at least `min` wide and high, hits never
- * overlap and every hit stays inside `bounds`. A hit stays as near as it can to the thing it belongs to: the things keep their
- * order from left to right, and when one row cannot hold them all they share two or three rows in turn (the picture gives
- * the room). items = [{ x, y, w, h }] boxes of the things in the picture; returns one rectangle each, in the same order.
+ * overlap, and every hit stays inside `bounds`. A hit starts on its own thing (as tall as the thing, up to 120 px) and is
+ * pushed away from the others only as far as it must be: the things keep their places, a crowd spreads out sideways first
+ * and then up and down. items = [{ x, y, w, h }] boxes of the things in the picture; returns one rectangle each, same order.
  */
 export function packHits(items, bounds, min = 60) {
   const n = items.length; if (!n) return [];
-  const maxRows = Math.max(1, Math.floor(bounds.h / min)); let rows = 1;
+  const tall = items.map((it) => Math.max(min, Math.min(120, Math.round(it.h))));
+  const home = items.map((it) => [it.x + it.w / 2, it.y + it.h / 2]);
+  const attempt = (hh) => {
+    const lo = (i) => [bounds.x + min / 2, bounds.y + hh[i] / 2]; const hi = (i) => [bounds.x + bounds.w - min / 2, bounds.y + bounds.h - hh[i] / 2];
+    const p = home.map((c) => [c[0], c[1]]);
+    const clamp = (i) => { p[i][0] = Math.max(lo(i)[0], Math.min(hi(i)[0], p[i][0])); p[i][1] = Math.max(lo(i)[1], Math.min(hi(i)[1], p[i][1])); };
+    const apart = () => {
+      let moved = false;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        const dx = p[j][0] - p[i][0]; const dy = p[j][1] - p[i][1]; const ox = min - Math.abs(dx); const oy = (hh[i] + hh[j]) / 2 - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue; moved = true;
+        if (ox <= oy) { const m = (ox / 2 + 0.01) * (dx < 0 || (dx === 0 && i > j) ? -1 : 1); p[i][0] -= m; p[j][0] += m; } else { const m = (oy / 2 + 0.01) * (dy < 0 || (dy === 0 && i > j) ? -1 : 1); p[i][1] -= m; p[j][1] += m; }
+      }
+      for (let i = 0; i < n; i++) clamp(i);
+      return moved;
+    };
+    for (let i = 0; i < n; i++) clamp(i);
+    for (let it = 0; it < 120; it++) { for (let i = 0; i < n; i++) { p[i][0] += (home[i][0] - p[i][0]) * 0.03; p[i][1] += (home[i][1] - p[i][1]) * 0.03; } apart(); } // a weak pull home while they spread
+    let ok = false; for (let it = 0; it < 400; it++) if (!apart()) { ok = true; break; } // then only apart
+    return { ok, rects: p.map((c, i) => r(c[0] - min / 2, c[1] - hh[i] / 2, min, hh[i])) };
+  };
+  // as tall as their things if the room allows, else shorter, down to the least
+  let last = null;
+  for (const hh of [tall, tall.map((v) => Math.round((v + min) / 2)), tall.map(() => min)]) { last = attempt(hh); if (last.ok) break; }
+  return last.ok ? last.rects : packRows(items, bounds, min);
+}
+
+/** The sure way, for a crowd the spreading cannot untangle: rows, dealt out in turn from left to right, each row where its things stand. */
+function packRows(items, bounds, min) {
+  const n = items.length; const maxRows = Math.max(1, Math.floor(bounds.h / min)); let rows = 1;
   while (rows < maxRows && Math.ceil(n / rows) * min > bounds.w) rows += 1;
   const order = items.map((it, i) => ({ i, cx: it.x + it.w / 2, cy: it.y + it.h / 2 })).sort((a, b) => a.cx - b.cx);
-  const band = Math.floor(bounds.h / rows); const hh = Math.min(band, Math.max(min, 96));
-  const out = new Array(n);
+  const hh = Math.min(Math.floor(bounds.h / rows), Math.max(min, 96)); const out = new Array(n); const lines = [];
   for (let k = 0; k < rows; k++) {
     const row = order.filter((_, q) => q % rows === k); if (!row.length) continue;
-    const xs = row.map((p) => Math.round(p.cx - min / 2));
-    for (let q = 0; q < xs.length; q++) xs[q] = Math.max(xs[q], q ? xs[q - 1] + min : bounds.x); // from the left, never overlapping
-    for (let q = xs.length - 1; q >= 0; q--) xs[q] = Math.min(xs[q], q < xs.length - 1 ? xs[q + 1] - min : bounds.x + bounds.w - min); // from the right, never leaving
-    const y = Math.round(bounds.y + k * band + (band - hh) / 2);
-    row.forEach((p, q) => { out[p.i] = r(Math.max(bounds.x, xs[q]), y, min, hh); });
+    const xs = row.map((q) => Math.round(q.cx - min / 2));
+    for (let q = 0; q < xs.length; q++) xs[q] = Math.max(xs[q], q ? xs[q - 1] + min : bounds.x);
+    for (let q = xs.length - 1; q >= 0; q--) xs[q] = Math.min(xs[q], q < xs.length - 1 ? xs[q + 1] - min : bounds.x + bounds.w - min);
+    lines.push({ row, xs, want: row.reduce((a, q) => a + q.cy, 0) / row.length - hh / 2 });
   }
+  lines.sort((a, b) => a.want - b.want);
+  lines.forEach((ln, k) => { ln.y = Math.max(bounds.y, Math.min(ln.want, bounds.y + bounds.h - hh)); if (k && ln.y < lines[k - 1].y + hh) ln.y = lines[k - 1].y + hh; });
+  for (let k = lines.length - 1; k >= 0; k--) lines[k].y = Math.min(lines[k].y, bounds.y + bounds.h - hh - (lines.length - 1 - k) * hh);
+  for (const ln of lines) ln.row.forEach((q, j) => { out[q.i] = r(Math.max(bounds.x, ln.xs[j]), ln.y, min, hh); });
   return out;
 }
 

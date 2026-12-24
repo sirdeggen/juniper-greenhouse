@@ -107,3 +107,18 @@ test('the ribbon of a puzzle holds the longest instruction in the lines it has, 
     assert.ok(Math.ceil(longest / perLine) <= room, `${w}x${h}: ${longest} letters need ${Math.ceil(longest / perLine)} lines of ${perLine}, the ribbon has ${room}`);
   }
 });
+
+test('a hit stays with its own plant: the plant is inside it, or no other hit is nearer', () => {
+  const bays = [[1, 260, 170, 4], [1, 340, 180, 5], [1, 160, 300, 2], [1, 520, 300, 8]]; // a bay with room for its things in one row
+  for (const [, bw, bh, n] of bays) for (const min of [56, 60]) {
+    // plants on a bench: spread along the bay, standing in a line near its foot, the way the conservatory draws them
+    const items = Array.from({ length: n }, (_, i) => ({ x: 100 + 10 + (i * (bw - 60)) / Math.max(1, n - 1), y: 100 + bh * 0.45, w: 36, h: bh * 0.4 }));
+    const out = packHits(items, { x: 100, y: 100, w: bw, h: bh }, min);
+    const centre = (r) => [r.x + r.w / 2, r.y + r.h / 2]; const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    items.forEach((it, i) => {
+      const c = [it.x + it.w / 2, it.y + it.h / 2]; const own = out[i]; const inside = c[0] >= own.x && c[0] <= own.x + own.w && c[1] >= own.y && c[1] <= own.y + own.h;
+      const nearest = out.every((o, j) => j === i || dist(centre(o), c) >= dist(centre(own), c) - 1);
+      assert.ok(inside || nearest, `${bw}x${bh} n ${n} min ${min}: hit ${i} is not with its plant`);
+    });
+  }
+});

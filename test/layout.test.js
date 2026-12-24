@@ -18,7 +18,8 @@ test('every control is at least 64 px, the main ones 72 to 96, nothing leaves th
     assert.ok(l.hint.w >= 84 && l.key.w >= 96);
     for (const k of ['ribbon', 'audrey']) assert.ok(inside(l[k], l), `${w}x${h} ${k} inside: ${JSON.stringify(l[k])}`);
     // the board of an upright phone runs 6 px nearer the edge than the controls (it only has to stay inside the window)
-    assert.ok(l.board.x >= (ins.left || 0) && l.board.x + l.board.w <= w - (ins.right || 0) && l.board.y >= l.safe.y0 - 1 && l.board.y + l.board.h <= l.safe.y1 + 1, `${w}x${h} board inside: ${JSON.stringify(l.board)}`);
+    if (l.narrow) assert.ok(l.board.x >= (ins.left || 0) && l.board.x + l.board.w <= w - (ins.right || 0) && l.board.y >= l.safe.y0 - 1 && l.board.y + l.board.h <= l.safe.y1 + 1, `${w}x${h} board inside: ${JSON.stringify(l.board)}`);
+    else assert.ok(inside(l.board, l), `${w}x${h} board inside: ${JSON.stringify(l.board)}`);
     if (l.tray) assert.ok(inside(l.tray, l), `${w}x${h} tray inside`);
   }
 });

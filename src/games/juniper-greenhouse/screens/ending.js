@@ -63,7 +63,7 @@ ${morrisGround(w, h, ground, { print: S.hung >= 0 ? S.prints[S.hung] : null, pat
       const j = i + 1; const col = j % cols; const row = Math.floor(j / cols);
       const x = lay.safe.x0 + (span / cols) * (col + 0.5); const hgt = hh * (g === 'mommy' || g === 'daddy' ? 1.12 : 1);
       const d = fig(g, GUEST_POSE[i % GUEST_POSE.length], x, hgt, 0); d.style.top = `${lay.safe.y1 - hgt - 10 * (hgt / 320) - (landscape ? 140 : 40) - row * hh * 0.7}px`;
-      const t = html(`<div class="target guest" data-target="${g}" data-r="guest-${g}"></div>`); place(t, { x: x - hgt * 0.34, y: parseFloat(d.style.top) + hgt * 0.04, w: hgt * 0.68, h: hgt }); gate.appendChild(t);
+      const t = html(`<div class="target guest" data-target="${g}" data-r="guest-${g}"></div>`); place(t, { x: Math.max(lay.safe.x0, Math.min(lay.safe.x1 - hgt * 0.68, x - hgt * 0.34)), y: parseFloat(d.style.top) + hgt * 0.04, w: hgt * 0.68, h: hgt }); // the hit stays whole in the window gate.appendChild(t);
     });
     const slot = 84; const per = Math.min(8, Math.floor((lay.safe.x1 - lay.safe.x0 - 120) / (slot + 8)));
     GUESTS.forEach((g, i) => {

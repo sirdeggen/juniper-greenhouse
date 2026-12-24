@@ -50,7 +50,7 @@ test('the ribbon fits the longest line of the game at 24 px or more', async () =
     const l = layout(w, h, ins);
     const perLine = Math.floor((l.ribbon.w - 48) / 14.4); // Andika bold 26 px is about 14.4 px a letter
     const lines = Math.ceil(longest / perLine);
-    const room = Math.floor((l.ribbon.h - 12) / 30);
+    const room = Math.floor((l.ribbon.h - (l.narrow ? 16 : 12)) / (l.narrow ? 28 : 30)); // 24 px words on a phone (28 px a line), 26 px elsewhere
     assert.ok(lines <= room, `${w}x${h}: ${lines} lines need ${lines * 30}, ribbon is ${l.ribbon.h}`);
   }
 });

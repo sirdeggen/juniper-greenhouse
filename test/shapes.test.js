@@ -6,7 +6,7 @@ import { patternLayout, wallLayout, diaryLayout, chapterLayout, CARD, packHits, 
 // The studio's ten window shapes, with the safe areas a home-screen iPad or phone has.
 const SAFE = (w, h) => (h > w ? { top: 47, right: 0, bottom: 34, left: 0 } : { top: 0, right: 44, bottom: 21, left: 44 });
 // 667x375 is the notch-less iPhone SE: it never has a side inset
-const WITH = [...SHAPES.map(([w, h]) => [w, h, {}]), ...SHAPES.filter(([w]) => w !== 667).map(([w, h]) => [w, h, SAFE(w, h)])];
+const WITH = [...SHAPES.map(([w, h]) => [w, h, {}]), ...SHAPES.filter(([w]) => w !== 667).map(([w, h]) => [w, h, SAFE(w, h)])]; // the shapes in between (a turned phone, a small laptop) are not part of the ten
 const whole = (r, w, h) => r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h;
 const min = (l) => (l.compact ? 56 : 60);
 

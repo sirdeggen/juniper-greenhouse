@@ -46,10 +46,10 @@ export function patternLayout(lay) {
   }
   // portrait: the cloth under the ribbon, then a row of blocks, the inks and the cloths, then the four plaques
   const top = lay.ribbon.y + lay.ribbon.h + 10; const wide = w >= 660; const bs = wide ? 84 : 60; const bg = wide ? 12 : 6; const sw = wide ? 72 : 60; const sg = 8;
-  const perRow = wide ? 8 : 4; const inkRows = 8 / perRow; const btnY = y1 - 84; const btnH = 84;
+  const perRow = wide ? 8 : 4; const inkRows = 8 / perRow; const btnH = wide ? 84 : 64; const btnY = y1 - btnH; // a phone's plaques are 64 px high: the cloth needs the room
   const below = 14 + bs + (wide ? 16 : 8) + inkRows * (sw + sg) - sg;
   const room = btnY - 12 - top - 6;
-  const side = Math.max(200, Math.min(w - 24, wide ? h * 0.46 : 9999, room - below));
+  const side = Math.max(wide ? 200 : 190, Math.min(w - 24, wide ? h * 0.46 : 9999, room - below));
   out.cloth = r((w - side) / 2, top + 6, side, side);
   if (3 * 76 > side) { out.tool = 60; out.toolGap = 4; } // on a small cloth the three tools sit closer together
   const ry = out.cloth.y + side + 14; const bx = (w - (5 * bs + 4 * bg)) / 2;

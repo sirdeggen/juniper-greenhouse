@@ -59,7 +59,7 @@ export function layout(w, h, ins = {}, { slots = 6, aside = false } = {}) {
     out.ribbon = r(x0 + PLAQUE + GAP, y0, x1 - cluster - GAP - (x0 + PLAQUE + GAP), PLAQUE + 12);
   } else {
     const lines = narrow ? 3 : 2;
-    out.ribbon = r(x0, barBottom + GAP, x1 - x0, lines * 31 + 22);
+    out.ribbon = r(x0, barBottom + GAP, x1 - x0, narrow ? lines * 28 + 16 : lines * 31 + 22); // 24 px words on a phone, 26 px elsewhere
   }
   const top = out.ribbon.y + out.ribbon.h + GAP;
 

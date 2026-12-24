@@ -185,7 +185,7 @@ export const CARD = [
  */
 export function chapterLayout(lay, cfg, chapter) {
   const { w, h, safe } = lay; const { x0, x1, y1 } = safe; const land = w > h; const right = cfg.side === 'right';
-  const rh = 76; const out = { right, rh, cap: { y: 52, fs: 22 }, nameMax: 66, nameY: 0.72 };
+  const rh = lay.narrow ? 104 : 76; const out = { right, rh, cap: { y: 52, fs: 22 }, nameMax: 66, nameY: 0.72 };
   if (lay.compact) {
     const ah = Math.round(h * 0.38); const ribY = y1 - rh; const pw = Math.min(440, w - 2 * (lay.home.x + lay.home.w + 16)); const ph = 124;
     out.ah = ah; out.ribY = ribY; out.sign = r((w - pw) / 2, safe.y0, pw, ph); out.cap = { y: 34, fs: 18 }; out.nameMax = 50; out.nameY = 0.8;

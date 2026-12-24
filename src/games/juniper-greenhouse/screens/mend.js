@@ -8,10 +8,11 @@ import { P } from '../art/paint.js';
 
 export function mendPage(ctx, el, p, { replay = false, onDone } = {}) {
   const { w, h } = ctx.size(); const L = PUZZLE_LINES[p.id];
-  const land = w > h; const cmp = land && h < 520; const pw = Math.min(w - 40, land ? 680 : 560); const ph = land ? Math.min(h * (cmp ? 0.66 : 0.62), 420) : Math.min(h * 0.58, 560);
+  const land = w > h; const cmp = land && h < 520; const pw = Math.min(w - 40, land ? 680 : 560); const ph = land ? Math.min(h * (cmp ? 0.66 : 0.62), 420) : Math.min(h * (w < 600 ? 0.66 : 0.58), w < 600 ? 620 : 560);
   const wide = pw > 600;
   const box = html('<div class="mend" role="dialog" aria-label="Diary page"></div>');
-  const panelW = wide ? Math.round(pw * 0.52) : Math.round(pw * 0.86); const panelH = wide ? ph - 52 : Math.round(ph * 0.56);
+  const panelW = wide ? Math.round(pw * (cmp ? 0.36 : 0.52)) : Math.round(pw * 0.86); // a phone on its side: the words get the room
+  const panelH = wide ? ph - 52 : Math.round(ph * (w < 600 ? 0.42 : 0.56));
   const n = PUZZLE_IDS.indexOf(p.id);
   box.innerHTML = `<div class="mend-page${wide ? ' wide' : ''}" style="width:${pw}px;height:${ph}px${cmp ? ";margin-bottom:56px" : ""}">
 <div class="mend-stub"></div>

@@ -99,7 +99,7 @@
 .gh .mend-page::after { content: ''; position: absolute; inset: 9px; border: 3px dashed var(--madder); opacity: .55; pointer-events: none; border-radius: 2px; }
 .gh .mend-page:not(.wide) { flex-direction: column; }
 .gh .mend-stub { position: absolute; left: -14px; top: 10px; bottom: 10px; width: 14px; background: #bfb7a2; clip-path: polygon(100% 0, 40% 8%, 80% 16%, 30% 26%, 70% 36%, 20% 48%, 60% 58%, 30% 70%, 80% 82%, 40% 92%, 100% 100%); animation: gh-stub 900ms 300ms both ease-in; }
-.gh .mend-art { flex: none; } .gh .mend-art svg { width: 100%; height: 100%; }
+.gh .mend-art { flex: none; min-width: 0; min-height: 0; } .gh .mend-art svg { width: 100%; height: 100%; }
 .gh .mend-text { flex: 1; text-align: left; min-width: 0; }
 .gh .mend-num { font: 400 max(15px, calc(22px * var(--k, 1)))/1 var(--display); color: var(--madder); letter-spacing: .04em; margin-bottom: 10px; }
 .gh .mend-line { margin: 0 0 18px; font: italic 400 max(20px, calc(30px * var(--k, 1)))/1.2 var(--display); text-wrap: balance; }
